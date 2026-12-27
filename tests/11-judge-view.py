@@ -104,7 +104,7 @@ async def main():
             ring: !!(document.querySelector('.lzx-aw-prog .ring-fg')),
             nan: /NaN/.test(document.querySelector('.lzx-aw-sum').textContent)
         })""")
-        check("成就墙 21 项 + 徽章 + 环形", aw["items"] == 21 and aw["badge"] == 21 and aw["ring"], aw)
+        check("成就墙 22 项 + 徽章 + 环形", aw["items"] == 22 and aw["badge"] == 22 and aw["ring"], aw)
         check("成就墙无 NaN", aw["nan"] is False, aw)
 
         await pg.evaluate("() => document.querySelector('.lzx-aw-x').click()")

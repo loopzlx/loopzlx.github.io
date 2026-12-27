@@ -101,7 +101,7 @@ async def main():
         ok(await pg.evaluate("localStorage.getItem('lzx.qch') === null"), "隐藏页可擦掉全部痕迹")
         await b.close()
 
-    print("FAILS:", len(bad))
+    print("[qch] fails =", len(bad))
 
 import asyncio
 asyncio.run(main())

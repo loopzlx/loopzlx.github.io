@@ -22,7 +22,7 @@ async def main():
         # 成就墙筛选
         await pg.evaluate("()=>document.getElementById('ach-toggle').click()"); await pg.wait_for_timeout(600)
         total = await pg.evaluate("()=>document.querySelectorAll('.lzx-aw-item').length")
-        check("ach wall lists 21", total == 21, total)
+        check("ach wall lists 22", total == 22, total)
         await pg.evaluate("()=>document.querySelector('.lzx-aw-chip[data-f=off]').click()")
         vis = await pg.evaluate("()=>[...document.querySelectorAll('.lzx-aw-item')].filter(e=>!e.hidden).length")
         check("locked filter shows only locked", vis == await pg.evaluate("()=>document.querySelectorAll('.lzx-aw-item:not(.on)').length"), vis)
