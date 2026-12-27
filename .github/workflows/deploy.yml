@@ -44,7 +44,8 @@ jobs:
       - name: Stage Pages artifact
         run: |
           mkdir -p _site
-          rsync -a --exclude .git --exclude node_modules --exclude .github --exclude _site ./ _site/
+          rsync -a --exclude .git --exclude node_modules --exclude .github --exclude _site \
+            --exclude docs --exclude tests --exclude tools --exclude content --exclude .vercelignore ./ _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
@@ -87,6 +88,10 @@ jobs:
             [ "$code" = "200" ] || fail=1
           done
           { echo "got=$GOT"; echo "want=$WANT"; } >> "$GITHUB_OUTPUT"
+          # Vercel 是镜像站，由它自己的 Git 集成构建，时序不可控：只告警不阻断
+          VGOT=$(curl -s "https://loopzlx.vercel.app/version.json?t=$RANDOM" | python3 -c "import sys,json;print(json.load(sys.stdin).get('version',''))" 2>/dev/null || true)
+          echo "vercel: ${VGOT:-<none>} (want $WANT)"
+          [ "$VGOT" = "$WANT" ] || echo "::warning::Vercel 尚未更新到 $WANT（镜像站构建中，非阻断）"
           exit $fail
       - name: Alert on failure
         if: steps.verify.outcome == 'failure'
