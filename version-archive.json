@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "7.93.93",
+      "date": "2026-12-26",
+      "note": "用例不再硬编码文章篇数（改为读 posts.json 现算），首页双语用例跟随 PORT",
+      "noteEn": "Tests read post counts from posts.json; home i18n test follows PORT",
+      "internal": true
+    },
+    {
       "version": "7.93.92",
       "date": "2026-12-26",
       "note": "新增四篇博客：博客首屏按需加载、CI 提速到 78 秒、预缓存瘦身、真实访问计数",
