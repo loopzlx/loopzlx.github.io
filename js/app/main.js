@@ -223,7 +223,7 @@
 
     /* act: 点击卡片时的动作（打开覆盖层 / 聚焦终端 / 滚动到贡献墙）；封面在 img/projects/ */
     const projectList = [
-        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 37 commands', zh: '终端作品集 · 37 条命令',
+        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 38 commands', zh: '终端作品集 · 38 条命令',
           imgCyber: 'img/projects/cyber-terminal-cyber.svg', imgSneaker: 'img/projects/cyber-terminal-light.svg' },
         { cat: 'dev', act: 'osu', title: 'osu! Kernel', en: 'Four-mode rhythm game, .osz import', zh: '四模式音游 · 支持导入 .osz',
           imgCyber: 'img/projects/osu-kernel-cyber.svg', imgSneaker: 'img/projects/osu-kernel-light.svg' },
@@ -1014,6 +1014,17 @@
             rows.slice(0, 8).forEach(r => addLog('  ' + r));
             if (!rows.length) addLog('  (none yet — go play something)');
         },
+        /* 真实用户性能：本机快照立刻出，全局分桶分布异步读（桶粒度，看趋势不看小数） */
+        '/vitals': () => {
+            if (!window.LZXRum) { addLog('Vitals: module offline'); return; }
+            const s = window.LZXRum.snapshot();
+            const ms = (v) => (v > 0 ? Math.round(v) + 'ms' : '—');
+            addLog(TL('本次会话 · LCP ' + ms(s.lcp) + ' · CLS ' + s.cls.toFixed(3) + ' · INP ' + ms(s.inp),
+                'This session · LCP ' + ms(s.lcp) + ' · CLS ' + s.cls.toFixed(3) + ' · INP ' + ms(s.inp)));
+            addLog(TL('读取真实访客分桶…', 'Reading real-visitor buckets…'));
+            window.LZXRum.read().then((lines) => lines.forEach((l) => addLog('  ' + l)))
+                .catch(() => addLog('  (counter offline)'));
+        },
         '/clear': () => {
             if (logContent) logContent.innerHTML = '';
             addLog('Log cleared');
@@ -1217,6 +1228,7 @@
         '/lang': ['切换语言（/lang zh|en）', 'Switch language (/lang zh|en)'],
         '/ach': ['打开成就墙（/ach list 看文本列表）', 'Open the achievement wall (/ach list for text)'],
         '/stats': ['查看本地最佳记录', 'Show local bests'],
+        '/vitals': ['看真实访客的 LCP / CLS / INP 分桶', 'Real-visitor LCP / CLS / INP buckets'],
         '/clear': ['清空终端日志', 'Clear the terminal log'],
         '/whoami': ['显示来访身份与会话信息', 'Show visitor and session info'],
         '/date': ['显示本地时间', 'Show local time'],

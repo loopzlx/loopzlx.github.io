@@ -4,8 +4,8 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v26w52e';
-var VERSION = '26w52e';
+var CACHE = 'lzx-v26w52f';
+var VERSION = '26w52f';
 var CORE = [
   "./",
   "./.vercelignore",
@@ -78,6 +78,7 @@ var CORE = [
   "./js/app/main-repos.js",
   "./js/app/mobile-landscape.js",
   "./js/app/preload.js",
+  "./js/app/rum.js",
   "./js/app/stats.js",
   "./js/app/theme-index.js",
   "./js/app/theme-load.js",

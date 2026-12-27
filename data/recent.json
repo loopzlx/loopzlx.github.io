@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w52e",
+    "version": "26w52f",
     "line": "8.2",
     "date": "2026-12-27",
-    "note": "仓库卡去掉 star / fork 数字：这几个仓库本来就没星，一排 0 反而难看，现在只留语言与最近推送日期；实时刷新改为只参与排序、并把重绘签名收到「选了哪几个仓库 + 顺序」，star 数变化不再触发无意义重绘",
-    "noteEn": "Repo cards drop the star / fork counters — these repos have no stars and a row of zeros reads worse than nothing, so only the language and last-push date remain; the live refresh now only affects ordering, and the repaint signature is reduced to which repos and in what order, so star changes no longer cause a pointless repaint"
+    "note": "新增真实用户性能上报（RUM）：把 LCP / CLS / INP 分桶后计数，只记「落在哪个区间」，不带 URL、UA、Cookie 或任何标识，每会话最多 3 次请求；数据落在站点原有的免注册计数器里，控制台 /vitals 可看本次会话数值 + 全站近似分位数（GH 与 Vercel 分开统计）",
+    "noteEn": "Add real-user monitoring: LCP / CLS / INP are bucketed and counted — only which range they fell into is recorded, with no URL, UA, cookie or identifier, at most three requests per session; the numbers live in the site's existing signup-free counter, and /vitals in the console shows this session plus site-wide approximate percentiles (GitHub Pages and Vercel counted separately)"
   }
 }

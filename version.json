@@ -1,7 +1,14 @@
 {
-  "version": "26w52e",
+  "version": "26w52f",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w52f",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "新增真实用户性能上报（RUM）：把 LCP / CLS / INP 分桶后计数，只记「落在哪个区间」，不带 URL、UA、Cookie 或任何标识，每会话最多 3 次请求；数据落在站点原有的免注册计数器里，控制台 /vitals 可看本次会话数值 + 全站近似分位数（GH 与 Vercel 分开统计）",
+      "noteEn": "Add real-user monitoring: LCP / CLS / INP are bucketed and counted — only which range they fell into is recorded, with no URL, UA, cookie or identifier, at most three requests per session; the numbers live in the site's existing signup-free counter, and /vitals in the console shows this session plus site-wide approximate percentiles (GitHub Pages and Vercel counted separately)"
+    },
     {
       "version": "26w52e",
       "line": "8.2",
@@ -156,12 +163,6 @@
       "note": "加固 admin Token 登录用例：门禁重渲染后先等输入框可交互再填充，消除 CI 偶发红",
       "noteEn": "Hardened the admin token-login test: wait for the re-rendered input before filling",
       "internal": true
-    },
-    {
-      "version": "7.93.82",
-      "date": "2026-12-26",
-      "note": "清理仓库冗余：删除历史 CHANGELOG.txt / CONTRIBUTING.txt 与 12 月的临时上传图；版本记录统一改由 version.json 维护",
-      "noteEn": "Repo cleanup: removed legacy CHANGELOG.txt / CONTRIBUTING.txt and a stale December upload; version history now lives in version.json only"
     }
   ],
   "date": "2026-12-12",

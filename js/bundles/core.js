@@ -1,5 +1,127 @@
-/* LOOPZLX bundle:core v26w52e — 由 tools/build-bundles.mjs 生成，别手改。
-   源码：js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
+/* LOOPZLX bundle:core v26w52f — 由 tools/build-bundles.mjs 生成，别手改。
+   源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
+/* ==== js/app/rum.js ==== */
+/* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
+   存储复用站点已有的免注册公共计数器（abacus）：一个桶一个 key，每次会话对号入座 +1。
+   所以拿到的是分布直方图，能读近似分位数（"P75 落在 2–3s"），而不是被极值带偏的平均值。
+   控制台 /vitals 可看本次会话的本机数值 + 全局分桶分布。 */
+(function () {
+    'use strict';
+    if (window.LZXRum) return;
+
+    var NS = 'https://abacus.jasoncameron.dev/';
+    var NS_NAME = 'loopzlx-vitals';
+    var SENT_KEY = 'lzx.vitals.sent';
+    var PRE = /(^|\.)vercel\.app$/i.test(location.hostname) ? 'vc-' : 'gh-';
+
+    /* 桶的右边界；最后一个桶是「≥ 上界」的开口桶 */
+    var BUCKETS = {
+        lcp: [1000, 2000, 3000, 5000, 8000],
+        cls: [0.05, 0.1, 0.25, 0.5],
+        inp: [100, 200, 500, 1000]
+    };
+    var LABEL = { lcp: 'LCP', cls: 'CLS', inp: 'INP' };
+
+    var m = { lcp: 0, cls: 0, inp: 0 };
+    var done = false;
+
+    function obs(type, fn, opts) {
+        try { new PerformanceObserver(fn).observe(Object.assign({ type: type }, opts || {})); } catch (e) {}
+    }
+
+    obs('largest-contentful-paint', function (l) {
+        var es = l.getEntries(), e = es[es.length - 1];
+        if (e && e.startTime) m.lcp = e.startTime;
+    }, { buffered: true });
+
+    obs('layout-shift', function (l) {
+        l.getEntries().forEach(function (e) { if (!e.hadRecentInput) m.cls += e.value; });
+    }, { buffered: true });
+
+    obs('event', function (l) {
+        l.getEntries().forEach(function (e) { if (e.duration > m.inp) m.inp = e.duration; });
+    }, { durationThreshold: 40 });
+
+    function bucketOf(kind, v) {
+        var b = BUCKETS[kind];
+        for (var i = 0; i < b.length; i++) if (v < b[i]) return i;
+        return b.length;
+    }
+
+    function beat(key) {
+        try {
+            fetch(NS + 'hit/' + NS_NAME + '/' + key, { cache: 'no-store', mode: 'cors', keepalive: true })
+                .catch(function () {});
+        } catch (e) {}
+    }
+
+    /* 每会话只报一次：页面隐藏/卸载时结算，此时 LCP 与 CLS 已经稳定 */
+    function send() {
+        if (done) return;
+        done = true;
+        try {
+            if (sessionStorage.getItem(SENT_KEY)) return;
+            sessionStorage.setItem(SENT_KEY, '1');
+        } catch (e) {}
+        if (m.lcp > 0) beat(PRE + 'lcp-b' + bucketOf('lcp', m.lcp));
+        if (m.cls > 0) beat(PRE + 'cls-b' + bucketOf('cls', m.cls));
+        if (m.inp > 0) beat(PRE + 'inp-b' + bucketOf('inp', m.inp));
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') send();
+    });
+    window.addEventListener('pagehide', send);
+
+    function get(kind) {
+        return new Promise(function (resolve) {
+            var keys = [];
+            for (var i = 0; i <= BUCKETS[kind].length; i++) keys.push(PRE + kind + '-b' + i);
+            Promise.all(keys.map(function (k) {
+                return fetch(NS + 'get/' + NS_NAME + '/' + k, { cache: 'no-store', mode: 'cors' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
+                    .catch(function () { return 0; });
+            })).then(function (counts) { resolve({ counts: counts, total: counts.reduce(function (a, b) { return a + b; }, 0) }); });
+        });
+    }
+
+    function fmt(kind, i) {
+        var b = BUCKETS[kind];
+        if (i >= b.length) return '≥' + (kind === 'cls' ? b[b.length - 1] : b[b.length - 1] + 'ms');
+        var lo = i === 0 ? 0 : b[i - 1];
+        return (kind === 'cls' ? lo + '–' + b[i] : lo + '–' + b[i] + 'ms');
+    }
+
+    function pctOf(kind, d, p) {
+        if (!d.total) return '—';
+        var want = d.total * p, acc = 0;
+        for (var i = 0; i < d.counts.length; i++) {
+            acc += d.counts[i];
+            if (acc >= want) return fmt(kind, i);
+        }
+        return fmt(kind, d.counts.length - 1);
+    }
+
+    /* 读回全局分布，返回给控制台用的字符串行 */
+    function read() {
+        return Promise.all(['lcp', 'cls', 'inp'].map(get)).then(function (rs) {
+            return rs.map(function (d, idx) {
+                var kind = ['lcp', 'cls', 'inp'][idx];
+                if (!d.total) return LABEL[kind] + ': no samples yet';
+                var line = LABEL[kind] + ' · n=' + d.total + ' · P50 ' + pctOf(kind, d, 0.5) + ' · P75 ' + pctOf(kind, d, 0.75) + ' · P95 ' + pctOf(kind, d, 0.95);
+                return line + '  [' + d.counts.join('/') + ']';
+            });
+        });
+    }
+
+    window.LZXRum = {
+        send: send,
+        read: read,
+        snapshot: function () { return { lcp: m.lcp, cls: m.cls, inp: m.inp, sent: done }; }
+    };
+})();
+;
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
    任何模块只要调 window.LZXAch.unlock('osu-s') 就记一条，右下角弹终端风格提示条。
@@ -2623,7 +2745,7 @@ window.CyberAudioPlayer = (function () {
 
     /* act: 点击卡片时的动作（打开覆盖层 / 聚焦终端 / 滚动到贡献墙）；封面在 img/projects/ */
     const projectList = [
-        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 37 commands', zh: '终端作品集 · 37 条命令',
+        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 38 commands', zh: '终端作品集 · 38 条命令',
           imgCyber: 'img/projects/cyber-terminal-cyber.svg', imgSneaker: 'img/projects/cyber-terminal-light.svg' },
         { cat: 'dev', act: 'osu', title: 'osu! Kernel', en: 'Four-mode rhythm game, .osz import', zh: '四模式音游 · 支持导入 .osz',
           imgCyber: 'img/projects/osu-kernel-cyber.svg', imgSneaker: 'img/projects/osu-kernel-light.svg' },
@@ -3414,6 +3536,17 @@ window.CyberAudioPlayer = (function () {
             rows.slice(0, 8).forEach(r => addLog('  ' + r));
             if (!rows.length) addLog('  (none yet — go play something)');
         },
+        /* 真实用户性能：本机快照立刻出，全局分桶分布异步读（桶粒度，看趋势不看小数） */
+        '/vitals': () => {
+            if (!window.LZXRum) { addLog('Vitals: module offline'); return; }
+            const s = window.LZXRum.snapshot();
+            const ms = (v) => (v > 0 ? Math.round(v) + 'ms' : '—');
+            addLog(TL('本次会话 · LCP ' + ms(s.lcp) + ' · CLS ' + s.cls.toFixed(3) + ' · INP ' + ms(s.inp),
+                'This session · LCP ' + ms(s.lcp) + ' · CLS ' + s.cls.toFixed(3) + ' · INP ' + ms(s.inp)));
+            addLog(TL('读取真实访客分桶…', 'Reading real-visitor buckets…'));
+            window.LZXRum.read().then((lines) => lines.forEach((l) => addLog('  ' + l)))
+                .catch(() => addLog('  (counter offline)'));
+        },
         '/clear': () => {
             if (logContent) logContent.innerHTML = '';
             addLog('Log cleared');
@@ -3617,6 +3750,7 @@ window.CyberAudioPlayer = (function () {
         '/lang': ['切换语言（/lang zh|en）', 'Switch language (/lang zh|en)'],
         '/ach': ['打开成就墙（/ach list 看文本列表）', 'Open the achievement wall (/ach list for text)'],
         '/stats': ['查看本地最佳记录', 'Show local bests'],
+        '/vitals': ['看真实访客的 LCP / CLS / INP 分桶', 'Real-visitor LCP / CLS / INP buckets'],
         '/clear': ['清空终端日志', 'Clear the terminal log'],
         '/whoami': ['显示来访身份与会话信息', 'Show visitor and session info'],
         '/date': ['显示本地时间', 'Show local time'],

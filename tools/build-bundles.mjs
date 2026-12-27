@@ -12,6 +12,7 @@ const OUT = path.join(ROOT, 'js/bundles');
 /* 顺序即执行顺序，别随手调：audio-player 要先于 main，celeste 要先于 blog（后者负责触发 boot.chain） */
 const BUNDLES = {
   core: [
+    'js/app/rum.js',
     'js/app/ui/achievements.js',
     'js/app/ui/site-nav.js',
     'js/app/oauth.js',
