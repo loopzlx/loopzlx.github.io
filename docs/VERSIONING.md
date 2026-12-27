@@ -45,3 +45,4 @@
 - 默认用 `node tools/release.mjs --note … --noteEn …`，不要手改 `version.json` 的 `version`（会漏掉 `?v=`、SW、sitemap、search-index 的同步）。
 - 手改版本串时记住：任何 `^\d{2}w\d{2}[a-z]$` 之外的写法都会被 `build.mjs` 拒掉。
 - 需要"大版本"时先问人，别自己 `--release`。
+
