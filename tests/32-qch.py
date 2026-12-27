@@ -60,6 +60,16 @@ async def main():
         ok("SIGNAL FOUND" in await pg.evaluate("document.body.innerText"), "环3 /ch/107 给出谜面")
         ok(await pg.evaluate("(parseInt(localStorage.getItem('lzx.qch')||'0',10)&8)!==0"), "环3 已记")
 
+        # 假按钮：点了只会响一段现场合成的下行四音，然后自己恢复谜面
+        ok(await pg.evaluate("!!document.getElementById('qch-open')"), "入口页有诱饵按钮")
+        before = await pg.evaluate("localStorage.getItem('lzx.qch')")
+        await pg.click("#qch-open"); await pg.wait_for_timeout(1500)
+        ok("YOU HAVE BEEN DECEIVED" in await pg.evaluate("document.body.innerText"), "点诱饵弹出「你被骗了」")
+        ok(await pg.evaluate("localStorage.getItem('lzx.qch.dupe') === '1'"), "被骗次数记下")
+        ok(await pg.evaluate("localStorage.getItem('lzx.qch')") == before, "被骗不改动真实进度")
+        await pg.wait_for_timeout(3400)
+        ok("SIGNAL FOUND" in await pg.evaluate("document.body.innerText"), "骗完自动回到谜面")
+
         # 环4：搜索 sector
         await boot()
         await pg.evaluate("window.LZXCmdK.open()"); await pg.wait_for_timeout(400)
