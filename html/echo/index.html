@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../assets/icon-192.png">
+<title>QUIET CHANNEL · 106 · LOOPZLX</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; background: #08080a; color: #e9e9e9; }
+  body {
+    min-height: 100vh; box-sizing: border-box;
+    padding: max(40px, 9vh) max(20px, 7vw);
+    font: 400 13px/1.95 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  main { max-width: 620px; margin: 0 auto; }
+  .tag { margin: 0; font-size: 11px; letter-spacing: .26em; opacity: .45; }
+  h1 { margin: 22px 0 6px; font-size: 19px; font-weight: 700; letter-spacing: .02em; }
+  h1 small { display: block; margin-top: 8px; font-size: 11px; font-weight: 400; letter-spacing: .2em; opacity: .4; }
+  p { margin: 0 0 14px; opacity: .78; }
+  .rule { border: 0; border-top: 1px solid #262626; margin: 26px 0; }
+  ol { margin: 0 0 20px; padding: 0 0 0 18px; }
+  ol li { margin: 4px 0; opacity: .74; }
+  ol li b { font-weight: 700; opacity: 1; }
+  .key {
+    margin: 22px 0 0; padding: 16px 0;
+    border-top: 1px solid #262626; border-bottom: 1px solid #262626;
+    font-size: 15px; letter-spacing: .5em; text-align: center; opacity: .9;
+  }
+  .en { font-size: 11px; line-height: 2; letter-spacing: .1em; opacity: .4; }
+  nav { margin-top: 34px; display: flex; gap: 18px; flex-wrap: wrap; }
+  a { color: inherit; text-decoration: none; border-bottom: 1px solid #3a3a3a; padding-bottom: 1px; }
+  a:hover, a:focus-visible { border-bottom-color: #e9e9e9; }
+  button {
+    font: inherit; color: inherit; background: none; border: 1px solid #3a3a3a;
+    border-radius: 6px; padding: 6px 12px; cursor: pointer; letter-spacing: .1em;
+  }
+  button:hover, button:focus-visible { border-color: #e9e9e9; }
+</style>
+</head>
+<body>
+<main>
+  <p class="tag">QUIET CHANNEL · 106</p>
+  <h1>你听到了。<small>YOU HEARD IT.</small></h1>
+
+  <p>这一页不在导航里，不在 sitemap 里，也不在任何搜索索引里。</p>
+  <p>它只对走完六环的人存在。</p>
+
+  <hr class="rule">
+
+  <ol>
+    <li>任何一首够长的曲子，播到 <b>1:07</b></li>
+    <li>日志里有一条不该存在的来源</li>
+    <li><b>/ch/107</b> —— 一个没有页面的地址</li>
+    <li>搜索框里那个六字母的词</li>
+    <li>字符引擎里连打五个字母</li>
+    <li>拼起来，交给终端</li>
+  </ol>
+
+  <p class="en">NO NAV. NO SITEMAP. NO INDEX. SIX RINGS, THEN A QUIET PAGE.</p>
+
+  <p class="key">S E C T O R</p>
+
+  <nav>
+    <a href="../../load.html">← 回到站里</a>
+    <button type="button" id="reset">擦掉痕迹</button>
+  </nav>
+</main>
+<script>
+/* 擦掉痕迹：清掉 lzx.qch 与冷却计数，一切回到没发生过。 */
+document.getElementById('reset').addEventListener('click', function () {
+  try { localStorage.removeItem('lzx.qch'); localStorage.removeItem('lzx.qch.try'); } catch (e) {}
+  this.textContent = '擦掉了';
+  this.disabled = true;
+});
+</script>
+</body>
+</html>

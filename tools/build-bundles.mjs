@@ -28,6 +28,7 @@ const BUNDLES = {
     'js/app/ui/effects.js',
     'js/app/preload.js',
     'js/app/savecode.js',
+    'js/app/qch.js',
   ],
   loaders: [
     'js/loaders/osu.js',

@@ -227,6 +227,7 @@
     { id: 'gh-sweep', icon: '✱', zh: '扫雷老兵', en: 'Sweeper', desc: '通关一局扫雷', descEn: 'Win a game of minesweeper' },
     { id: 'gh-snake-20', icon: '≈', zh: '长蛇', en: 'Long Snake', desc: '贪吃蛇吃到 20 分', descEn: 'Reach 20 points in snake' },
     { id: 'terminal-10', icon: '>', zh: '终端常客', en: 'Terminal Regular', desc: '在终端里敲过 10 条命令', descEn: 'Run 10 commands in the terminal' },
+    { id: 'quiet-listener', icon: '▮', zh: '静默听众', en: 'Quiet Listener', desc: '听完那条没有广播的频道', descEn: 'Hear the channel that was never broadcast' },
     { id: 'night-owl', icon: '☾', zh: '夜猫子', en: 'Night Owl', desc: '凌晨 0–5 点还在站里', descEn: 'Be on the site between midnight and 5 AM' },
     { id: 'osu-four-modes', icon: '四', zh: '全模式玩家', en: 'All Modes', desc: '分别启动 osu!、taiko、catch、mania', descEn: 'Play all four osu! modes' },
     { id: 'osu-10-play', icon: '♫', zh: '节奏常客', en: 'Rhythm Regular', desc: '完成 10 次 osu! 游玩', descEn: 'Finish 10 osu! plays' },
@@ -2952,6 +2953,7 @@ window.CyberAudioPlayer = (function () {
     /* 终端文案：当前语言取一边 */
     function TL(zh, en) { return currentLang === 'zh' ? zh : en; }
 
+    window.__lzxLog = addLog;   /* QUIET CHANNEL 之类的外挂模块借同一套日志样式，别另起一套 */
     function addLog(msg) {
         if (!logContent) return;
         const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
@@ -3460,6 +3462,11 @@ window.CyberAudioPlayer = (function () {
     const commands = {
         '/errors': (arg) => {
             if (String(arg || '').trim() === 'clear') { try { localStorage.removeItem('lzx.errlog'); } catch (e) {} addLog('Errors: cleared'); return; }
+            /* 一条永远不在真实错误表里的来源。只有先听见 1:07 的人才看得见（QUIET CHANNEL 第 2 环） */
+            if (window.LZXQch && window.LZXQch.has(1)) {
+                addLog('Err ' + new Date(Date.now() - 864e5).toLocaleString('en-GB') + ' · quiet-channel @ null:0');
+                window.LZXQch.mark(2);
+            }
             /* 先给全局分布（匿名分桶计数器），再看本机这台的明细 */
             if (window.LZXRum && window.LZXRum.readErrors) {
                 window.LZXRum.readErrors().then((l) => addLog('  ' + l)).catch(() => {});
@@ -3565,7 +3572,7 @@ window.CyberAudioPlayer = (function () {
         },
         '/exit': () => { resetAll(); addLog('Session reset'); },
         '/help': () => {
-            const keys = Object.keys(commands).filter(k => k !== '/help').sort();
+            const keys = Object.keys(commands).filter(k => k !== '/help' && (k !== '/qch' || (window.LZXQch && window.LZXQch.has(5)))).sort();
             const grid = document.createElement('div');
             grid.className = 'cmd-grid';
             keys.forEach(k => {
@@ -3724,6 +3731,13 @@ window.CyberAudioPlayer = (function () {
                         .then((ls) => ls.forEach((l) => addLog('  ' + l))).catch(() => {});
                 }
             } else addLog('  RUM offline');
+            /* QUIET CHANNEL 的进度条也挂在这：会查版本的人顺带就看见了 */
+            if (window.LZXQch) { addLog('  ' + window.LZXQch.statusLine()); window.LZXQch.mark(0); }
+        },
+        /* QUIET CHANNEL：平时不出现在 /help 里，见到它说明已经走到第五环 */
+        '/qch': (arg) => {
+            if (!window.LZXQch) { addLog('Error: QCH offline'); return; }
+            addLog(window.LZXQch.answer(arg));
         },
         '/clear': () => {
             if (logContent) logContent.innerHTML = '';
@@ -3917,6 +3931,7 @@ window.CyberAudioPlayer = (function () {
         '/glyph': ['打开字符引擎（站内覆盖层）', 'Open the glyph engine (in-page overlay)'],
         '/admin': ['站长入口（本地标记）', 'Admin switch (local flag)'],
         '/errors': ['查看最近的页面错误', 'Show recent page errors'],
+        '/qch': ['没有这个频道', 'There is no such channel'],
         '/remind': ['存档导出提醒（on / off / 天数）', 'Save-export reminder (on / off / days)'],
         '/projects': ['作品页', 'Projects page'],
         '/warp': ['进入一个模块（osu / gamehub / celeste）', 'Enter a module (osu / gamehub / celeste)'],

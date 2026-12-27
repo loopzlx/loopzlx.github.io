@@ -137,7 +137,7 @@ for (const [file, rel, slug] of SEO_PAGES) {
   writeIfChanged('data/precache-wiki.json', JSON.stringify({ generated: VERSION, files: list, bytes: total }, null, 0) + '\n');
 })();
 
-writeIfChanged('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + 'sitemap.xml\n');
+writeIfChanged('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /ch/\nDisallow: /html/echo/\n\nSitemap: ' + SITE + 'sitemap.xml\n');
 /* 可被搜索引擎单独打开的页面（覆盖层/片段页不算：home.html、skeleton 之类）
    [路径, 变更频率, 权重] */
 const PAGES = [

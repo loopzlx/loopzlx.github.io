@@ -348,6 +348,7 @@
     /* 终端文案：当前语言取一边 */
     function TL(zh, en) { return currentLang === 'zh' ? zh : en; }
 
+    window.__lzxLog = addLog;   /* QUIET CHANNEL 之类的外挂模块借同一套日志样式，别另起一套 */
     function addLog(msg) {
         if (!logContent) return;
         const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
@@ -856,6 +857,11 @@
     const commands = {
         '/errors': (arg) => {
             if (String(arg || '').trim() === 'clear') { try { localStorage.removeItem('lzx.errlog'); } catch (e) {} addLog('Errors: cleared'); return; }
+            /* 一条永远不在真实错误表里的来源。只有先听见 1:07 的人才看得见（QUIET CHANNEL 第 2 环） */
+            if (window.LZXQch && window.LZXQch.has(1)) {
+                addLog('Err ' + new Date(Date.now() - 864e5).toLocaleString('en-GB') + ' · quiet-channel @ null:0');
+                window.LZXQch.mark(2);
+            }
             /* 先给全局分布（匿名分桶计数器），再看本机这台的明细 */
             if (window.LZXRum && window.LZXRum.readErrors) {
                 window.LZXRum.readErrors().then((l) => addLog('  ' + l)).catch(() => {});
@@ -961,7 +967,7 @@
         },
         '/exit': () => { resetAll(); addLog('Session reset'); },
         '/help': () => {
-            const keys = Object.keys(commands).filter(k => k !== '/help').sort();
+            const keys = Object.keys(commands).filter(k => k !== '/help' && (k !== '/qch' || (window.LZXQch && window.LZXQch.has(5)))).sort();
             const grid = document.createElement('div');
             grid.className = 'cmd-grid';
             keys.forEach(k => {
@@ -1120,6 +1126,13 @@
                         .then((ls) => ls.forEach((l) => addLog('  ' + l))).catch(() => {});
                 }
             } else addLog('  RUM offline');
+            /* QUIET CHANNEL 的进度条也挂在这：会查版本的人顺带就看见了 */
+            if (window.LZXQch) { addLog('  ' + window.LZXQch.statusLine()); window.LZXQch.mark(0); }
+        },
+        /* QUIET CHANNEL：平时不出现在 /help 里，见到它说明已经走到第五环 */
+        '/qch': (arg) => {
+            if (!window.LZXQch) { addLog('Error: QCH offline'); return; }
+            addLog(window.LZXQch.answer(arg));
         },
         '/clear': () => {
             if (logContent) logContent.innerHTML = '';
@@ -1313,6 +1326,7 @@
         '/glyph': ['打开字符引擎（站内覆盖层）', 'Open the glyph engine (in-page overlay)'],
         '/admin': ['站长入口（本地标记）', 'Admin switch (local flag)'],
         '/errors': ['查看最近的页面错误', 'Show recent page errors'],
+        '/qch': ['没有这个频道', 'There is no such channel'],
         '/remind': ['存档导出提醒（on / off / 天数）', 'Save-export reminder (on / off / days)'],
         '/projects': ['作品页', 'Projects page'],
         '/warp': ['进入一个模块（osu / gamehub / celeste）', 'Enter a module (osu / gamehub / celeste)'],
