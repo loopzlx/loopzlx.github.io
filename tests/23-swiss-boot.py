@@ -24,7 +24,8 @@ async def main():
         await pg.wait_for_timeout(800)
         # CSP 收紧：主壳页脚本全部外置，script-src 不再需要 unsafe-inline
         ok(await pg.evaluate("()=>{const m=document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]');return !!m && /script-src 'self';/.test(m.content) && !m.content.includes(\"script-src 'self' 'unsafe-inline'\")}"), "主壳 CSP script-src 不含 unsafe-inline")
-        ok(await pg.evaluate("()=>document.querySelectorAll('script:not([src])').length===0"), "主壳页没有内联脚本")
+        # JSON-LD 是数据块不是脚本，浏览器不执行，CSP 也放行；只禁止可执行的内联 JS
+        ok(await pg.evaluate("()=>[...document.querySelectorAll('script:not([src])')].every(s=>/^application\\/(ld\\+json|json)$/.test(s.type||''))"), "主壳页没有可执行的内联脚本（只允许 JSON-LD 数据块）")
         # 瑞士严格：卡片无圆角、无阴影
         r = await pg.evaluate("""()=>{const c=document.querySelector('.glass-card'); const s=getComputedStyle(c); return [s.borderRadius,s.boxShadow]}""")
         ok(r[0] in ("0px", "0px 0px 0px 0px") and r[1] == "none", f"Swiss 卡片直角无阴影 {r}")
