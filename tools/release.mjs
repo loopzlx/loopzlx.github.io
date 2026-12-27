@@ -60,6 +60,17 @@ function snapshotId() {
 const milestone = has('--release') || has('--minor') || has('--major');
 const line = has('--major') ? `${lineMaj + 1}.0` : (milestone ? `${lineMaj}.${lineMin + 1}` : `${lineMaj}.${lineMin}`);
 const next = milestone ? line : snapshotId();
+
+/* 线号冷却：里程碑只该给结构性改动。距上个里程碑不足 60 天就提醒一句，但不阻断 */
+if (milestone) {
+  const prevMile = (cfg.changelog || []).find((e) => /^\d+\.\d+$/.test(String(e.version)));
+  if (prevMile && prevMile.date) {
+    const days = Math.round((Date.parse(today) - Date.parse(prevMile.date)) / 86400000);
+    if (days >= 0 && days < 60) {
+      console.warn(`[提示] 距上个里程碑 ${prevMile.version}（${prevMile.date}）仅 ${days} 天。按约定线号只留给结构性改动/值得写博客的版本，日常发版请用快照。`);
+    }
+  }
+}
 cfg.line = line;
 
 function sh(cmd, argv, opts = {}) {

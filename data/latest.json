@@ -1,7 +1,14 @@
 {
-  "version": "26w52a",
+  "version": "26w52b",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w52b",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "版本号体系收口：更新日志给两条通道挂标签（快照 SNAPSHOT / 两位里程碑 RELEASE，历史 8.2.2 不标），构建时校验 version 与 line 格式、写错直接失败，Service Worker 更新提示改成显示新旧快照号（26w52a → 26w52b），--release 距上个里程碑不足 60 天会打印冷却提醒，版本规矩写进 docs/VERSIONING.md 并同步修订 AGENTS.md",
+      "noteEn": "Versioning scheme tightened: changelog entries now carry a channel badge (SNAPSHOT for 26w52a-style builds, RELEASE for two-digit milestones, legacy 8.2.2 left unlabelled); the build now validates the format of version and line and fails on bad input; the service worker update prompt shows the old and new snapshot ids (26w52a → 26w52b); --release warns when the previous milestone is under 60 days old; the rules live in docs/VERSIONING.md and AGENTS.md was updated to match"
+    },
     {
       "version": "26w52a",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-27",
       "note": "照片墙手机版改 3 列（一屏 6~9 张），计数跟着屏幕中心那张图，灯箱大图放到 68vh；首屏提速：同会话回访跳过启动动画直进站点（0.13s），首访动画 1.15s→0.7s，加载页字体最多等 1.2s、不再等全部非懒加载资源；GitHub 仓库卡取数失败后冷却 10 分钟",
       "noteEn": "Photo wall: 3 columns on mobile, counter follows the centred photo, lightbox up to 68vh. Faster first paint: repeat visits in the same tab skip the boot animation (0.13s), first visit 1.15s→0.7s, boot screen caps font wait at 1.2s and no longer waits for every non-lazy asset. Repo cards cool down 10 min after a failed live fetch"
-    },
-    {
-      "version": "8.2.1",
-      "line": "",
-      "date": "2026-12-27",
-      "note": "照片墙手机版重排：横向拖动松手自动吸附到列边界，不再停在半列露出三块不等宽残段；顶部加暗角渐隐，返回键移到左上角，底部收成一行筛选 + 右下计数",
-      "noteEn": "Mobile photo wall: snap to column edges after a drag (no more half-column slivers), soft top fade, back button moved to the top-left, bottom HUD collapsed to one filter row plus a bottom-right counter"
     }
   ]
 }

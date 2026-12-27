@@ -2,7 +2,7 @@
 
 > 本站 = 纯静态站（无后端、无打包器运行时）。改之前先读完这一页，能少踩 90% 的坑。
 > 版本号与更新记录只认 `version.json`（`changelog` 数组由 `tools/release.mjs` 写入，保留最近 25 条；更早的自动归档到 `version-archive.json`，更新日志页合并展示）；`CHANGELOG.txt` 已删除。
-> **发版硬性约定**：任何用户可见改动完成后，必须跑 `npm run release -- --patch --note "中文说明" --noteEn "English note"`——同时升级版本号并写中英文更新日志；修 bug 用 `--patch`，新功能用 `--minor`，大改版用 `--major`；纯内部维护加 `--internal`。
+> **发版硬性约定**：任何用户可见改动完成后，必须跑 `npm run release -- --note "中文说明" --noteEn "English note"`——生成快照号（`26w52a` 这种）并写中英文更新日志；纯内部维护加 `--internal`。里程碑（`8.3` 这种两位线号）只在结构性改动/值得写博客时用 `--release`，规矩见 `docs/VERSIONING.md`。
 
 ## 1. 目录地图
 
@@ -154,14 +154,14 @@ bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自�
 
 ```bash
 # 1. 升版本 + 写中英文更新日志（自动把第 26 条以后归档到 version-archive.json）
-npm run release -- --patch --note "中文说明" --noteEn "English note"   # 新功能用 --minor，大改版用 --major
+npm run release -- --note "中文说明" --noteEn "English note"   # 默认快照号；里程碑才加 --release
 # 2. release.mjs 内部会跑 npm run build（改 sw.js、load.html/index.html、各 loader 的 ?v=、package.json、sitemap、search-index）
 # 3. 起本地服务并跑测试（见 §11b）
 # 4. 提交 + 推送（PAT 见 §10）
 # 5. 等 GitHub Actions 的 deploy 工作流完成（Pages 由 Actions 部署），再回读线上 version.json
 ```
 
-- 版本号从 8.0.0 起按 semver 走：修复 `--patch`、功能 `--minor`、大改版 `--major`；不要再连打几十个 patch。
+- 版本号走双通道（Minecraft 风格）：日常一律快照 `26w52a`（年 + ISO 周 + 当日字母），线号 `8.2` 只在结构性改动时抬一位成 `8.3`；完整规则见 `docs/VERSIONING.md`。`--patch` / `--minor` 老参数仍兼容（分别等同快照 / `--release`）。
 - `version.json` 只留最近 25 条，更早的自动进 `version-archive.json`；更新日志页（`js/changelog/changelog.js`）两份都读。
 - GitHub Pages 由 `.github/workflows/deploy.yml` 现场构建并部署（`content/blog/` 等源文件推送后自动重建），不再有 bot 自动提交生成物到 `main`。
 - 每次发版至少跑：`tests/26-home-i18n.py`（主页双语）、`tests/24-tools-i18n.py`（工具页）、`tests/22-tools-gamehub.py`（覆盖层）、`tests/05-play.py`（celeste + osu 冒烟），改了 wiki 再跑 `tests/12-wiki.py`。

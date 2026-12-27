@@ -532,14 +532,32 @@
         if (location.protocol === 'file:') return;
         try {
             var shown = false, reg = null, lastCheck = 0;
+            /* 当前/新版快照号：页面加载时读缓存名当旧版，SW activate 后广播新版，提示里带上 26w52a → 26w52b */
+            var curVer = '', newVer = '';
+            if ('caches' in window) {
+                try { caches.keys().then(function (ks) {
+                    for (var i = 0; i < ks.length; i++) { var m = /^lzx-v(.+)$/.exec(ks[i]); if (m) { curVer = m[1]; break; } }
+                }).catch(function () {}); } catch (e) {}
+            }
+            navigator.serviceWorker.addEventListener('message', function (e) {
+                if (e.data && e.data.type === 'lzx-version' && e.data.version) newVer = e.data.version;
+            });
+            function updateLabel(b) {
+                var zh = !/^en/i.test(document.documentElement.lang || '');
+                var pair = (curVer && newVer && curVer !== newVer) ? (curVer + ' → ' + newVer) : (newVer || '');
+                var txt = zh ? (pair ? '新版本 ' + pair + ' · 点击刷新' : '有新版本 · 点击刷新')
+                             : (pair ? 'New version ' + pair + ' · tap to reload' : 'New version · tap to reload');
+                b.textContent = txt;
+                b.setAttribute('aria-label', zh ? (pair ? '新版本 ' + pair + '，点击刷新页面' : '有新版本，点击刷新页面')
+                                                : (pair ? 'New version ' + pair + ', reload page' : 'New version available, reload page'));
+            }
             function promptUpdate() {
                 if (shown || document.getElementById('lzx-update')) return;
                 if (!navigator.serviceWorker.controller) return;   /* 首次安装不提示；已有旧版在控制页面时才提示 */
                 shown = true;
-                var zh = !/^en/i.test(document.documentElement.lang || '');
                 var b = document.createElement('button'); b.type = 'button'; b.id = 'lzx-update';
-                b.textContent = zh ? '有新版本 · 点击刷新' : 'New version · tap to reload';
-                b.setAttribute('aria-label', zh ? '有新版本，点击刷新页面' : 'New version available, reload page');
+                updateLabel(b);
+                setTimeout(function () { if (b.isConnected) updateLabel(b); }, 500);   /* 等 SW 广播的版本号到达再刷一次文案 */
                 b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid var(--primary,#a78bfa);background:var(--bg-base,#0b0710);color:var(--text-main,#fff);font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;border-radius:var(--lzx-radius,10px);box-shadow:0 10px 30px rgba(0,0,0,.35)';
                 b.onclick = function () {
                     /* 如果新 SW 还在 waiting，先让它接管，再刷新；否则直接刷新 */

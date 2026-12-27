@@ -4,7 +4,8 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v26w52a';
+var CACHE = 'lzx-v26w52b';
+var VERSION = '26w52b';
 var CORE = [
   "./",
   "./admin.html",
@@ -108,7 +109,12 @@ self.addEventListener('activate', function (e) {
     /* 只清旧版本的代码缓存；图片与音频缓存继续用 */
     return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('lzx-v') === 0; })
       .map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+  }).then(function () { return self.clients.claim(); }).then(function () {
+    /* 广播新版本号，页面用它在更新提示里显示「26w52a → 26w52b」 */
+    return self.clients.matchAll({ type: 'window' }).then(function (cs) {
+      cs.forEach(function (c) { try { c.postMessage({ type: 'lzx-version', version: VERSION }); } catch (e) {} });
+    });
+  }));
 });
 
 /* 页面发消息来手动预缓存 / 清空某种资源（目前用于 Celeste Wiki 离线包） */

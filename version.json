@@ -1,7 +1,14 @@
 {
-  "version": "26w52a",
+  "version": "26w52b",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w52b",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "版本号体系收口：更新日志给两条通道挂标签（快照 SNAPSHOT / 两位里程碑 RELEASE，历史 8.2.2 不标），构建时校验 version 与 line 格式、写错直接失败，Service Worker 更新提示改成显示新旧快照号（26w52a → 26w52b），--release 距上个里程碑不足 60 天会打印冷却提醒，版本规矩写进 docs/VERSIONING.md 并同步修订 AGENTS.md",
+      "noteEn": "Versioning scheme tightened: changelog entries now carry a channel badge (SNAPSHOT for 26w52a-style builds, RELEASE for two-digit milestones, legacy 8.2.2 left unlabelled); the build now validates the format of version and line and fails on bad input; the service worker update prompt shows the old and new snapshot ids (26w52a → 26w52b); --release warns when the previous milestone is under 60 days old; the rules live in docs/VERSIONING.md and AGENTS.md was updated to match"
+    },
     {
       "version": "26w52a",
       "line": "8.2",
@@ -153,13 +160,6 @@
       "date": "2026-12-25",
       "note": "体积瘦身：预缓存从 281 文件 / 5.67MB 降到 200 文件 / 3.54MB。分享图、照片墙原图、上传附件改为按需缓存，非核心字体延迟加载，删掉 2 个零引用脚本与 2 个旧 ttf 兜底字体，28 张分享图与 10 张配图重新压缩，仓库体积 10.7MB → 9.8MB",
       "noteEn": "Slim the bundle: precache down from 281 files / 5.67MB to 200 files / 3.54MB. Social images, photo-wall originals and uploads are now cached on demand, non-core fonts go lazy, two unreferenced scripts and two legacy TTF fallbacks removed, 28 social images and 10 photos recompressed; repo 10.7MB -> 9.8MB",
-      "internal": true
-    },
-    {
-      "version": "7.93.78",
-      "date": "2026-12-25",
-      "note": "触屏多指测试加固：并发跑 CI 时第二根手指偶尔晚到，改为最多三次补按再等，std/taiko 均通过",
-      "noteEn": "Harden multi-touch test: retry the second finger up to three times before asserting (CI concurrency flake)",
       "internal": true
     }
   ],

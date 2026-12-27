@@ -8,12 +8,12 @@
 
     const T = {
         en: {
-            title: 'Changelog', sub: (n, a, b) => `${n} releases, ${a} → ${b}`, latest: 'LATEST',
+            title: 'Changelog', sub: (n, a, b) => `${n} releases, ${a} → ${b}`, latest: 'LATEST', chan: { snap: 'SNAPSHOT', rel: 'RELEASE' },
             all: 'All', search: 'Filter versions or words…', empty: 'Nothing matches that filter.',
             home: '← Home', tags: { theme: 'Theme', tools: 'Tools', wiki: 'Wiki', game: 'Game', site: 'Site' },
         },
         zh: {
-            title: '更新日志', sub: (n, a, b) => `共 ${n} 个版本，${a} → ${b}`, latest: '最新',
+            title: '更新日志', sub: (n, a, b) => `共 ${n} 个版本，${a} → ${b}`, latest: '最新', chan: { snap: '快照', rel: '里程碑' },
             all: '全部', search: '筛选版本号或关键词…', empty: '没有匹配的版本。',
             home: '← 主页', tags: { theme: '主题', tools: '工具', wiki: '百科', game: '游戏', site: '站务' },
         },
@@ -31,6 +31,13 @@
         const blob = c.note + ' ' + (c.noteEn || '');
         return RULES.filter(([, rx]) => rx.test(blob)).map(([k]) => k);
     };
+    /* 通道标签：26w52a 这类是 SNAPSHOT，8.3 这类两位里程碑是 RELEASE，旧的 8.2.2 不标 */
+    const chanOf = (v) => {
+        v = String(v || '');
+        if (/^\d{2}w\d{2}[a-z]$/.test(v)) return 'snap';
+        if (/^\d+\.\d+$/.test(v)) return 'rel';
+        return '';
+    };
 
     let data = null;
     let filter = 'all';
@@ -42,9 +49,11 @@
     function row(c, i, total) {
         const zh = lang() === 'zh';
         const tags = tagOf(c);
+        const chan = chanOf(c.version);
         const t = T[lang()];
         return `<li class="cl-item" data-tags="${tags.join(' ')}">
-            <div class="cl-node${i === 0 ? ' is-latest' : ''}"><b>${esc(c.version)}</b><em>${esc(shortDate(c.date))}</em>
+            <div class="cl-node${i === 0 ? ' is-latest' : ''}"><b>${esc(c.version)}</b>
+                ${chan ? `<span class="cl-chan cl-chan-${chan}">${t.chan[chan]}</span>` : ''}<em>${esc(shortDate(c.date))}</em>
                 ${i === 0 ? `<span class="cl-badge">${t.latest}</span>` : ''}</div>
             <div class="cl-card">
                 <p class="cl-note">${esc(zh ? c.note : (c.noteEn || c.note))}</p>

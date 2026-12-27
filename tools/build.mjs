@@ -7,6 +7,18 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
 const VERSION = CFG.version;
+
+/* 版本号格式门禁：快照 26w52a，或两位里程碑 8.3。写错直接让构建失败（CI 同样受此约束） */
+const SNAP_RX = /^\d{2}w\d{2}[a-z]$/;
+const LINE_RX = /^\d+\.\d+$/;
+if (!SNAP_RX.test(VERSION) && !LINE_RX.test(VERSION)) {
+  console.error(`[version] 非法版本号 "${VERSION}" —— 快照须形如 26w52a，里程碑须形如 8.3`);
+  process.exit(1);
+}
+if (CFG.line && !LINE_RX.test(String(CFG.line))) {
+  console.error(`[version] 非法 line "${CFG.line}" —— 里程碑线须形如 8.2`);
+  process.exit(1);
+}
 const SITE = String(CFG.siteUrl || 'https://example.com/').replace(/\/?$/, '/');   // 域名只在 version.json 里改一处
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const wr = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
@@ -273,6 +285,7 @@ writeIfChanged('data/preload.json', JSON.stringify(preload, null, 1) + '\n');
 
 const sw = rd('tools/sw.template.js')
   .replace('__CACHE__', 'lzx-v' + VERSION)
+  .replace('__VERSION__', VERSION)
   .replace('__CORE__', JSON.stringify(core, null, 2));
 if (!fs.existsSync(path.join(ROOT, 'sw.js')) || rd('sw.js') !== sw) { wr('sw.js', sw); changed.push('sw.js'); }
 
