@@ -91,8 +91,8 @@
     })();
 
     const config = {
-        zh: { quote: "“代码构建逻辑，跑酷打破重力，设计连接你我。”", words: ["前端工程师", "跑酷玩家", "界面架构师"] },
-        en: { quote: '"Code shapes the logic. Movement defies gravity. Design bridges the gap."', words: ["Frontend Engineer", "Traceur", "Interface Architect"] }
+        zh: { quote: "“代码构建逻辑，跑酷打破重力，设计连接你我。”" },
+        en: { quote: '"Code shapes the logic. Movement defies gravity. Design bridges the gap."' }
     };
 
     /* 静态文案字典：key -> [中文, 英文]。home.html 里用 data-i18n="key" 引用，切语言只换文本节点 */
@@ -185,13 +185,6 @@
         pl_tab_lyrics: ['歌词', 'Lyrics'],
         auto: ['跟随系统', 'Auto'],
     };
-
-    const radarData = [
-        { en: "Code", zh: "编程", val: 0.95 }, { en: "Design", zh: "设计", val: 0.82 },
-        { en: "Motion", zh: "动效", val: 0.75 }, { en: "Flow", zh: "流动", val: 0.90 },
-        { en: "Visual", zh: "视觉", val: 0.85 }, { en: "Logic", zh: "逻辑", val: 0.88 }
-    ];
-
 
     /* ---- 双语小工具 ---- */
     function uiText(key) {
@@ -336,8 +329,6 @@
     /* 给首页 Gallery 复用同一套动作，避免两处各写一份 */
     window.__lzxProjectAction = (k) => { const fn = PROJECT_ACTIONS[k]; if (fn) { try { fn(); } catch (e) {} } };
 
-    let typingWords = config.en.words;
-    let typeTimer = null, wI = 0, cI = 0, isDeleting = false;
     let matrixRunning = false, matrixRaf = null, matrixWasRunning = false;
     let matrixColor = '#8a2be2'; 
     let discoTimer = null, gravityTimer = null;
@@ -347,7 +338,7 @@
     const $ = id => document.getElementById(id);
     const logContent = $('log-content');
     const logMode = $('log-mode');
-    const typingEl = $('typing-text');
+
     const mCanvas = $('matrix-canvas');
     const mCtx = mCanvas ? mCanvas.getContext('2d') : null;
     const dCont = $('danmaku-container');
@@ -442,101 +433,10 @@
             const quote = $('about-quote');
             if (quote) quote.textContent = config[lang].quote;
             
-            typingWords = config[lang].words;
-            restartTyping();
-            renderSkillList();
-            updateRadarLabels();
             CyberClock.setLang(lang);
             addLog('System: Switched to ' + lang.toUpperCase());
             els.forEach(el => el.classList.remove('lang-fade-out'));
         }, 150);
-    }
-
-    function renderSkillList() {
-        const el = $('skill-list');
-        if (!el) return;
-        el.innerHTML = radarData.map(d => `<div class="flex justify-between border-b border-white/5 pb-2"><span>${currentLang === 'en' ? d.en : d.zh}</span><span style="color:var(--secondary)">${Math.round(d.val * 100)}%</span></div>`).join('');
-    }
-
-    function restartTyping() { clearTimeout(typeTimer); wI = 0; cI = 0; isDeleting = false; if (typingEl) typingEl.textContent = ''; type(); }
-    function type() {
-        if (!typingEl) return;
-        clearTimeout(typeTimer);
-        const word = typingWords[wI] || '';
-        typingEl.textContent = isDeleting ? word.substring(0, cI - 1) : word.substring(0, cI + 1);
-        cI = isDeleting ? cI - 1 : cI + 1;
-        let speed = isDeleting ? 50 : 120;
-        if (!isDeleting && cI === word.length) { speed = 2000; isDeleting = true; }
-        else if (isDeleting && cI === 0) { isDeleting = false; wI = (wI + 1) % typingWords.length; speed = 500; }
-        typeTimer = setTimeout(type, speed);
-    }
-
-    const RADAR_CX = 200, RADAR_CY = 200, RADAR_R = 140;
-    const radarAngle = i => i * Math.PI * 2 / radarData.length - Math.PI / 2;
-
-    function initRadar() {
-        const grids = $('radar-grids'), axes = $('radar-axes'), labels = $('radar-labels');
-        if (!grids || !axes || !labels) return;
-        grids.innerHTML = ''; axes.innerHTML = ''; labels.innerHTML = '';
-        const SVG_NS = 'http://www.w3.org/2000/svg';
-        for (let lvl = 1; lvl <= 5; lvl++) {
-            const rr = RADAR_R / 5 * lvl;
-            const pts = radarData.map((_, i) => `${RADAR_CX + rr * Math.cos(radarAngle(i))},${RADAR_CY + rr * Math.sin(radarAngle(i))}`).join(' ');
-            const poly = document.createElementNS(SVG_NS, 'polygon');
-            poly.setAttribute('points', pts); poly.setAttribute('fill', 'none'); poly.setAttribute('stroke', 'var(--glass-border)');
-            grids.appendChild(poly);
-        }
-        radarData.forEach((d, i) => {
-            const line = document.createElementNS(SVG_NS, 'line');
-            line.setAttribute('x1', RADAR_CX); line.setAttribute('y1', RADAR_CY);
-            line.setAttribute('x2', RADAR_CX + RADAR_R * Math.cos(radarAngle(i)));
-            line.setAttribute('y2', RADAR_CY + RADAR_R * Math.sin(radarAngle(i)));
-            line.setAttribute('stroke', 'var(--glass-border)');
-            axes.appendChild(line);
-            const txt = document.createElementNS(SVG_NS, 'text');
-            txt.setAttribute('x', RADAR_CX + (RADAR_R + 32) * Math.cos(radarAngle(i)));
-            txt.setAttribute('y', RADAR_CY + (RADAR_R + 28) * Math.sin(radarAngle(i)));
-            txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('dominant-baseline', 'middle');
-            txt.setAttribute('class', 'radar-label'); txt.setAttribute('data-id', i);
-            txt.setAttribute('fill', 'var(--text-main)');
-            labels.appendChild(txt);
-        });
-        updateRadarLabels();
-        const svg = $('radar-svg');
-        if (!svg) { animateRadar(); return; }
-        let animated = false;
-        const run = () => { if (animated) return; animated = true; animateRadar(); };
-        if ('IntersectionObserver' in window) {
-            const io = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) { run(); io.disconnect(); } }); }, { threshold: 0.2 });
-            io.observe(svg);
-        } else { run(); }
-    }
-
-    function updateRadarLabels() {
-        document.querySelectorAll('.radar-label').forEach(el => {
-            const d = radarData[Number(el.getAttribute('data-id'))];
-            if (d) el.textContent = currentLang === 'en' ? d.en : d.zh;
-        });
-    }
-
-    function animateRadar() {
-        const area = $('radar-value-area');
-        if (!area) return;
-        const apply = (e) => {
-            area.setAttribute('points', radarData.map((d, i) => {
-                const rr = RADAR_R * d.val * e;
-                return `${RADAR_CX + rr * Math.cos(radarAngle(i))},${RADAR_CY + rr * Math.sin(radarAngle(i))}`;
-            }).join(' '));
-        };
-        if (prefersReducedMotion()) { apply(1); return; }
-        const start = performance.now(), DURATION = 1200;
-        function frame(now) {
-            const p = Math.min((now - start) / DURATION, 1);
-            const e = 1 - Math.pow(1 - p, 3);
-            apply(e);
-            if (p < 1) requestAnimationFrame(frame);
-        }
-        requestAnimationFrame(frame);
     }
 
     function makeFallbackSvg(title) {
@@ -1545,7 +1445,6 @@
             if (window.LZXNav) window.LZXNav.render();
             initProjects();
             initFilters();
-            initRadar();
             initMenu();
             initHeroLaunch();
             initRecently();

@@ -7,6 +7,7 @@
     "build:css": "node tools/build-tailwind.mjs",
     "build:icons": "node tools/build-icons.mjs",
     "build": "node tools/build-blog.mjs && node tools/build-projects.mjs && node tools/build-cmdk.mjs && node tools/build-licenses.mjs && node tools/build-bundles.mjs && node tools/build.mjs && node tools/check.mjs && node tools/check-links.mjs && node tools/check-i18n.mjs",
+    "build:site": "node tools/build-blog.mjs && node tools/build-projects.mjs && node tools/build-cmdk.mjs && node tools/build-licenses.mjs && node tools/build-bundles.mjs && node tools/build.mjs",
     "build:blog": "node tools/build-blog.mjs",
     "build:projects": "node tools/build-projects.mjs",
     "build:all": "node tools/build-tailwind.mjs && node tools/build-icons.mjs && node tools/build-blog.mjs && node tools/build-projects.mjs && node tools/build-cmdk.mjs && node tools/build-og.mjs && node tools/build-licenses.mjs && node tools/build.mjs && node tools/check.mjs",
