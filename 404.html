@@ -155,6 +155,36 @@ button[aria-pressed=true]{font-weight:700}
     setTimeout(function () { try { ac.close(); } catch (e) {} }, 2400);
   }
 
+  /* 真语音：assets/sfx/qch-deceived.mp3（39KB，仅 404 彩蛋用，不进预缓存）。
+     路径写绝对路径：这个页面会在任意深度的 URL 上被返回，相对路径必错。 */
+  var audio = document.createElement('audio');
+  audio.id = 'qch-audio';
+  audio.preload = 'none';
+  audio.src = '/assets/sfx/qch-deceived.mp3';
+  audio.style.cssText = 'position:absolute;width:0;height:0;opacity:0';
+  document.body.appendChild(audio);
+
+  /* 优先放真语音；文件丢了、被拦了、或 1.4 秒还没出声，就退回上面现场合成的下行四音。 */
+  function playVoice() {
+    var fell = false;
+    function fb() {
+      if (fell) return;
+      fell = true;
+      try { audio.setAttribute('data-fb', '1'); } catch (e) {}   /* 给回归用例一个可观测点 */
+      debrief();
+    }
+    try {
+      audio.currentTime = 0;
+      var pr = audio.play();
+      if (pr && pr.catch) pr.catch(fb);
+    } catch (e) { fb(); }
+    var t0 = Date.now();
+    var iv = setInterval(function () {
+      if (fell || audio.currentTime > 0.15) { clearInterval(iv); return; }
+      if (Date.now() - t0 > 1400) { clearInterval(iv); fb(); }
+    }, 200);
+  }
+
   function dupes() {
     var n2 = 0;
     try { n2 = parseInt(localStorage.getItem('lzx.qch.dupe') || '0', 10) || 0; } catch (e) {}
@@ -186,7 +216,6 @@ button[aria-pressed=true]{font-weight:700}
         setTimeout(function () {
           var c = dupes() + 1;
           try { localStorage.setItem('lzx.qch.dupe', String(c)); } catch (e) {}
-          debrief();
           box.textContent = '';
           el('br'); el('br');
           el('p', 'CH ' + n + ' · 0%', CAPS);
@@ -196,7 +225,11 @@ button[aria-pressed=true]{font-weight:700}
              'margin-top:6px;font-size:12px;line-height:2;opacity:.66');
           if (c >= 3) el('p', '被骗 ' + c + ' 次也算一种坚持。',
              MONO + ';margin-top:14px;font-size:12px;opacity:.5');
-          setTimeout(paint, 3600);
+          var back = false;
+          function restore() { if (back) return; back = true; paint(); }
+          playVoice();
+          audio.addEventListener('ended', restore, { once: true });
+          setTimeout(restore, 5600);   /* 语音本该 4.9 秒说完，兜底别让页面卡在被骗画面上 */
         }, 1100);
       });
       row.appendChild(btn);

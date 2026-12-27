@@ -67,8 +67,23 @@ async def main():
         ok("YOU HAVE BEEN DECEIVED" in await pg.evaluate("document.body.innerText"), "点诱饵弹出「你被骗了」")
         ok(await pg.evaluate("localStorage.getItem('lzx.qch.dupe') === '1'"), "被骗次数记下")
         ok(await pg.evaluate("localStorage.getItem('lzx.qch')") == before, "被骗不改动真实进度")
-        await pg.wait_for_timeout(3400)
-        ok("SIGNAL FOUND" in await pg.evaluate("document.body.innerText"), "骗完自动回到谜面")
+        ok(await pg.evaluate("(()=>{const a=document.getElementById('qch-audio');return !!a && !a.paused})()"), "真语音在播（assets/sfx/qch-deceived.mp3）")
+        await pg.wait_for_function("()=>document.body.innerText.includes('SIGNAL FOUND')", timeout=12000)
+        ok(True, "语音说完自动回到谜面")
+
+        # 音频文件缺失时，必须退回现场合成的下行四音，而不是静默
+        c2 = await b.new_context(viewport={"width": 1200, "height": 850}, service_workers="block")
+        await c2.route("**/ch/107", lambda r: r.fulfill(status=404, body=html404,
+                                                        headers={"content-type": "text/html; charset=utf-8"}))
+        await c2.route("**/assets/sfx/qch-deceived.mp3", lambda r: r.fulfill(status=404, body=""))
+        pg2 = await c2.new_page()
+        await pg2.goto(B + "/load.html")
+        await pg2.wait_for_selector("#app .hl-card", timeout=20000)
+        await pg2.evaluate("localStorage.setItem('lzx.qch','2')")
+        await pg2.goto(B + "/ch/107"); await pg2.wait_for_timeout(300)
+        await pg2.click("#qch-open"); await pg2.wait_for_timeout(1900)
+        ok(await pg2.evaluate("document.getElementById('qch-audio').getAttribute('data-fb') === '1'"), "音频丢了退回合成音")
+        await c2.close()
 
         # 环4：搜索 sector
         await boot()
