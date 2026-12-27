@@ -1038,11 +1038,13 @@
                 { name: 'Vercel', url: 'https://loopzlx.vercel.app/' }
             ];
             const files = ['load.html', 'sw.js', 'css/style.css', 'js/bundles/core.js'];
-            const probeVer = (u) => fetch(u + 'version.json?t=' + Date.now(), { cache: 'no-store' })
+            /* 3 秒超时：镜像站在国内常常连不上，不能让它拖着一行都不出 */
+            const withTmo = (opt) => { try { opt.signal = AbortSignal.timeout(3000); } catch (e) {} return opt; };
+            const probeVer = (u) => fetch(u + 'version.json?t=' + Date.now(), withTmo({ cache: 'no-store' }))
                 .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
                 .then((j) => (j && j.version) || '?')
                 .catch(() => '✕');
-            const probeFile = (base, rel) => fetch(base + rel, { method: 'HEAD', cache: 'no-store' })
+            const probeFile = (base, rel) => fetch(base + rel, withTmo({ method: 'HEAD', cache: 'no-store' }))
                 .then((r) => (r.ok ? 'ok' : String(r.status)))
                 .catch(() => '✕');
             bases.forEach((b) => {

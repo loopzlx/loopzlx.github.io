@@ -1,7 +1,14 @@
 {
-  "version": "26w52j",
+  "version": "26w52k",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w52k",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "发布包加自检门禁：必备文件缺失或开发目录（tools/content/docs/tests/blog/worker）混入就直接构建失败；线上巡检新增「发布剪枝」小节，任一入口误暴露源码自动开 Issue；控制台 /status 探测加 3 秒超时，镜像站连不上不再卡住；AGENTS.md 与 SITE.md 不再随站点发布",
+      "noteEn": "Release artefact now self-checks (required files + no dev dirs, fails the build otherwise); uptime check gained a pruning section for both entries; /status probes time out after 3s; AGENTS.md and SITE.md are no longer published"
+    },
     {
       "version": "26w52j",
       "line": "8.2",
@@ -158,13 +165,6 @@
       "date": "2026-12-26",
       "note": "首页仓库卡支持置顶（PINNED_REPOS），并在首屏后静默换一次 GitHub 实时 star 数（本地缓存 6 小时，失败回落构建快照）",
       "noteEn": "Pinnable repo cards (PINNED_REPOS) plus a silent post-render refresh of live GitHub stars (6h local cache, falls back to the build snapshot)"
-    },
-    {
-      "version": "7.93.87",
-      "date": "2026-12-26",
-      "note": "osu 触屏用例 std 段也加就绪判定与整组重按重试，彻底消除 CI 偶发",
-      "noteEn": "osu touch test: std section now waits for readiness and retries with a full re-press",
-      "internal": true
     }
   ],
   "date": "2026-12-12",

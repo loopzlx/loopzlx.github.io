@@ -118,6 +118,31 @@ def compare_entry_files():
         lines.append(f"- ✅ 两个入口关键文件哈希一致（{len(HASH_FILES)} 个）")
 
 
+# 开发目录与 blog/worker 由 tools/pack-site.mjs 统一剔除，任何入口都不该出现（曾经 Vercel 整仓上线）
+PRUNE_PATHS = ["tools/pack-site.mjs", "content/blog/hello-loopzlx.md", "tests/01-smoke.py",
+               "blog/worker/vercel/api/stats.js", "docs/index.md"]
+
+
+def check_pruned(base, label):
+    leaked, unknown = [], 0
+    for rel in PRUNE_PATHS:
+        status, body, ms, err = fetch(base + rel + "?t=" + str(int(time.time())), timeout=12, attempts=1)
+        if status == 404:
+            continue
+        if status is None:
+            unknown += 1
+            continue
+        if status == 200:
+            leaked.append(rel)
+    if leaked:
+        add_problem(f"{label} 暴露了开发文件：" + "、".join(f"`{r}`" for r in leaked)
+                    + "。检查 tools/pack-site.mjs 的排除规则有没有被改动")
+    elif unknown:
+        lines.append(f"- ⚠️ {label} 剪枝检查有 {unknown} 项无响应（网络抖动），本轮跳过")
+    else:
+        lines.append(f"- ✅ {label} 未暴露开发目录（{len(PRUNE_PATHS)} 项均 404）")
+
+
 async def check_browser(base):
     try:
         from playwright.async_api import async_playwright
@@ -210,6 +235,12 @@ def main():
         elif v_pages and v_vercel:
             lines.append(f"- ✅ 两个入口版本一致：{v_pages}")
             compare_entry_files()
+
+    lines.append("")
+    lines.append("## 发布剪枝")
+    check_pruned(PAGES, "GitHub Pages")
+    if not primary_only:
+        check_pruned(VERCEL, "Vercel")
 
     if not no_browser:
         lines.append("")

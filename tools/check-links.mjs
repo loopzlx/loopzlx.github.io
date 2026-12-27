@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SKIP_DIR = new Set(['node_modules', '.git', '.vercel', 'tests', 'tools', 'data']);
+const SKIP_DIR = new Set(['node_modules', '.git', '.vercel', 'tests', 'tools', 'data', '_site', 'docs', 'content']);
 
 function walk(dir, out = []) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

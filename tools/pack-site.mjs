@@ -11,8 +11,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
 
 const SKIP_TOP_DIRS = new Set(['.git', 'node_modules', '.github', '_site', 'docs', 'tests', 'tools', 'content']);
-const SKIP_TOP_FILES = new Set(['.vercelignore', '.gitignore', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt']);
+const SKIP_TOP_FILES = new Set(['.vercelignore', '.gitignore', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', 'AGENTS.md', 'SITE.md']);
 const SKIP_REL_DIRS = new Set(['blog/worker']);
+
+/* 打包后自检：白名单必须齐、黑名单必须无。规则写错时在这里就红，不要等上线才发现源码跟着发布了 */
+const MUST_HAVE = ['index.html', 'load.html', 'sw.js', 'css/style.css', 'js/bundles/core.js', 'version.json', 'manifest.json', '404.html', 'robots.txt', 'sitemap.xml'];
+const MUST_NOT = ['tools/pack-site.mjs', 'content/blog', 'docs/index.md', 'tests/01-smoke.py', 'blog/worker', 'package.json', 'AGENTS.md', 'SITE.md'];
+/* 产物数量落在历史区间内：多了说明漏排目录，少了说明漏复制文件 */
+const MIN_FILES = 300;
+const MAX_FILES = 900;
 
 let files = 0;
 let bytes = 0;
@@ -42,4 +49,16 @@ walk(ROOT, '');
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 files += 1;
 
+/* ---- 自检 ---- */
+const bad = [];
+for (const rel of MUST_HAVE) if (!fs.existsSync(path.join(OUT, rel))) bad.push('缺少 ' + rel);
+for (const rel of MUST_NOT) if (fs.existsSync(path.join(OUT, rel))) bad.push('不该发布 ' + rel);
+if (files < MIN_FILES) bad.push(`产物只有 ${files} 个文件，少于下限 ${MIN_FILES}（可能漏复制）`);
+if (files > MAX_FILES) bad.push(`产物有 ${files} 个文件，超过上限 ${MAX_FILES}（可能漏排除目录）`);
+
 console.log(`→ _site: ${files} 个文件 / ${(bytes / 1024 / 1024).toFixed(2)}MB`);
+if (bad.length) {
+  console.error('✗ 发布包自检失败：\n  ' + bad.join('\n  '));
+  process.exit(1);
+}
+console.log(`✓ 发布包自检通过（必备 ${MUST_HAVE.length} 项齐全，开发目录未混入）`);
