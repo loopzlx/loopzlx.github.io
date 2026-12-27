@@ -42,11 +42,7 @@ jobs:
       - name: Build site (blog + projects + bundles; checks run in ci)
         run: npm run build:site
       - name: Stage Pages artifact
-        run: |
-          mkdir -p _site
-          rsync -a --exclude .git --exclude node_modules --exclude .github --exclude _site \
-            --exclude docs --exclude tests --exclude tools --exclude content --exclude .vercelignore ./ _site/
-          touch _site/.nojekyll
+        run: node tools/pack-site.mjs   # 与 Vercel 共用 tools/pack-site.mjs 的排除规则，并顺带丢掉 blog/worker
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
 
