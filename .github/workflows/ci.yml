@@ -2,6 +2,12 @@ name: ci
 on:
   push:
     branches: [main]
+    # 纯文档改动不跑浏览器回归（博客正文在 content/**.md，不在此列，仍会触发）
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSE'
+      - '.gitignore'
   pull_request:
   workflow_dispatch:
 permissions:
