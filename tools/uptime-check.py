@@ -13,7 +13,7 @@
     UPTIME_REPORT=/path/report.md   把 Markdown 报告写到文件（工作流用它填 Issue）
     CHROMIUM=/usr/local/bin/chromium  可选，指定浏览器
 """
-import asyncio, json, os, sys, time, urllib.request, urllib.error
+import asyncio, json, os, re, sys, time, urllib.request, urllib.error
 
 PAGES = os.environ.get("PAGES_BASE", "https://loopzlx.github.io/").rstrip("/") + "/"
 VERCEL = os.environ.get("VERCEL_BASE", "https://loopzlx.vercel.app/").rstrip("/") + "/"
@@ -84,7 +84,8 @@ def check_version(base, label):
         add_problem(f"{label} version.json 不是合法 JSON：{e}")
         return None
     v = str(j.get("version") or "")
-    if not v or not all(x.isdigit() for x in v.split(".")):
+    # 版本号两种格式都合法：快照 26w52g / 里程碑 8.2（与 tools/build.mjs 门禁保持一致）
+    if not re.fullmatch(r"\d{2}w\d{2}[a-z]|\d+\.\d+", v):
         add_problem(f"{label} version.json 缺少合法 version：{v!r}")
     ch = j.get("changelog") or []
     if ch and str(ch[0].get("version")) != v:
