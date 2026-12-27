@@ -223,7 +223,7 @@
 
     /* act: 点击卡片时的动作（打开覆盖层 / 聚焦终端 / 滚动到贡献墙）；封面在 img/projects/ */
     const projectList = [
-        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 39 commands', zh: '终端作品集 · 39 条命令',
+        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 40 commands', zh: '终端作品集 · 40 条命令',
           imgCyber: 'img/projects/cyber-terminal-cyber.svg', imgSneaker: 'img/projects/cyber-terminal-light.svg' },
         { cat: 'dev', act: 'osu', title: 'osu! Kernel', en: 'Four-mode rhythm game, .osz import', zh: '四模式音游 · 支持导入 .osz',
           imgCyber: 'img/projects/osu-kernel-cyber.svg', imgSneaker: 'img/projects/osu-kernel-light.svg' },
@@ -1031,6 +1031,33 @@
                     .catch(() => {});
             }
         },
+        /* 站点体检：两个入口的版本与关键文件、真实访客性能，一屏看完。Vercel 在国内经常连不上，失败只标 ✕ 不报错 */
+        '/status': () => {
+            const bases = [
+                { name: 'Pages', url: location.origin + '/' },
+                { name: 'Vercel', url: 'https://loopzlx.vercel.app/' }
+            ];
+            const files = ['load.html', 'sw.js', 'css/style.css', 'js/bundles/core.js'];
+            const probeVer = (u) => fetch(u + 'version.json?t=' + Date.now(), { cache: 'no-store' })
+                .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+                .then((j) => (j && j.version) || '?')
+                .catch(() => '✕');
+            const probeFile = (base, rel) => fetch(base + rel, { method: 'HEAD', cache: 'no-store' })
+                .then((r) => (r.ok ? 'ok' : String(r.status)))
+                .catch(() => '✕');
+            bases.forEach((b) => {
+                Promise.all([probeVer(b.url), Promise.all(files.map((f) => probeFile(b.url, f)))])
+                    .then(([v, st]) => addLog('  ' + b.name + ' v' + v + ' · ' + files.map((f, i) => f.split('/').pop() + ':' + st[i]).join(' ')))
+                    .catch(() => {});
+            });
+            if (window.LZXRum) {
+                window.LZXRum.read().then((ls) => ls.forEach((l) => addLog('  ' + l))).catch(() => {});
+                if (window.LZXRum.readModule) {
+                    Promise.all(['gamehub', 'tools'].map((n) => window.LZXRum.readModule(n)))
+                        .then((ls) => ls.forEach((l) => addLog('  ' + l))).catch(() => {});
+                }
+            } else addLog('  RUM offline');
+        },
         '/clear': () => {
             if (logContent) logContent.innerHTML = '';
             addLog('Log cleared');
@@ -1235,6 +1262,7 @@
         '/ach': ['打开成就墙（/ach list 看文本列表）', 'Open the achievement wall (/ach list for text)'],
         '/stats': ['查看本地最佳记录', 'Show local bests'],
         '/vitals': ['看真实访客的 LCP / CLS / INP / TTFB 分桶与模块加载耗时', 'Real-visitor LCP / CLS / INP / TTFB buckets and module load times'],
+        '/status': ['一屏体检：两入口版本与关键文件、真实访客性能', 'Health snapshot: both entries, key files, real-visitor perf'],
         '/clear': ['清空终端日志', 'Clear the terminal log'],
         '/whoami': ['显示来访身份与会话信息', 'Show visitor and session info'],
         '/date': ['显示本地时间', 'Show local time'],
