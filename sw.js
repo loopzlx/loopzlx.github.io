@@ -42,6 +42,7 @@ var CORE = [
   "./data/cmdk.json",
   "./data/latest.json",
   "./data/osu-classics.json",
+  "./data/page-dates.json",
   "./data/precache-wiki.json",
   "./data/preload.json",
   "./data/recent.json",

@@ -769,8 +769,18 @@
     (function () {
         const K = 'lzx.errlog';
         function push(m) { try { const a = JSON.parse(localStorage.getItem(K) || '[]'); a.push({ t: Date.now(), m: String(m).slice(0, 160) }); localStorage.setItem(K, JSON.stringify(a.slice(-20))); } catch (e) {} }
-        window.addEventListener('error', (e) => { if (e.message) push(e.message + ' @ ' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); });
-        window.addEventListener('unhandledrejection', (e) => push('promise: ' + (e.reason && e.reason.message || e.reason)));
+        window.addEventListener('error', (e) => {
+            if (!e.message) return;
+            const file = String(e.filename || '').split('/').pop();
+            push(e.message + ' @ ' + file + ':' + (e.lineno || 0));
+            /* 同时匿名上报一类错误（文件名 + 归一化消息），否则线上静默报错只有访客自己知道 */
+            if (window.LZXRum && window.LZXRum.reportError) window.LZXRum.reportError(e.message, file);
+        });
+        window.addEventListener('unhandledrejection', (e) => {
+            const msg = (e.reason && e.reason.message) || String(e.reason || '');
+            push('promise: ' + msg);
+            if (window.LZXRum && window.LZXRum.reportError) window.LZXRum.reportError(msg, 'promise');
+        });
         setTimeout(() => {
             try {
                 const r = JSON.parse(localStorage.getItem('lzx.backup.remind') || 'null');
@@ -779,6 +789,52 @@
                 if (Date.now() - last > days * 864e5) addLog(TL('提醒：已超过 ' + days + ' 天没有导出存档码（控制台的「存档」分区可导出；/remind off 关闭）', 'Reminder: no save export for over ' + days + ' days (export from the console Save tab; /remind off to stop)'));
             } catch (e) {}
         }, 4000);
+    })();
+
+    /* ---- 悬停预取：指针在「游戏中心 / 工具箱」卡上停 120ms，就先把它们点开才加载的样式预热。
+       这两个 CSS 不在首屏关键路径上（打开时才 loadCss），预热只是省掉点下去那一次 RTT。
+       触屏（没有 hover）和开省流量模式的一律跳过，别为了提前量去偷流量。 ---- */
+    (function () {
+        try {
+            if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+            if (navigator.connection && navigator.connection.saveData) return;
+        } catch (e) { return; }
+        /* 版本串从页面现有的 ?v= 里取，保证预取 URL 与实际请求完全一致（否则缓存键不同，等于白下） */
+        const ver = (function () {
+            try {
+                const el = document.querySelector('link[href*="?v="]') || document.querySelector('script[src*="?v="]');
+                const m = el && (el.href || el.src).match(/\?v=([^&]+)/);
+                return m ? '?v=' + m[1] : '';
+            } catch (e) { return ''; }
+        })();
+        const MAP = [
+            /* 路径要和真正 loadCss 那一侧一字不差，否则缓存键不同，等于白下一遍 */
+            ['[data-gamehub-open]', () => ['css/gamehub.css']],
+            ['[data-tools-open]', () => ['css/tool-shared.css' + ver]]
+        ];
+        const warmed = {};
+        let timer = null, queue = null;
+        MAP.forEach(([sel, files]) => {
+            const hit = (e) => {
+                const t = e.target && e.target.closest ? e.target.closest(sel) : null;
+                if (!t) return;
+                clearTimeout(timer);
+                queue = files();
+                timer = setTimeout(() => {
+                    (queue || []).forEach((href) => {
+                        if (warmed[href]) return;
+                        warmed[href] = 1;
+                        const l = document.createElement('link');
+                        l.rel = 'prefetch';
+                        l.as = 'style';
+                        l.href = href;
+                        document.head.appendChild(l);
+                    });
+                }, 120);
+            };
+            document.addEventListener('pointerover', hit, { passive: true });
+            document.addEventListener('focusin', hit);
+        });
     })();
 
     /* /open 与 /goto 共用的目标表：返回 true 表示已打开，false 表示模块尚未就绪 */
@@ -800,8 +856,12 @@
     const commands = {
         '/errors': (arg) => {
             if (String(arg || '').trim() === 'clear') { try { localStorage.removeItem('lzx.errlog'); } catch (e) {} addLog('Errors: cleared'); return; }
+            /* 先给全局分布（匿名分桶计数器），再看本机这台的明细 */
+            if (window.LZXRum && window.LZXRum.readErrors) {
+                window.LZXRum.readErrors().then((l) => addLog('  ' + l)).catch(() => {});
+            }
             let a = []; try { a = JSON.parse(localStorage.getItem('lzx.errlog') || '[]'); } catch (e) {}
-            if (!a.length) { addLog('Errors: none recorded'); return; }
+            if (!a.length) { addLog('Errors: none recorded on this device'); return; }
             a.slice(-5).forEach((x) => addLog('Err ' + new Date(x.t).toLocaleString() + ' · ' + x.m));
             if (a.length > 5) addLog(TL('错误：共 ' + a.length + ' 条，仅显示最近 5 条（/errors clear 清空）', 'Errors: ' + a.length + ' total, showing the latest 5 (/errors clear to wipe)'));
         },
@@ -1054,6 +1114,7 @@
             });
             if (window.LZXRum) {
                 window.LZXRum.read().then((ls) => ls.forEach((l) => addLog('  ' + l))).catch(() => {});
+                if (window.LZXRum.readErrors) window.LZXRum.readErrors().then((l) => addLog('  ' + l)).catch(() => {});
                 if (window.LZXRum.readModule) {
                     Promise.all(['gamehub', 'tools'].map((n) => window.LZXRum.readModule(n)))
                         .then((ls) => ls.forEach((l) => addLog('  ' + l))).catch(() => {});

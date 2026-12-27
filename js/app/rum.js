@@ -22,6 +22,7 @@
 
     var m = { lcp: 0, cls: 0, inp: 0, ttfb: 0 };
     var done = false;
+    var errN = 0;   /* 本次会话累计的 JS 报错次数，结算时按 1/2/3+ 上报 */
 
     /* 首字节：文档导航的 responseStart，直接反映「服务器/边缘多快返回第一块数据」 */
     try {
@@ -71,6 +72,49 @@
         if (m.cls > 0) beat(PRE + 'cls-b' + bucketOf('cls', m.cls));
         if (m.inp > 0) beat(PRE + 'inp-b' + bucketOf('inp', m.inp));
         if (m.ttfb > 0) beat(PRE + 'ttfb-b' + bucketOf('ttfb', m.ttfb));
+        /* 会话级错误数：报「这次访问一共错了几次」，1 / 2 / 3+ 三档。
+           分母是会话数，所以能直接算出「有多大比例的访问踩过 JS 报错」。 */
+        if (errN > 0) beat(PRE + 'err-b' + Math.min(errN, 3));
+    }
+
+    /* ---- 运行时错误上报 ----
+       只报「哪个文件里、哪一类报错」，不带 URL、UA、堆栈、用户输入。
+       消息先归一化（数字→N、去标点），同一类错合并成同一个 slug，避免每个变量值都开一个新 key。 */
+    var ERR_SEEN = 'lzx.err.sent';
+
+    function errSlug(msg, file) {
+        var f = String(file || '').split('/').pop().replace(/[^A-Za-z0-9.]/g, '') || 'inline';
+        var s = String(msg || '').replace(/\d+/g, 'N').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase().replace(/^-+|-+$/g, '').slice(0, 32);
+        return (f + '--' + (s || 'x')).slice(0, 56);
+    }
+
+    function reportError(msg, file) {
+        errN += 1;
+        try {
+            var slug = errSlug(msg, file);
+            var seen = {};
+            try { seen = JSON.parse(sessionStorage.getItem(ERR_SEEN) || '{}'); } catch (e) {}
+            if (seen[slug]) return slug;
+            seen[slug] = 1;
+            try { sessionStorage.setItem(ERR_SEEN, JSON.stringify(seen)); } catch (e) {}
+            beat(PRE + 'err-' + slug);
+            return slug;
+        } catch (e) { return ''; }
+    }
+
+    /* 读全局错误分布：err-b1/b2/b3 是「错误次数不同的会话数」 */
+    function readErrors() {
+        var keys = [PRE + 'err-b1', PRE + 'err-b2', PRE + 'err-b3'];
+        return Promise.all(keys.map(function (k) {
+            return fetch(NS + 'get/' + NS_NAME + '/' + k, { cache: 'no-store', mode: 'cors' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
+                .catch(function () { return 0; });
+        })).then(function (c) {
+            var total = c[0] + c[1] + c[2];
+            if (!total) return 'ERR · 还没有报错样本（或计数器离线）';
+            return 'ERR · 有报错的会话 n=' + total + '（1 次 ' + c[0] + ' / 2 次 ' + c[1] + ' / 3 次以上 ' + c[2] + '）';
+        });
     }
 
     /* 覆盖层模块（tools / gamehub / wiki …）不是新文档，没有自己的 LCP。
@@ -151,6 +195,8 @@
         read: read,
         mark: mark,
         readModule: readModule,
-        snapshot: function () { return { lcp: m.lcp, cls: m.cls, inp: m.inp, ttfb: m.ttfb, sent: done }; }
+        reportError: reportError,
+        readErrors: readErrors,
+        snapshot: function () { return { lcp: m.lcp, cls: m.cls, inp: m.inp, ttfb: m.ttfb, err: errN, sent: done }; }
     };
 })();

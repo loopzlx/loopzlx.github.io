@@ -25,6 +25,7 @@
 
     var m = { lcp: 0, cls: 0, inp: 0, ttfb: 0 };
     var done = false;
+    var errN = 0;   /* 本次会话累计的 JS 报错次数，结算时按 1/2/3+ 上报 */
 
     /* 首字节：文档导航的 responseStart，直接反映「服务器/边缘多快返回第一块数据」 */
     try {
@@ -74,6 +75,49 @@
         if (m.cls > 0) beat(PRE + 'cls-b' + bucketOf('cls', m.cls));
         if (m.inp > 0) beat(PRE + 'inp-b' + bucketOf('inp', m.inp));
         if (m.ttfb > 0) beat(PRE + 'ttfb-b' + bucketOf('ttfb', m.ttfb));
+        /* 会话级错误数：报「这次访问一共错了几次」，1 / 2 / 3+ 三档。
+           分母是会话数，所以能直接算出「有多大比例的访问踩过 JS 报错」。 */
+        if (errN > 0) beat(PRE + 'err-b' + Math.min(errN, 3));
+    }
+
+    /* ---- 运行时错误上报 ----
+       只报「哪个文件里、哪一类报错」，不带 URL、UA、堆栈、用户输入。
+       消息先归一化（数字→N、去标点），同一类错合并成同一个 slug，避免每个变量值都开一个新 key。 */
+    var ERR_SEEN = 'lzx.err.sent';
+
+    function errSlug(msg, file) {
+        var f = String(file || '').split('/').pop().replace(/[^A-Za-z0-9.]/g, '') || 'inline';
+        var s = String(msg || '').replace(/\d+/g, 'N').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase().replace(/^-+|-+$/g, '').slice(0, 32);
+        return (f + '--' + (s || 'x')).slice(0, 56);
+    }
+
+    function reportError(msg, file) {
+        errN += 1;
+        try {
+            var slug = errSlug(msg, file);
+            var seen = {};
+            try { seen = JSON.parse(sessionStorage.getItem(ERR_SEEN) || '{}'); } catch (e) {}
+            if (seen[slug]) return slug;
+            seen[slug] = 1;
+            try { sessionStorage.setItem(ERR_SEEN, JSON.stringify(seen)); } catch (e) {}
+            beat(PRE + 'err-' + slug);
+            return slug;
+        } catch (e) { return ''; }
+    }
+
+    /* 读全局错误分布：err-b1/b2/b3 是「错误次数不同的会话数」 */
+    function readErrors() {
+        var keys = [PRE + 'err-b1', PRE + 'err-b2', PRE + 'err-b3'];
+        return Promise.all(keys.map(function (k) {
+            return fetch(NS + 'get/' + NS_NAME + '/' + k, { cache: 'no-store', mode: 'cors' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
+                .catch(function () { return 0; });
+        })).then(function (c) {
+            var total = c[0] + c[1] + c[2];
+            if (!total) return 'ERR · 还没有报错样本（或计数器离线）';
+            return 'ERR · 有报错的会话 n=' + total + '（1 次 ' + c[0] + ' / 2 次 ' + c[1] + ' / 3 次以上 ' + c[2] + '）';
+        });
     }
 
     /* 覆盖层模块（tools / gamehub / wiki …）不是新文档，没有自己的 LCP。
@@ -154,7 +198,9 @@
         read: read,
         mark: mark,
         readModule: readModule,
-        snapshot: function () { return { lcp: m.lcp, cls: m.cls, inp: m.inp, ttfb: m.ttfb, sent: done }; }
+        reportError: reportError,
+        readErrors: readErrors,
+        snapshot: function () { return { lcp: m.lcp, cls: m.cls, inp: m.inp, ttfb: m.ttfb, err: errN, sent: done }; }
     };
 })();
 ;
@@ -3327,8 +3373,18 @@ window.CyberAudioPlayer = (function () {
     (function () {
         const K = 'lzx.errlog';
         function push(m) { try { const a = JSON.parse(localStorage.getItem(K) || '[]'); a.push({ t: Date.now(), m: String(m).slice(0, 160) }); localStorage.setItem(K, JSON.stringify(a.slice(-20))); } catch (e) {} }
-        window.addEventListener('error', (e) => { if (e.message) push(e.message + ' @ ' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); });
-        window.addEventListener('unhandledrejection', (e) => push('promise: ' + (e.reason && e.reason.message || e.reason)));
+        window.addEventListener('error', (e) => {
+            if (!e.message) return;
+            const file = String(e.filename || '').split('/').pop();
+            push(e.message + ' @ ' + file + ':' + (e.lineno || 0));
+            /* 同时匿名上报一类错误（文件名 + 归一化消息），否则线上静默报错只有访客自己知道 */
+            if (window.LZXRum && window.LZXRum.reportError) window.LZXRum.reportError(e.message, file);
+        });
+        window.addEventListener('unhandledrejection', (e) => {
+            const msg = (e.reason && e.reason.message) || String(e.reason || '');
+            push('promise: ' + msg);
+            if (window.LZXRum && window.LZXRum.reportError) window.LZXRum.reportError(msg, 'promise');
+        });
         setTimeout(() => {
             try {
                 const r = JSON.parse(localStorage.getItem('lzx.backup.remind') || 'null');
@@ -3337,6 +3393,52 @@ window.CyberAudioPlayer = (function () {
                 if (Date.now() - last > days * 864e5) addLog(TL('提醒：已超过 ' + days + ' 天没有导出存档码（控制台的「存档」分区可导出；/remind off 关闭）', 'Reminder: no save export for over ' + days + ' days (export from the console Save tab; /remind off to stop)'));
             } catch (e) {}
         }, 4000);
+    })();
+
+    /* ---- 悬停预取：指针在「游戏中心 / 工具箱」卡上停 120ms，就先把它们点开才加载的样式预热。
+       这两个 CSS 不在首屏关键路径上（打开时才 loadCss），预热只是省掉点下去那一次 RTT。
+       触屏（没有 hover）和开省流量模式的一律跳过，别为了提前量去偷流量。 ---- */
+    (function () {
+        try {
+            if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+            if (navigator.connection && navigator.connection.saveData) return;
+        } catch (e) { return; }
+        /* 版本串从页面现有的 ?v= 里取，保证预取 URL 与实际请求完全一致（否则缓存键不同，等于白下） */
+        const ver = (function () {
+            try {
+                const el = document.querySelector('link[href*="?v="]') || document.querySelector('script[src*="?v="]');
+                const m = el && (el.href || el.src).match(/\?v=([^&]+)/);
+                return m ? '?v=' + m[1] : '';
+            } catch (e) { return ''; }
+        })();
+        const MAP = [
+            /* 路径要和真正 loadCss 那一侧一字不差，否则缓存键不同，等于白下一遍 */
+            ['[data-gamehub-open]', () => ['css/gamehub.css']],
+            ['[data-tools-open]', () => ['css/tool-shared.css' + ver]]
+        ];
+        const warmed = {};
+        let timer = null, queue = null;
+        MAP.forEach(([sel, files]) => {
+            const hit = (e) => {
+                const t = e.target && e.target.closest ? e.target.closest(sel) : null;
+                if (!t) return;
+                clearTimeout(timer);
+                queue = files();
+                timer = setTimeout(() => {
+                    (queue || []).forEach((href) => {
+                        if (warmed[href]) return;
+                        warmed[href] = 1;
+                        const l = document.createElement('link');
+                        l.rel = 'prefetch';
+                        l.as = 'style';
+                        l.href = href;
+                        document.head.appendChild(l);
+                    });
+                }, 120);
+            };
+            document.addEventListener('pointerover', hit, { passive: true });
+            document.addEventListener('focusin', hit);
+        });
     })();
 
     /* /open 与 /goto 共用的目标表：返回 true 表示已打开，false 表示模块尚未就绪 */
@@ -3358,8 +3460,12 @@ window.CyberAudioPlayer = (function () {
     const commands = {
         '/errors': (arg) => {
             if (String(arg || '').trim() === 'clear') { try { localStorage.removeItem('lzx.errlog'); } catch (e) {} addLog('Errors: cleared'); return; }
+            /* 先给全局分布（匿名分桶计数器），再看本机这台的明细 */
+            if (window.LZXRum && window.LZXRum.readErrors) {
+                window.LZXRum.readErrors().then((l) => addLog('  ' + l)).catch(() => {});
+            }
             let a = []; try { a = JSON.parse(localStorage.getItem('lzx.errlog') || '[]'); } catch (e) {}
-            if (!a.length) { addLog('Errors: none recorded'); return; }
+            if (!a.length) { addLog('Errors: none recorded on this device'); return; }
             a.slice(-5).forEach((x) => addLog('Err ' + new Date(x.t).toLocaleString() + ' · ' + x.m));
             if (a.length > 5) addLog(TL('错误：共 ' + a.length + ' 条，仅显示最近 5 条（/errors clear 清空）', 'Errors: ' + a.length + ' total, showing the latest 5 (/errors clear to wipe)'));
         },
@@ -3612,6 +3718,7 @@ window.CyberAudioPlayer = (function () {
             });
             if (window.LZXRum) {
                 window.LZXRum.read().then((ls) => ls.forEach((l) => addLog('  ' + l))).catch(() => {});
+                if (window.LZXRum.readErrors) window.LZXRum.readErrors().then((l) => addLog('  ' + l)).catch(() => {});
                 if (window.LZXRum.readModule) {
                     Promise.all(['gamehub', 'tools'].map((n) => window.LZXRum.readModule(n)))
                         .then((ls) => ls.forEach((l) => addLog('  ' + l))).catch(() => {});

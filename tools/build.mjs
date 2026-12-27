@@ -1,5 +1,6 @@
 // 统一版本号 + 生成 Service Worker 预缓存清单。
 // 用法: node tools/build.mjs        （版本号只在 version.json 里改一处）
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -164,6 +165,24 @@ try {
   for (const x of pj) PAGES.push([x.path, 'monthly', '0.5']);
 } catch (e) { console.warn('· 读不到 data/projects-pages.json，sitemap 少作品详情页'); }
 const today = new Date().toISOString().slice(0, 10);
+
+/* 固定页的 lastmod 用「这一页内容真的变了的那天」，而不是构建当天。
+   做法：给页面文件算哈希，和 data/page-dates.json 记的比对；没变就沿用旧日期。
+   否则每次发版都把 39 个固定页全标成「今天改过」，爬虫会干脆不信这条 lastmod。 */
+const PAGE_DATES_FILE = 'data/page-dates.json';
+let pageDates = {};
+try { pageDates = JSON.parse(fs.readFileSync(PAGE_DATES_FILE, 'utf8')) || {}; } catch (e) {}
+const fileHash = (rel) => {
+  try { return crypto.createHash('sha1').update(fs.readFileSync(rel)).digest('hex').slice(0, 16); } catch (e) { return ''; }
+};
+function pageLastmod(p) {
+  const files = p === '' ? ['index.html', 'load.html'] : p === 'blog/' ? ['blog/index.html'] : [p];
+  const h = files.map(fileHash).join('-');
+  const prev = pageDates[p];
+  if (prev && prev.h === h && prev.d) return prev.d;
+  pageDates[p] = { d: today, h: h };
+  return today;
+}
 /* 博客每篇文章都有静态全文页 blog/p/<slug>.html，单独进 sitemap，lastmod 用文章自己的更新日期 */
 let postUrls = [];
 try {
@@ -173,11 +192,12 @@ try {
 } catch (e) { console.warn('· 读不到 blog/data/posts.json，sitemap 只收录固定页'); }
 writeIfChanged('sitemap.xml',
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  PAGES.map(([p, f, w]) => '  <url><loc>' + SITE + p + '</loc><lastmod>' + today +
+  PAGES.map(([p, f, w]) => '  <url><loc>' + SITE + p + '</loc><lastmod>' + pageLastmod(p) +
     '</lastmod><changefreq>' + f + '</changefreq><priority>' + w + '</priority></url>\n').join('') +
   postUrls.map(([p, d, w]) => '  <url><loc>' + SITE + p + '</loc><lastmod>' + d +
     '</lastmod><changefreq>monthly</changefreq><priority>' + w + '</priority></url>\n').join('') +
   '</urlset>\n');
+writeIfChanged(PAGE_DATES_FILE, JSON.stringify(pageDates, null, 2) + '\n');
 
 /* 1c) 博客配置里的域名跟随 siteUrl（后台生成链接、OAuth/阅读量来源校验） */
 patch('blog/data/config.json', (s) => {

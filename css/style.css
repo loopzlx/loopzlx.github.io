@@ -4327,3 +4327,20 @@ html.theme-paper .footer-stats b { color: #0a0a0a; }
   .audio-player:hover { border-color: var(--pl-line) !important; }
   html.theme-brutal .audio-player:hover { border-color: #111 !important; }
 }
+
+/* =========================================
+   键盘可达性：跳过导航（平时移出视口，Tab 聚焦才滑入）
+   ========================================= */
+.skip-link {
+    position: fixed; top: 10px; left: 10px; z-index: 9999;
+    padding: 9px 16px; border-radius: 8px;
+    background: #000; color: #fff;
+    border: 1px solid var(--primary, #8a2be2);
+    font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-decoration: none; white-space: nowrap;
+    transform: translateY(-200%);
+    transition: transform .18s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible { transform: translateY(0); outline: 2px solid var(--secondary, #ff69b4); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
