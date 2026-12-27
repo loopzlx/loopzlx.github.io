@@ -4,12 +4,12 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v26w52g';
-var VERSION = '26w52g';
+var CACHE = 'lzx-v26w52h';
+var VERSION = '26w52h';
 var CORE = [
   "./",
-  "./.vercelignore",
   "./admin.html",
+  "./apple-touch-icon.png",
   "./assets/avatar.png",
   "./assets/fonts/inter-var.woff2",
   "./assets/fonts/jetbrains-mono-400.woff2",
@@ -25,9 +25,6 @@ var CORE = [
   "./blog/data/posts.json",
   "./blog/feed.xml",
   "./blog/index.html",
-  "./blog/worker/vercel/api/callback.js",
-  "./blog/worker/vercel/api/login.js",
-  "./blog/worker/vercel/api/stats.js",
   "./blog/write.html",
   "./css/about.css",
   "./css/adaptive.css",
@@ -50,6 +47,7 @@ var CORE = [
   "./data/recent.json",
   "./data/repos.json",
   "./data/search-index.json",
+  "./favicon.ico",
   "./html/about/about.html",
   "./html/celeste/celeste.html",
   "./html/changelog/changelog.html",

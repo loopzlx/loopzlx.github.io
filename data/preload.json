@@ -1,5 +1,5 @@
 {
- "generated": "26w52g",
+ "generated": "26w52h",
  "modules": {
   "osu": {
    "files": [
@@ -105,13 +105,13 @@
     "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 820529
+   "bytes": 820949
   },
   "glyph": {
    "files": [
     "html/glyph/index.html"
    ],
-   "bytes": 146774
+   "bytes": 146809
   },
   "photos": {
    "files": [
@@ -147,7 +147,7 @@
     "img/photos/p28-960.webp",
     "img/photos/p28.webp"
    ],
-   "bytes": 2134260
+   "bytes": 2134295
   },
   "blog": {
    "files": [
@@ -156,9 +156,6 @@
     "blog/data/posts.json",
     "blog/feed.xml",
     "blog/index.html",
-    "blog/worker/vercel/api/callback.js",
-    "blog/worker/vercel/api/login.js",
-    "blog/worker/vercel/api/stats.js",
     "blog/write.html",
     "css/blog.css",
     "js/blog/blog-app.js",
@@ -170,7 +167,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 416920
+   "bytes": 403532
   },
   "wiki": {
    "files": [
@@ -179,7 +176,7 @@
     "html/wiki/playersrc.txt",
     "html/wiki/wiki.html"
    ],
-   "bytes": 619443
+   "bytes": 619478
   },
   "about": {
    "files": [
@@ -187,7 +184,7 @@
     "html/about/about.html",
     "js/about/about.js"
    ],
-   "bytes": 20477
+   "bytes": 20512
   }
  }
 }

@@ -208,10 +208,10 @@ const core = ['./'], lazy = [], allRel = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (dir === ROOT && skipDir.has(f.name)) continue;
-    if (dir === path.join(ROOT, 'blog') && (f.name === 'p' || f.name === 'og')) continue;   // 分享页与分享图只给爬虫，不预缓存
+    if (dir === path.join(ROOT, 'blog') && (f.name === 'p' || f.name === 'og' || f.name === 'worker')) continue;   // 分享页与分享图只给爬虫；worker 是 Vercel Functions 源码，不上静态站
     const p = path.join(dir, f.name);
     if (f.isDirectory()) walk(p);
-    else if (!skipFile.has(f.name) && !f.name.endsWith('.md')) {
+    else if (!f.name.startsWith('.') && !skipFile.has(f.name) && !f.name.endsWith('.md')) {   // 点开头的是仓库/部署配置（.vercelignore 等），线上不可访问，别塞进预缓存
       const rel = './' + path.relative(ROOT, p).split(path.sep).join('/');
       allRel.push(rel);   // 完整清单：console 的「预加载」用它，和是否预缓存无关
       if (BUNDLED.test(rel) || SKIP_REL.test(rel)) continue;

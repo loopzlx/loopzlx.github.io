@@ -85,6 +85,23 @@ fs.mkdirSync(path.join(OUT, 'posts'), { recursive: true });
 for (const f of fs.readdirSync(path.join(OUT, 'posts'))) if (f.endsWith('.md')) fs.unlinkSync(path.join(OUT, 'posts', f));
 for (const p of posts) fs.writeFileSync(path.join(OUT, 'posts', p.slug + '.md'), p._body);
 const index = posts.map(({ _body, ...r }) => r);
+/* 阅读数快照：构建时向 abacus 取一次，写进 posts.json。列表页据此直出，不再对每篇文章发 /get
+   （没被读过的文章在 abacus 上没有 key，直接 GET 会 404，控制台一打开就是一排红）。取不到就记 0，
+   不阻塞构建：超时 2.5s、失败静默。 */
+const VIEW_NS = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(OUT, 'data/config.json'), 'utf8')).views.namespace || 'loopzlx-blog'; } catch (e) { return 'loopzlx-blog'; }
+})();
+async function fetchViews(slug) {
+  try {
+    const r = await fetch(`https://abacus.jasoncameron.dev/get/${VIEW_NS}/${encodeURIComponent(slug)}`, { signal: AbortSignal.timeout(2500) });
+    if (!r.ok) return 0;
+    const j = await r.json();
+    return typeof j.value === 'number' && j.value > 0 ? j.value : 0;
+  } catch (e) { return 0; }
+}
+const viewVals = await Promise.all(index.map((p) => fetchViews(p.slug)));
+index.forEach((p, i) => { p.views = viewVals[i]; });
+if (viewVals.some(Boolean)) console.log(`→ 阅读数快照 ${viewVals.filter(Boolean).length}/${index.length} 篇有数据`);
 fs.writeFileSync(path.join(OUT, 'data/posts.json'), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), posts: index }, null, 1));
 
 const pub = index.filter((p) => !p.draft).slice(0, 20);
@@ -161,7 +178,7 @@ function staticPage(p, html, toc, prev, next, rel, series) {
 <meta name="description" content="${escH(p.description)}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
-<link rel="icon" href="../../assets/avatar.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="LOOPZLX">
 <meta property="og:title" content="${escH(p.title)}">

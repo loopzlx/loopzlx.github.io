@@ -1,7 +1,14 @@
 {
-  "version": "26w52g",
+  "version": "26w52h",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w52h",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "查了一遍全站 bug：博客列表页不再对每篇文章发阅读数请求（改构建期快照，控制台 14 个 404 归零）；Service Worker 预缓存剔除 .vercelignore 和 worker 后端源码；补上根目录 favicon.ico / apple-touch-icon.png；全站 35 处把头像当网站图标的写法统一成站点图标",
+      "noteEn": "Bug sweep: blog list now uses build-time view counts (14 console 404s gone), precache drops .vercelignore and worker source, add favicon.ico/apple-touch-icon, unify 35 avatar-as-favicon links to the site icon"
+    },
     {
       "version": "26w52g",
       "line": "8.2",
@@ -156,13 +163,6 @@
       "date": "2026-12-26",
       "note": "目录再收口：小游戏脚本进 js/gamehub/games/、UI 模块进 js/app/ui/、工具公共样式改名 tool-page.css → page.css，引用与预缓存全部重算",
       "noteEn": "Structure cleanup: game scripts under js/gamehub/games/, UI modules under js/app/ui/, css/tools/tool-page.css renamed to page.css"
-    },
-    {
-      "version": "7.93.84",
-      "date": "2026-12-26",
-      "note": "加固 osu taiko 触屏用例：等 taiko 真正就绪、重试前先抬手，兼容新版 Chromium 的触控校验",
-      "noteEn": "Hardened the osu taiko touch test: wait for real readiness and release stale touches before retry",
-      "internal": true
     }
   ],
   "date": "2026-12-12",

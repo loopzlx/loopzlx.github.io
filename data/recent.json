@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w52g",
+    "version": "26w52h",
     "line": "8.2",
     "date": "2026-12-27",
-    "note": "控制台命令数文案对齐实际值（39 条，含新增的 /vitals）",
-    "noteEn": "Console command count now matches reality (39, including the new /vitals)"
+    "note": "查了一遍全站 bug：博客列表页不再对每篇文章发阅读数请求（改构建期快照，控制台 14 个 404 归零）；Service Worker 预缓存剔除 .vercelignore 和 worker 后端源码；补上根目录 favicon.ico / apple-touch-icon.png；全站 35 处把头像当网站图标的写法统一成站点图标",
+    "noteEn": "Bug sweep: blog list now uses build-time view counts (14 console 404s gone), precache drops .vercelignore and worker source, add favicon.ico/apple-touch-icon, unify 35 avatar-as-favicon links to the site icon"
   }
 }
