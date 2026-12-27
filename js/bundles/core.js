@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w52f — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w52g — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
@@ -2745,7 +2745,7 @@ window.CyberAudioPlayer = (function () {
 
     /* act: 点击卡片时的动作（打开覆盖层 / 聚焦终端 / 滚动到贡献墙）；封面在 img/projects/ */
     const projectList = [
-        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 38 commands', zh: '终端作品集 · 38 条命令',
+        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 39 commands', zh: '终端作品集 · 39 条命令',
           imgCyber: 'img/projects/cyber-terminal-cyber.svg', imgSneaker: 'img/projects/cyber-terminal-light.svg' },
         { cat: 'dev', act: 'osu', title: 'osu! Kernel', en: 'Four-mode rhythm game, .osz import', zh: '四模式音游 · 支持导入 .osz',
           imgCyber: 'img/projects/osu-kernel-cyber.svg', imgSneaker: 'img/projects/osu-kernel-light.svg' },
