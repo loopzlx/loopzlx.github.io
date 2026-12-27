@@ -1,9 +1,3 @@
-# 只上传站点运行需要的东西；构建/测试/文档/博客源不进 Vercel 产物
-docs/
-tests/
-tools/
-content/
-.github/
-node_modules/
+# 注意：只能忽略构建产物。构建要跑 tools/*.mjs 并读 content/blog/*.md，
+# 一旦把 tools/ 或 content/ 排除，Vercel 上 npm run build 会直接失败（曾因此全线 503）。
 _site/
-*.md
