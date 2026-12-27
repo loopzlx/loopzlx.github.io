@@ -66,7 +66,6 @@
                 '<p class="text-gray-400 text-sm font-light mb-4 flex-1">' + (escH(x.desc) || '<span style="opacity:.5">—</span>') + '</p>' +
                 '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-400 font-mono">' +
                 (x.lang ? '<span><i class="repo-dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + col + ';margin-right:5px"></i>' + escH(x.lang) + '</span>' : '') +
-                '<span><i class="fas fa-star"></i> ' + x.stars + '</span><span><i class="fas fa-code-branch"></i> ' + x.forks + '</span>' +
                 (d ? '<span style="margin-left:auto">' + escH(d) + '</span>' : '') +
                 '</div></div></a>';
         }
@@ -85,11 +84,12 @@
                     grid.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('active', 'visible', 'is-visible', 'in'); });
                 };
                 paint(list);
-                /* 静默升级：快照先上屏，再拿实时 star 数换一次；列表没变化就不碰 DOM（不闪） */
+                /* 静默升级：快照先上屏，再拿实时数据换一次；签名只看「选了哪几个、什么顺序」，
+                   卡片上不显示 star，star 数变化没必要重绘（不闪） */
                 fetchLiveRepos().then(function (live) {
                     if (!live) return;
                     var fresh = buildTop(live);
-                    var sig = function (arr) { return arr.map(function (x) { return x.name + ':' + x.stars; }).join('|'); };
+                    var sig = function (arr) { return arr.map(function (x) { return x.name; }).join('|'); };
                     if (fresh.length && sig(fresh) !== sig(list)) paint(fresh);
                 });
             } catch (e) {

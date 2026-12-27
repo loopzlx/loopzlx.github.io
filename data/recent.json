@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w52d",
+    "version": "26w52e",
     "line": "8.2",
     "date": "2026-12-27",
-    "note": "清掉首页残留死代码：打字机与技能雷达对应的 DOM 早已从页面移除，相关脚本和数据一并删除（首屏包 78.0→76.4KB），并新增 npm run build:site 供部署流程只出产物、不重复跑检查",
-    "noteEn": "Dropped dead homepage code: the typing effect and skills radar have no DOM on the page any more, so their scripts and data are gone (core bundle 78.0→76.4KB); added npm run build:site so the deploy job only builds artefacts instead of repeating the checks"
+    "note": "仓库卡去掉 star / fork 数字：这几个仓库本来就没星，一排 0 反而难看，现在只留语言与最近推送日期；实时刷新改为只参与排序、并把重绘签名收到「选了哪几个仓库 + 顺序」，star 数变化不再触发无意义重绘",
+    "noteEn": "Repo cards drop the star / fork counters — these repos have no stars and a row of zeros reads worse than nothing, so only the language and last-push date remain; the live refresh now only affects ordering, and the repaint signature is reduced to which repos and in what order, so star changes no longer cause a pointless repaint"
   }
 }
