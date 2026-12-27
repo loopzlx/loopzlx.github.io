@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w52n",
+    "version": "26w52o",
     "line": "8.2",
     "date": "2026-12-27",
-    "note": "站里多了一条不该存在的频道：六环彩蛋 QUIET CHANNEL",
-    "noteEn": "A channel that should not exist: the six-ring QUIET CHANNEL easter egg"
+    "note": "彩蛋里塞了个假按钮：点它只会听到一段合成出来的失望",
+    "noteEn": "A decoy in the easter egg: one button that only plays a synthesized sigh"
   }
 }
