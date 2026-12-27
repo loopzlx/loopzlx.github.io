@@ -1,6 +1,12 @@
 {
-  "version": "8.2.0",
+  "version": "8.2.1",
   "items": [
+    {
+      "version": "8.2.1",
+      "date": "2026-12-27",
+      "note": "照片墙手机版重排：横向拖动松手自动吸附到列边界，不再停在半列露出三块不等宽残段；顶部加暗角渐隐，返回键移到左上角，底部收成一行筛选 + 右下计数",
+      "noteEn": "Mobile photo wall: snap to column edges after a drag (no more half-column slivers), soft top fade, back button moved to the top-left, bottom HUD collapsed to one filter row plus a bottom-right counter"
+    },
     {
       "version": "8.2.0",
       "date": "2026-12-26",
@@ -12,12 +18,6 @@
       "date": "2026-12-26",
       "note": "修复外置 boot-load.js 的 ?v= 未随版本同步；访问量在切回标签页或 bfcache 恢复时刷新",
       "noteEn": "Fix version query in externalized boot-load.js; refresh visit counter on tab return or bfcache restore"
-    },
-    {
-      "version": "8.1.0",
-      "date": "2026-12-26",
-      "note": "全站 RSS 发现与页脚入口、?lang 分享链接、wiki 英文 hreflang、Vercel 安全与缓存头、uptime 缓存、博客 onerror 修复、PWA 安装提示",
-      "noteEn": "Site-wide RSS discovery and footer link, ?lang share links, wiki English hreflang, Vercel security and cache headers, uptime cache, blog onerror fix, PWA install prompt"
     }
   ]
 }

@@ -69,11 +69,20 @@ html, body {
 }
 .shot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* 顶部：照片从暗里浮出来，贴到浏览器栏 / 刘海也不硬切一刀 */
+#wall::before {
+  content: "";
+  position: fixed; left: 0; right: 0; top: 0;
+  height: calc(60px + env(safe-area-inset-top, 0px));
+  background: linear-gradient(to bottom, rgba(20, 20, 20, .97), rgba(20, 20, 20, .62) 42%, rgba(20, 20, 20, 0));
+  pointer-events: none; z-index: 5;
+}
+
 /* HUD：只留极少量文字，没有菜单 / 播放器 / 控制台 */
 .hud::before {
   content: "";
-  position: fixed; left: 0; right: 0; bottom: 0; height: 132px;
-  background: linear-gradient(to top, rgba(10, 10, 10, .72), rgba(10, 10, 10, 0));
+  position: fixed; left: 0; right: 0; bottom: 0; height: 148px;
+  background: linear-gradient(to top, rgba(10, 10, 10, .94), rgba(10, 10, 10, .62) 32%, rgba(10, 10, 10, 0));
   pointer-events: none; z-index: -1;
 }
 .hud {
@@ -190,18 +199,44 @@ html.is-embed .hud-back, html.is-embed .hud-title { display: none; }
 }
 
 
-/* v7.93.55：手机 HUD 两行排布，筛选胶囊独立一行，计数不再压住 HUD 按钮 */
+/* 手机 HUD：第一行「返回 + PHOTOS … 计数」，第二行筛选胶囊居中；三者同高、同底色，不再错位压图 */
 @media (max-width: 720px) {
-  .hud { flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 12px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-  .hud-left { order: 1; }
-  .hud-right { order: 2; margin-left: auto; gap: 10px; }
+  /* 底部只留一行：筛选胶囊居中 + 右下计数；返回键浮到左上角，标题收起来 */
+  .hud {
+    display: block;
+    padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(14px + env(safe-area-inset-left, 0px));
+    padding-right: calc(14px + env(safe-area-inset-right, 0px));
+    font-size: 10px; letter-spacing: .12em;
+  }
+  .hud-left {
+    position: fixed; left: calc(14px + env(safe-area-inset-left, 0px));
+    top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+  .hud-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .hud-tip { display: none; }
+  .hud-back { width: 34px; height: 34px; font-size: 12px; }
+  .hud-right { position: fixed; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(21px + env(safe-area-inset-bottom, 0px)); gap: 0; }
+  .hud-count { background: none; padding: 0; border-radius: 0; font-size: 10px; letter-spacing: .12em; }
   .hud-filters {
-    order: 3; position: static; transform: none; flex: 1 1 100%;
-    justify-content: center; max-width: 100%; overflow-x: auto; overflow-y: hidden;
-    padding: 2px 0 1px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    position: static; transform: none;
+    justify-content: flex-start; gap: 8px;
+    width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+    padding: 0 64px 0 0;                 /* 右边给计数让位，胶囊多时可横向滚动 */ scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
   .hud-filters::-webkit-scrollbar { display: none; }
-  .hud-filter { flex: none; min-height: 38px; padding: 0 14px; font-size: 10.5px; letter-spacing: .12em; }
+  .hud-filter { flex: none; min-height: 32px; padding: 0 13px; font-size: 10px; letter-spacing: .1em; }
+  .shot { border-radius: 8px; }
+  /* 触摸设备没有 hover，别留 300ms 的悬停残影 */
+  .shot:hover img { transform: none; filter: saturate(.96) contrast(1.02); }
+  .lb { padding: max(8px, env(safe-area-inset-top, 0px)) 0 max(8px, env(safe-area-inset-bottom, 0px)); }
+  .lb-prev { left: calc(8px + env(safe-area-inset-left, 0px)); } .lb-next { right: calc(8px + env(safe-area-inset-right, 0px)); }
+  .lb-close { top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .lb-figure { max-width: 100vw; padding: 0 14px; overflow-y: auto; }
+  .lb-figure img { max-height: 58vh; }
+  .lb-info { flex-wrap: wrap; gap: 8px; }
+  .lb-meta p { font-size: 11.5px; }
+  .lb-copy { width: 100%; min-height: 38px; }
   .lb-btn { width: 44px; height: 44px; font-size: 18px; }
   .lb-close { top: calc(10px + env(safe-area-inset-top, 0px)); }
   .lb-prev { left: calc(8px + env(safe-area-inset-left, 0px)); }

@@ -238,6 +238,9 @@
     var Wt = 0, step = 0, colW = 0, gap = 0, colsN = 0, maxH = 0;
     var cols_ = [];
     var vx = 0, vy = 0, raf = null, dragging = false, captured = false, moved = 0, lastX = 0, lastY = 0, lastT = 0, cur = 0;
+    /* 手机端横向吸附：松手（+惯性）后把整面墙对齐到列边界，屏幕上永远是「整列 | 整列 | 两侧各咬一点边」，
+       不会再停在半列、露出「窄-宽-窄」三块不等的残段 */
+    var vwNow = 0, narrowNow = false, snapFrom = null, snapTo = 0, snapT0 = 0, snapRunning = false;
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     function mod(v, n) { return ((v % n) + n) % n; }
@@ -317,6 +320,7 @@
     function build() {
         var vw = window.innerWidth, vh = window.innerHeight;
         var narrow = vw <= 720;
+        vwNow = vw; narrowNow = narrow; snapFrom = null;
         /* 手机上两列刚好铺满整宽（Wt = 屏宽），横向循环的接缝正好落在屏幕外 */
         gap = narrow ? 14 : 0;
         colW = narrow ? Math.round((vw - gap) / 2) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
@@ -381,8 +385,8 @@
             });
         }, 6000);
 
-        /* 初始：整墙左右各溢出一半余量（照片咬边），纵向从顶开始 */
-        m = Math.max(0, (Wt - vw) / 2);
+        /* 初始：左右两侧各露出一半余量（照片咬边），纵向从顶开始 */
+        m = (Wt - vw) / 2;
         sy = 0;
         apply();
         relayout();
@@ -465,7 +469,12 @@
         if (vi >= 0) openLb(vi);
     }
 
-    /* ---------- 帧循环：惯性 + 「动起来就放大一点」 ---------- */
+    /* ---------- 帧循环：惯性 + 手机端横向吸附 + 「动起来就放大一点」 ---------- */
+    /* 吸附目标：离当前位置最近的「列边界 + 居中相位」（phase 让两侧出血等宽） */
+    function snapTargetX() {
+        var phase = (Wt - vwNow) / 2;
+        return Math.round((m - phase) / step) * step + phase;
+    }
     function loop() {
         var active = false;
         var now = performance.now();
@@ -478,6 +487,20 @@
             vx = vy = 0;
         }
 
+        /* 惯性停了才吸：手指还在屏幕上、或还在滑行时都不打断 */
+        if (!dragging && !active && narrowNow && !reduced) {
+            if (snapFrom === null) {
+                var tg = snapTargetX();
+                if (Math.abs(tg - m) > 0.6) { snapFrom = m; snapTo = tg; snapT0 = now; }
+            }
+            if (snapFrom !== null) {
+                var k = Math.min(1, (now - snapT0) / 240);
+                m = snapFrom + (snapTo - snapFrom) * (1 - Math.pow(1 - k, 3));
+                if (k >= 1) { m = snapTo; snapFrom = null; }
+            }
+            snapRunning = snapFrom !== null;
+        } else snapRunning = false;
+
         var moving = !reduced && (dragging || active) && ptN <= 1;
         if (moving !== isMoving) {
             isMoving = moving;
@@ -485,7 +508,7 @@
         }
 
         apply();
-        if (dragging || active) raf = requestAnimationFrame(loop);
+        if (dragging || active || snapRunning) raf = requestAnimationFrame(loop);
         else raf = null;
     }
     function kick() { if (!raf) { raf = requestAnimationFrame(loop); } }
@@ -517,6 +540,7 @@
             return;
         }
         if (afterPinch) return;
+        snapFrom = null; snapRunning = false;
         dragging = true; glideT0 = 0; moved = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
         vx = vy = 0; captured = false;
         if (raf) { cancelAnimationFrame(raf); raf = null; }

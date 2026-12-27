@@ -1,5 +1,5 @@
 {
- "generated": "8.2.0",
+ "generated": "8.2.1",
  "modules": {
   "osu": {
    "files": [
@@ -147,7 +147,7 @@
     "img/photos/p28-960.webp",
     "img/photos/p28.webp"
    ],
-   "bytes": 2132257
+   "bytes": 2134260
   },
   "blog": {
    "files": [
