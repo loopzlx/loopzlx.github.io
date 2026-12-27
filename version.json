@@ -1,7 +1,14 @@
 {
-  "version": "26w52b",
+  "version": "26w52c",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w52c",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "四项收口：CI 把无障碍与性能审计合并成一个 job、Playwright 只装 headless shell，省掉重复安装；首页预加载两款关键字体、启动动画 700→560ms、进站字体最多等 0.7s；仓库区代码从 main.js 拆到 js/app/main-repos.js（window.LZXRepos 注入依赖），行为不变",
+      "noteEn": "Four items: CI merges the a11y and perf audits into one job and installs only the Playwright headless shell, cutting duplicate setup; the homepage preloads its two key fonts, boot animation 700→560ms, and the loader waits at most 0.7s for fonts; the repos block moved out of main.js into js/app/main-repos.js (window.LZXRepos with injected deps), same behaviour"
+    },
     {
       "version": "26w52b",
       "line": "8.2",
@@ -154,13 +161,6 @@
       "date": "2026-12-26",
       "note": "命名整理：回归用例重新编号 01–31（合并 88/89 重号）、node 单测归到 tests/unit/、页面脚本归到 js/pages|js/app、css/tool-shared.css、gamehub-lab.js；修复主页 GitHub 仓库卡片 ★0/空描述（字段长短名兼容 + 快照重抓）；加固并发下易抖的两个用例",
       "noteEn": "Naming cleanup: regression specs renumbered 01-31 (duplicate 88/89 merged), node unit tests moved to tests/unit/, page scripts to js/pages|js/app, css/tool-shared.css, gamehub-lab.js; fix GitHub repo cards showing star 0 / empty description (short+long field compat, fresh snapshot); harden two flaky specs under parallel load"
-    },
-    {
-      "version": "7.93.79",
-      "date": "2026-12-25",
-      "note": "体积瘦身：预缓存从 281 文件 / 5.67MB 降到 200 文件 / 3.54MB。分享图、照片墙原图、上传附件改为按需缓存，非核心字体延迟加载，删掉 2 个零引用脚本与 2 个旧 ttf 兜底字体，28 张分享图与 10 张配图重新压缩，仓库体积 10.7MB → 9.8MB",
-      "noteEn": "Slim the bundle: precache down from 281 files / 5.67MB to 200 files / 3.54MB. Social images, photo-wall originals and uploads are now cached on demand, non-core fonts go lazy, two unreferenced scripts and two legacy TTF fallbacks removed, 28 social images and 10 photos recompressed; repo 10.7MB -> 9.8MB",
-      "internal": true
     }
   ],
   "date": "2026-12-12",

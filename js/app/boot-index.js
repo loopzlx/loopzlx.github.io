@@ -35,7 +35,7 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var STEPS = [[0, 'initializing'], [26, 'loading fonts'], [54, 'mounting modules'],
                  [78, 'preparing interface'], [99, 'ready']];
-    var t0 = performance.now(), DUR = reduce ? 320 : 700, done = false;
+    var t0 = performance.now(), DUR = reduce ? 300 : 560, done = false;
 
     function go() {
         var p = Math.min(100, (performance.now() - t0) / DUR * 100);
