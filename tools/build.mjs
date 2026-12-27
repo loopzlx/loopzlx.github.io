@@ -208,6 +208,10 @@ const core = ['./'], lazy = [], allRel = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (dir === ROOT && skipDir.has(f.name)) continue;
+    /* 点开头的目录一律跳过（.git / .github / .vercel / .specstory…）。
+       Vercel 构建机上会多出 .vercel/，不跳的话它的 project.json 会挤进清单，
+       导致两个入口的 sw.js 哈希对不上（巡检会报「同名文件内容不一致」）。 */
+    if (f.isDirectory() && f.name.startsWith('.')) continue;
     if (dir === path.join(ROOT, 'blog') && (f.name === 'p' || f.name === 'og' || f.name === 'worker')) continue;   // 分享页与分享图只给爬虫；worker 是 Vercel Functions 源码，不上静态站
     const p = path.join(dir, f.name);
     if (f.isDirectory()) walk(p);
