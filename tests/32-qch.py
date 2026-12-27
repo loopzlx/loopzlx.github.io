@@ -1,10 +1,32 @@
-"""QUIET CHANNEL（站内彩蛋）：六环全部可走通，终局解锁隐藏页；不污染首屏与导航。"""
-import os
+"""QUIET CHANNEL（站内彩蛋）：六环全部可走通，终局解锁隐藏页；不污染首屏与导航。
+
+彩蛋音源已改到音乐仓库 loopzlx-music，这里把四个源全部本地打桩成一段静音 wav：
+既不让 CI 真去下 8.5MB 的曲子，也能校验「中国 IP 走 gh-proxy、否则直连」这条线路规则。
+"""
+import os, re, struct
 from playwright.async_api import async_playwright
 
 PORT = os.environ.get("PORT", "8770"); B = f"http://localhost:{PORT}"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bad = []
+
+def wav_bytes(seconds=8.0, rate=8000):
+    n = int(seconds * rate)
+    data = b"\x00\x00" * n
+    return (b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVEfmt " +
+            struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16) +
+            b"data" + struct.pack("<I", len(data)) + data)
+
+# 命中音乐仓库四个源（Pages 直连 / raw / jsDelivr / gh-proxy）
+MUSIC_RE = re.compile(r"loopzlx-music")
+GEO_RE = re.compile(r"api\.country\.is|get\.geojs\.io")
+def music_stub(body):
+    return lambda r: r.fulfill(status=200, body=body, headers={"content-type": "audio/wav",
+                                                               "accept-ranges": "bytes"})
+def geo_stub(code):
+    return lambda r: r.fulfill(status=200, body='{"country":"%s"}' % code,
+                               headers={"content-type": "application/json"})
+
 def ok(c, m):
     print(("ok  " if c else "FAIL"), m)
     if not c: bad.append(m)
@@ -18,6 +40,9 @@ async def main():
         await ctx.route("**/ch/107", lambda r: r.fulfill(status=404, body=html404,
                                                          headers={"content-type": "text/html; charset=utf-8"}))
         await ctx.route("**/abacus.jasoncameron.dev/**", lambda r: r.fulfill(status=200, body="{}"))
+        TONE = wav_bytes()
+        await ctx.route(MUSIC_RE, music_stub(TONE))
+        await ctx.route(GEO_RE, geo_stub("US"))       # 非中国 IP：直连优先
         pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
 
@@ -60,30 +85,57 @@ async def main():
         ok("SIGNAL FOUND" in await pg.evaluate("document.body.innerText"), "环3 /ch/107 给出谜面")
         ok(await pg.evaluate("(parseInt(localStorage.getItem('lzx.qch')||'0',10)&8)!==0"), "环3 已记")
 
-        # 假按钮：点了只会响一段现场合成的下行四音，然后自己恢复谜面
+        # 假按钮：点了会放音乐仓库里的曲子（多源 + 中国线路，四源已本地打桩）
         ok(await pg.evaluate("!!document.getElementById('qch-open')"), "入口页有诱饵按钮")
         before = await pg.evaluate("localStorage.getItem('lzx.qch')")
-        await pg.click("#qch-open"); await pg.wait_for_timeout(1500)
+        await pg.click("#qch-open"); await pg.wait_for_timeout(1600)
         ok("YOU HAVE BEEN DECEIVED" in await pg.evaluate("document.body.innerText"), "点诱饵弹出「你被骗了」")
         ok(await pg.evaluate("localStorage.getItem('lzx.qch.dupe') === '1'"), "被骗次数记下")
         ok(await pg.evaluate("localStorage.getItem('lzx.qch')") == before, "被骗不改动真实进度")
-        ok(await pg.evaluate("(()=>{const a=document.getElementById('qch-audio');return !!a && !a.paused})()"), "真语音在播（assets/sfx/qch-deceived.mp3）")
-        await pg.wait_for_function("()=>document.body.innerText.includes('SIGNAL FOUND')", timeout=12000)
-        ok(True, "语音说完自动回到谜面")
+        src = await pg.evaluate("document.getElementById('qch-audio').src")
+        ok("/loopzlx-music/audio/never-gonna-give-you-up.mp3" in src, "音源来自音乐仓库 loopzlx-music")
+        ok(src.startswith("https://loopzlx.github.io/loopzlx-music/"), "非中国 IP 第一源是 Pages 直连")
+        ok(await pg.evaluate("(()=>{const a=document.getElementById('qch-audio');return !!a && !a.paused})()"), "曲子真的在播")
+        await pg.wait_for_function("()=>document.body.innerText.includes('ON AIR')", timeout=8000)
+        ok(True, "出声后状态切 ON AIR")
+        ok(await pg.evaluate("!!document.getElementById('qch-close')"), "被骗页有关闭入口")
+        await pg.click("#qch-close"); await pg.wait_for_timeout(400)
+        ok("SIGNAL FOUND" in await pg.evaluate("document.body.innerText"), "CLOSE CHANNEL 回到谜面")
+        ok(await pg.evaluate("document.getElementById('qch-audio').paused"), "关闭后音频停下")
 
         # 音频文件缺失时，必须退回现场合成的下行四音，而不是静默
         c2 = await b.new_context(viewport={"width": 1200, "height": 850}, service_workers="block")
         await c2.route("**/ch/107", lambda r: r.fulfill(status=404, body=html404,
                                                         headers={"content-type": "text/html; charset=utf-8"}))
-        await c2.route("**/assets/sfx/qch-deceived.mp3", lambda r: r.fulfill(status=404, body=""))
+        await c2.route(MUSIC_RE, lambda r: r.fulfill(status=404, body=""))
+        await c2.route(GEO_RE, geo_stub("US"))
         pg2 = await c2.new_page()
         await pg2.goto(B + "/load.html")
         await pg2.wait_for_selector("#app .hl-card", timeout=20000)
         await pg2.evaluate("localStorage.setItem('lzx.qch','2')")
         await pg2.goto(B + "/ch/107"); await pg2.wait_for_timeout(300)
         await pg2.click("#qch-open"); await pg2.wait_for_timeout(1900)
-        ok(await pg2.evaluate("document.getElementById('qch-audio').getAttribute('data-fb') === '1'"), "音频丢了退回合成音")
+        ok(await pg2.evaluate("document.getElementById('qch-audio').getAttribute('data-fb') === '1'"), "四个源全挂退回合成音")
+        ok(await pg2.evaluate("document.getElementById('qch-audio').paused"), "回退后不再尝试下载")
         await c2.close()
+
+        # 中国 IP：四个源里 gh-proxy 必须排第一（与音乐条同一套判定）
+        c3 = await b.new_context(viewport={"width": 1200, "height": 850}, service_workers="block")
+        await c3.route("**/ch/107", lambda r: r.fulfill(status=404, body=html404,
+                                                        headers={"content-type": "text/html; charset=utf-8"}))
+        await c3.route(MUSIC_RE, music_stub(TONE))
+        await c3.route(GEO_RE, geo_stub("CN"))
+        pg3 = await c3.new_page()
+        await pg3.goto(B + "/load.html")
+        await pg3.wait_for_selector("#app .hl-card", timeout=20000)
+        await pg3.evaluate("localStorage.setItem('lzx.qch','2')")
+        await pg3.goto(B + "/ch/107"); await pg3.wait_for_timeout(300)
+        await pg3.click("#qch-open"); await pg3.wait_for_timeout(1600)
+        src3 = await pg3.evaluate("document.getElementById('qch-audio').src")
+        ok(src3.startswith("https://gh-proxy.com/http"), "中国 IP 第一源是 gh-proxy 镜像")
+        ok("loopzlx-music" in src3, "镜像指向同一首曲子")
+        ok(await pg3.evaluate("sessionStorage.getItem('lzx.cnip') === '1'"), "线路判定结果进了会话缓存")
+        await c3.close()
 
         # 环4：搜索 sector
         await boot()

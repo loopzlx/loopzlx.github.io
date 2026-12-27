@@ -155,34 +155,97 @@ button[aria-pressed=true]{font-weight:700}
     setTimeout(function () { try { ac.close(); } catch (e) {} }, 2400);
   }
 
-  /* 真语音：assets/sfx/qch-deceived.mp3（39KB，仅 404 彩蛋用，不进预缓存）。
-     路径写绝对路径：这个页面会在任意深度的 URL 上被返回，相对路径必错。 */
+  /* 彩蛋音源：音乐仓库 loopzlx-music 的 audio/ 目录（站点源码里不再留任何音频文件）。
+     多源与中国线路判定照搬 js/app/ui/audio-player.js：
+       非中国 IP → Pages 直连 → raw.githubusercontent → jsDelivr → gh-proxy；
+       中国 IP   → gh-proxy 优先，其余依次兜底。任一源失败自动切下一个。 */
+  var TRACK    = 'never-gonna-give-you-up.mp3';
+  var M_DIRECT = 'https://loopzlx.github.io/loopzlx-music/audio/' + TRACK;
+  var M_RAW    = 'https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/audio/' + TRACK;
+  var M_JSD    = 'https://cdn.jsdelivr.net/gh/loopzlx/loopzlx-music@main/audio/' + TRACK;
+  var M_PROXY  = 'https://gh-proxy.com/' + M_RAW;
+  var GEO_KEY  = 'lzx.cnip';
+  var cnFirst  = false, geoKnown = false;
+  try {
+    var geoCached = sessionStorage.getItem(GEO_KEY);
+    if (geoCached === '1' || geoCached === '0') { cnFirst = geoCached === '1'; geoKnown = true; }
+  } catch (e) {}
+  if (!geoKnown) {   /* 接口回来前先按设备时区押注，中国访客不必等 */
+    try {
+      if (/^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Kashgar)$/i.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '')) cnFirst = true;
+    } catch (e) {}
+  }
+  function musicChain() {
+    return cnFirst ? [M_PROXY, M_DIRECT, M_RAW, M_JSD] : [M_DIRECT, M_RAW, M_JSD, M_PROXY];
+  }
+  function detectGeoCN() {
+    if (geoKnown || !window.fetch) return;
+    var done = false;
+    function finish(v) {
+      if (done || !v) return;
+      done = true;
+      var isCN = String(v).toUpperCase() === 'CN';
+      geoKnown = true; cnFirst = isCN;
+      try { sessionStorage.setItem(GEO_KEY, isCN ? '1' : '0'); } catch (e) {}
+    }
+    function lookup(url, pick, ms) {
+      return new Promise(function (resolve) {
+        var ctl = null, timer = 0;
+        try { ctl = window.AbortController ? new AbortController() : null; } catch (e) {}
+        timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} resolve(null); }, ms);
+        fetch(url, ctl ? { signal: ctl.signal } : undefined).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          clearTimeout(timer);
+          var v = d ? pick(d) : null;
+          resolve(v);
+          if (v) finish(v);
+        }, function () { clearTimeout(timer); resolve(null); });
+      });
+    }
+    lookup('https://api.country.is/', function (d) { return d && d.country; }, 1600).then(function (v) {
+      if (!done && !v) lookup('https://get.geojs.io/v1/ip/country.json', function (d) { return d && d.country; }, 1600).then(function (v2) { if (v2) finish(v2); });
+    });
+  }
+  detectGeoCN();
+
   var audio = document.createElement('audio');
   audio.id = 'qch-audio';
   audio.preload = 'none';
-  audio.src = '/assets/sfx/qch-deceived.mp3';
   audio.style.cssText = 'position:absolute;width:0;height:0;opacity:0';
   document.body.appendChild(audio);
 
-  /* 优先放真语音；文件丢了、被拦了、或 1.4 秒还没出声，就退回上面现场合成的下行四音。 */
-  function playVoice() {
-    var fell = false;
-    function fb() {
-      if (fell) return;
-      fell = true;
+  /* 依次试源；真出声（playing）才回调 onStart，全源失败/12 秒没响就 onFail（退回合成音）。
+     play() 的 reject 不能当源失效——那是自动播放策略，不是网络。 */
+  var track = { chain: [], idx: 0, started: false, dead: false };
+  function playTrack(onStart, onFail) {
+    var chain = musicChain();
+    track = { chain: chain, idx: 0, started: false, dead: false };
+    var guard = null;
+    function fallback() {
+      if (track.dead || track.started) return;
+      track.dead = true;
+      clearTimeout(guard);
+      try { audio.pause(); } catch (e) {}
       try { audio.setAttribute('data-fb', '1'); } catch (e) {}   /* 给回归用例一个可观测点 */
-      debrief();
+      onFail();
     }
-    try {
-      audio.currentTime = 0;
-      var pr = audio.play();
-      if (pr && pr.catch) pr.catch(fb);
-    } catch (e) { fb(); }
-    var t0 = Date.now();
-    var iv = setInterval(function () {
-      if (fell || audio.currentTime > 0.15) { clearInterval(iv); return; }
-      if (Date.now() - t0 > 1400) { clearInterval(iv); fb(); }
-    }, 200);
+    function step() {
+      if (track.idx >= chain.length) return fallback();
+      audio.src = chain[track.idx];
+      try { var pr = audio.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    }
+    audio.onerror = function () {
+      if (track.started || track.dead) return;
+      track.idx++;
+      step();
+    };
+    audio.onplaying = function () {
+      if (track.started) return;
+      track.started = true;
+      clearTimeout(guard);
+      onStart();
+    };
+    step();
+    guard = setTimeout(fallback, 12000);
   }
 
   function dupes() {
@@ -212,24 +275,56 @@ button[aria-pressed=true]{font-weight:700}
         'border:1px solid currentColor;border-radius:5px;padding:7px 13px;cursor:pointer;opacity:.62';
       btn.addEventListener('click', function () {
         btn.disabled = true;
-        btn.textContent = 'DECRYPTING ' + n;
+        var dots = 0;
+        var iv = setInterval(function () {
+          btn.textContent = 'DECRYPTING ' + n + ' ' + new Array((dots % 3) + 2).join('·');
+          dots++;
+        }, 460);
+
+        var live = { head: null, status: null, back: false };
+        function restore() {
+          if (live.back) return;
+          live.back = true;
+          clearInterval(iv);
+          try { audio.pause(); } catch (e) {}
+          paint();
+        }
+        function onAir() {
+          if (live.head) live.head.textContent = 'CH ' + n + ' · ON AIR';
+          if (live.status) live.status.textContent = '▸ ON AIR　按 CLOSE CHANNEL 关掉';
+        }
+        function onFail() {
+          debrief();
+          if (live.head) live.head.textContent = 'CH ' + n + ' · NO CARRIER';
+          if (live.status) live.status.textContent = '▸ 源站不通，改用本地合成音';
+          setTimeout(restore, 5200);
+        }
+        playTrack(onAir, onFail);   /* 立刻开拨，不等那段假动画 */
+
         setTimeout(function () {
           var c = dupes() + 1;
           try { localStorage.setItem('lzx.qch.dupe', String(c)); } catch (e) {}
           box.textContent = '';
           el('br'); el('br');
-          el('p', 'CH ' + n + ' · 0%', CAPS);
+          live.head = el('p', 'CH ' + n + ' · ' + (track.started ? 'ON AIR' : (track.dead ? 'NO CARRIER' : 'CONNECTING')), CAPS);
           el('p', 'YOU HAVE BEEN DECEIVED', TITLE);
           el('p', '你被骗了。', 'margin-top:18px;font-size:15px;font-weight:700;line-height:2');
-          el('p', '这里没有频道。你刚听到的四个音，是这一刻用振荡器合出来的。',
+          el('p', '这里没有频道。解密进度是装的，信号是装的，六个字母也是装的。',
              'margin-top:6px;font-size:12px;line-height:2;opacity:.66');
+          live.status = el('p', track.started ? '▸ ON AIR　按 CLOSE CHANNEL 关掉' : (track.dead ? '▸ 源站不通，改用本地合成音' : '▸ CONNECTING'),
+            MONO + ';margin-top:16px;font-size:11px;letter-spacing:.18em;opacity:.45');
           if (c >= 3) el('p', '被骗 ' + c + ' 次也算一种坚持。',
-             MONO + ';margin-top:14px;font-size:12px;opacity:.5');
-          var back = false;
-          function restore() { if (back) return; back = true; paint(); }
-          playVoice();
-          audio.addEventListener('ended', restore, { once: true });
-          setTimeout(restore, 5600);   /* 语音本该 4.9 秒说完，兜底别让页面卡在被骗画面上 */
+             MONO + ';margin-top:12px;font-size:12px;opacity:.5');
+          var row2 = el('p', '', 'margin-top:22px');
+          var close = document.createElement('button');
+          close.type = 'button';
+          close.id = 'qch-close';
+          close.textContent = '■ CLOSE CHANNEL';
+          close.style.cssText = MONO + ';font-size:12px;letter-spacing:.18em;color:inherit;background:none;' +
+            'border:1px solid currentColor;border-radius:5px;padding:7px 13px;cursor:pointer;opacity:.62';
+          close.addEventListener('click', restore);
+          row2.appendChild(close);
+          audio.onended = restore;
         }, 1100);
       });
       row.appendChild(btn);
