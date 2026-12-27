@@ -3,6 +3,12 @@ name: deploy
 on:
   push:
     branches: [main]
+    # 纯文档改动不需要重新部署（博客正文在 content/**.md，仍会触发）
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSE'
+      - '.gitignore'
   workflow_dispatch:
 
 permissions:
