@@ -1,0 +1,9 @@
+# 只上传站点运行需要的东西；构建/测试/文档/博客源不进 Vercel 产物
+docs/
+tests/
+tools/
+content/
+.github/
+node_modules/
+_site/
+*.md
