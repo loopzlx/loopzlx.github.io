@@ -12,9 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "8.2.2",
+    "version": "26w52a",
+    "line": "8.2",
     "date": "2026-12-27",
-    "note": "照片墙手机版改 3 列（一屏 6~9 张），计数跟着屏幕中心那张图，灯箱大图放到 68vh；首屏提速：同会话回访跳过启动动画直进站点（0.13s），首访动画 1.15s→0.7s，加载页字体最多等 1.2s、不再等全部非懒加载资源；GitHub 仓库卡取数失败后冷却 10 分钟",
-    "noteEn": "Photo wall: 3 columns on mobile, counter follows the centred photo, lightbox up to 68vh. Faster first paint: repeat visits in the same tab skip the boot animation (0.13s), first visit 1.15s→0.7s, boot screen caps font wait at 1.2s and no longer waits for every non-lazy asset. Repo cards cool down 10 min after a failed live fetch"
+    "note": "版本号改 Minecraft 式双通道：日常构建用快照号 26w52a（年+周+当日序号），里程碑用 8.3 这样的两位线号，patch 位数不再膨胀；历史版本原样保留，关于面板显示「8.2 · 26w52a」。顺带修掉访问量测试里写死的 +1（全局计数器与线上真实流量共享）",
+    "noteEn": "Versioning moves to a Minecraft-style two-channel scheme: daily builds get snapshots like 26w52a (year + ISO week + day letter), milestones get a two-digit line like 8.3, so patch digits never inflate. History stays as-is; the about panel shows '8.2 · 26w52a'. Also relaxed a stats test that hard-coded +1."
   }
 }

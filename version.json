@@ -1,7 +1,14 @@
 {
-  "version": "8.2.2",
+  "version": "26w52a",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w52a",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "版本号改 Minecraft 式双通道：日常构建用快照号 26w52a（年+周+当日序号），里程碑用 8.3 这样的两位线号，patch 位数不再膨胀；历史版本原样保留，关于面板显示「8.2 · 26w52a」。顺带修掉访问量测试里写死的 +1（全局计数器与线上真实流量共享）",
+      "noteEn": "Versioning moves to a Minecraft-style two-channel scheme: daily builds get snapshots like 26w52a (year + ISO week + day letter), milestones get a two-digit line like 8.3, so patch digits never inflate. History stays as-is; the about panel shows '8.2 · 26w52a'. Also relaxed a stats test that hard-coded +1."
+    },
     {
       "version": "8.2.2",
       "date": "2026-12-27",
@@ -154,13 +161,8 @@
       "note": "触屏多指测试加固：并发跑 CI 时第二根手指偶尔晚到，改为最多三次补按再等，std/taiko 均通过",
       "noteEn": "Harden multi-touch test: retry the second finger up to three times before asserting (CI concurrency flake)",
       "internal": true
-    },
-    {
-      "version": "7.93.77",
-      "date": "2026-12-25",
-      "note": "修加载失败页双语同时显示：给页内 [hidden] 补上 display:none（原来一句提示的中英文会叠着出现）",
-      "noteEn": "Fix the failure screen showing both languages at once: page-local [hidden] now forces display:none"
     }
   ],
-  "date": "2026-12-12"
+  "date": "2026-12-12",
+  "line": "8.2"
 }

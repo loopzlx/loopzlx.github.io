@@ -26,12 +26,41 @@ const val = (f, d = '') => {
 const VJ = path.join(ROOT, 'version.json');
 const cfg = JSON.parse(fs.readFileSync(VJ, 'utf8'));
 
-/* ---------- 1. 算新版本号 ---------- */
-const [maj, min, pat] = String(cfg.version).split('.').map(Number);
-let next;
-if (has('--major')) next = `${maj + 1}.0.0`;
-else if (has('--minor')) next = `${maj}.${min + 1}.0`;
-else next = `${maj}.${min}.${pat + 1}`;
+/* ---------- 1. 算新版本号（Minecraft 式双通道） ----------
+   日常发版 = 快照号 26w52a（年两位 + ISO 周 + 当日序号 a/b/c…），patch 位数永远不会涨；
+   里程碑 = --release，把 line 抬一位（8.2 → 8.3），这一版就叫 8.3。
+   version.json 的 version 始终是唯一缓存串（?v= / SW 缓存名都取它），line 只表示当前里程碑线。
+   --patch / --minor 老用法保留：--minor 等同 --release，--patch 等同默认快照。 */
+const lineMatch = /^(\d+)\.(\d+)/.exec(String(cfg.line || cfg.version));
+const lineMaj = lineMatch ? +lineMatch[1] : 8;
+const lineMin = lineMatch ? +lineMatch[2] : 2;
+
+function isoWeek(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil((((t - y0) / 86400000) + 1) / 7);
+}
+function archivedEntries() {
+    try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'version-archive.json'), 'utf8')).changelog || []; } catch { return []; }
+}
+/* 26w52a → 26w52b → …；跨周自动换前缀，跨年也不会撞（27w01a） */
+function snapshotId() {
+    const d = new Date();
+    const pre = String(d.getFullYear()).slice(-2) + 'w' + String(isoWeek(d)).padStart(2, '0');
+    let top = '';
+    for (const e of [...(cfg.changelog || []), ...archivedEntries()]) {
+        const m = /^(\d{2}w\d{2})([a-z])$/.exec(String(e.version || ''));
+        if (m && m[1] === pre && (!top || m[2] > top)) top = m[2];
+    }
+    return pre + String.fromCharCode(top ? top.charCodeAt(0) + 1 : 97);
+}
+
+const milestone = has('--release') || has('--minor') || has('--major');
+const line = has('--major') ? `${lineMaj + 1}.0` : (milestone ? `${lineMaj}.${lineMin + 1}` : `${lineMaj}.${lineMin}`);
+const next = milestone ? line : snapshotId();
+cfg.line = line;
 
 function sh(cmd, argv, opts = {}) {
     return execFileSync(cmd, argv, { cwd: ROOT, encoding: 'utf8', stdio: opts.quiet ? 'pipe' : 'inherit', ...opts });
@@ -47,7 +76,7 @@ if (!noteEn) noteEn = note;
 
 const today = new Date().toISOString().slice(0, 10);
 cfg.version = next;
-const entry = { version: next, date: today, note, noteEn };
+const entry = { version: next, line, date: today, note, noteEn };
 if (has('--internal')) entry.internal = true;
 /* 最近 25 条留在 version.json（首屏 / 首页 / 更新日志都读它），更早的滚进 version-archive.json，
    避免 version.json 无限膨胀；更新日志页会同时读两份文件。 */
@@ -56,7 +85,7 @@ const allEntries = [entry, ...(cfg.changelog || [])];
 cfg.changelog = allEntries.slice(0, KEEP_CHANGELOG);
 const moved = allEntries.slice(KEEP_CHANGELOG);
 fs.writeFileSync(VJ, JSON.stringify(cfg, null, 2) + '\n');
-console.log(`version.json → ${next}`);
+console.log(`version.json → ${next}（里程碑线 ${line}）`);
 if (moved.length) {
     const AJ = path.join(ROOT, 'version-archive.json');
     let archive = { changelog: [] };

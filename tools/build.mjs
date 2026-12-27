@@ -18,15 +18,28 @@ function patch(file, fn) {
 }
 
 /* 1) 所有 ?v=x.y.z 统一成 version.json 的版本（load.html / index.html + 各 loader） */
-patch('load.html', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
-patch('index.html', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
-patch('js/app/boot-load.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
-patch('js/loaders/osu.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
-patch('js/loaders/gamehub.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
-patch('js/loaders/tools.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
-patch('js/loaders/celeste.js', (s) => s.replace(/var VER = '\?v=[0-9.]+'/, "var VER = '?v=" + VERSION + "'"));
-patch('html/home/home.html', (s) => s.replace(/KERNEL_V[0-9.]+_OS/, 'KERNEL_V' + VERSION + '_OS'));
-patch('package.json', (s) => s.replace(/("version":\s*")[0-9.]+(")/, '$1' + VERSION + '$2'));
+patch('load.html', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+patch('index.html', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+patch('js/app/boot-load.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+patch('js/loaders/osu.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+patch('js/loaders/gamehub.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+patch('js/loaders/tools.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+patch('js/loaders/celeste.js', (s) => s.replace(/var VER = '\?v=[\w.-]+'/, "var VER = '?v=" + VERSION + "'"));
+patch('html/home/home.html', (s) => s.replace(/KERNEL_V[\w.-]+_OS/, 'KERNEL_V' + VERSION + '_OS'));
+/* package.json 必须是合法 semver（CI 要跑 npm ci），所以写里程碑线的 x.y.0，不写快照号 */
+/* 只增不减：快照期不回头改小，里程碑 8.3 时自然抬到 8.3.0 */
+const curPkgVer = (() => { try { return JSON.parse(rd('package.json')).version || '0.0.0'; } catch { return '0.0.0'; } })();
+const semverCmp = (a, b) => {
+    const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number);
+    for (let i = 0; i < 3; i++) if ((A[i] || 0) !== (B[i] || 0)) return (A[i] || 0) - (B[i] || 0);
+    return 0;
+};
+const PKG_VER = (() => {
+    const want = /^\d+\.\d+$/.test(String(CFG.line || '')) ? CFG.line + '.0'
+        : (/^\d+\.\d+\.\d+/.test(VERSION) ? VERSION : '0.0.0');
+    return semverCmp(want, curPkgVer) > 0 ? want : curPkgVer;
+})();
+patch('package.json', (s) => s.replace(/("version":\s*")[^"]*(")/, '$1' + PKG_VER + '$2'));
 
 /* 1b) SEO / 分享：域名、成就数量与代码保持一致；robots.txt + sitemap.xml 由域名生成 */
 const achCount = (rd('js/app/ui/achievements.js').match(/\bid:\s*'/g) || []).length;
@@ -201,8 +214,9 @@ const core = ['./'], lazy = [], allRel = [];
    否则每次访问都要拉一份 30KB+ 的 version.json。完整版仍留在 version.json，给 /changelog 页用。 */
 const latest = {
   version: VERSION,
+  line: CFG.line || '',
   /* internal:true 的纯维护条目（SW/缓存/构建等）只进完整 changelog，不上首页 */
-  items: (CFG.changelog || []).filter((c) => !c.internal).slice(0, 3).map((c) => ({ version: c.version, date: c.date, note: c.note, noteEn: c.noteEn || c.note })),
+  items: (CFG.changelog || []).filter((c) => !c.internal).slice(0, 3).map((c) => ({ version: c.version, line: c.line || '', date: c.date, note: c.note, noteEn: c.noteEn || c.note })),
 };
 const latestStr = JSON.stringify(latest, null, 2) + '\n';
 const latestRel = 'data/latest.json';

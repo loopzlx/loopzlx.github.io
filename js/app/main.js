@@ -1,6 +1,13 @@
 (function () {
     'use strict';
 
+    /* 版本号两种形态：快照 26w52a（不加 v，前面带里程碑线）/ 里程碑 v8.3 */
+    const fmtVer = (v, line) => {
+        if (!v) return '';
+        if (/^\d{2}w\d{2}[a-z]$/.test(v)) return (line ? line + ' · ' : '') + v;
+        return 'v' + v;
+    };
+
     const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper', 'theme-brutal'];
     /* 7.42：主题收到 5 个，旧存档里的 hacker/sneaker/synthwave 统一回落到 cyber */
     /* theme 存的可能是 'auto'：跟随系统深浅，浅色系统给 SWISS、深色给 CYBER */
@@ -1480,7 +1487,7 @@
             .then(r => r.json())
             .then(d => {
                 payload = d;
-                if (ver && d.version) ver.textContent = d.version;
+                if (ver && d.version) ver.textContent = fmtVer(d.version, d.line);
                 paint();
             })
             .catch(() => { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; });
@@ -1515,7 +1522,7 @@
             });
             if (data.update) items.push({
                 no: '03', kind: zh ? '更新' : 'BUILD',
-                title: 'v' + data.update.version,
+                title: fmtVer(data.update.version, data.update.line),
                 desc: zh ? data.update.note : (data.update.noteEn || data.update.note),
                 meta: dstr(data.update.date),
                 href: 'html/changelog/changelog.html',

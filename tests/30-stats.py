@@ -119,7 +119,9 @@ async def main():
         state = await ctx.storage_state()
         ctx2 = await b.new_context(viewport={"width": 390, "height": 844}, storage_state=state)
         f = await read(ctx2)
-        check("重开浏览器后接着涨（不清零）", f["pv"] == e["pv"] + 1, f'{e["pv"]} → {f["pv"]}')
+        # 全局计数器是线上共享的：这期间别人（或并行 job）访问也会让它涨，不能写死 +1，
+        # 只要求「接着涨、且没被清零 / 没被本地模拟覆盖」
+        check("重开浏览器后接着涨（不清零）", e["pv"] < f["pv"] <= e["pv"] + 80, f'{e["pv"]} → {f["pv"]}')
         check("手机宽度不溢出", f["right"] <= f["vw"], f'{f["right"]}/{f["vw"]}')
 
         # 7) 不加载第三方统计脚本，只对本站计数器发一次 GET（测试里用假响应，不污染线上真实计数）
