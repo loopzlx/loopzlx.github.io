@@ -45,10 +45,10 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
-  audit:
+  a11y:
     needs: static
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/download-artifact@v8
         with: { name: site-build, path: . }
@@ -64,6 +64,24 @@ jobs:
       - run: python3 -m playwright install --only-shell chromium
       - name: Accessibility audit
         run: npm run check:a11y
+
+  perf:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: site-build, path: . }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v6
+        with: { path: ~/.cache/pip, key: "pip-v1-${{ runner.os }}" }
+      - uses: actions/cache@v6
+        with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
+      - run: python3 -m pip install --disable-pip-version-check playwright pillow
+      - run: python3 -m playwright install --only-shell chromium
       - name: Performance audit (LCP / CLS)
         run: npm run check:perf
 
