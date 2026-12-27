@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w52l",
+    "version": "26w52m",
     "line": "8.2",
     "date": "2026-12-27",
-    "note": "修两个入口 sw.js 哈希不一致：构建清单会跳过所有点开头目录，Vercel 构建机多出来的 .vercel/project.json 不再混进预缓存，镜像站与主站的 sw.js 恢复一致",
-    "noteEn": "Fix the sw.js hash mismatch between entries: the manifest now skips every dot-directory, so Vercel's extra .vercel/project.json no longer enters the precache list"
+    "note": "加上错误上报、跳转主内容、真实变更日、入口预取与结构化数据",
+    "noteEn": "Error reporting, skip link, real lastmod, hover prefetch, JSON-LD"
   }
 }
