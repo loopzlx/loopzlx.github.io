@@ -1,6 +1,12 @@
 {
-  "version": "8.2.1",
+  "version": "8.2.2",
   "items": [
+    {
+      "version": "8.2.2",
+      "date": "2026-12-27",
+      "note": "照片墙手机版改 3 列（一屏 6~9 张），计数跟着屏幕中心那张图，灯箱大图放到 68vh；首屏提速：同会话回访跳过启动动画直进站点（0.13s），首访动画 1.15s→0.7s，加载页字体最多等 1.2s、不再等全部非懒加载资源；GitHub 仓库卡取数失败后冷却 10 分钟",
+      "noteEn": "Photo wall: 3 columns on mobile, counter follows the centred photo, lightbox up to 68vh. Faster first paint: repeat visits in the same tab skip the boot animation (0.13s), first visit 1.15s→0.7s, boot screen caps font wait at 1.2s and no longer waits for every non-lazy asset. Repo cards cool down 10 min after a failed live fetch"
+    },
     {
       "version": "8.2.1",
       "date": "2026-12-27",
@@ -12,12 +18,6 @@
       "date": "2026-12-26",
       "note": "博客阅读量改用 abacus 按文章计数（修复 /api/views 404），站点访问量 gh 与 Vercel 分开统计",
       "noteEn": "Blog views use abacus per slug (fix /api/views 404); site visits counted separately for GitHub Pages and Vercel"
-    },
-    {
-      "version": "8.1.1",
-      "date": "2026-12-26",
-      "note": "修复外置 boot-load.js 的 ?v= 未随版本同步；访问量在切回标签页或 bfcache 恢复时刷新",
-      "noteEn": "Fix version query in externalized boot-load.js; refresh visit counter on tab return or bfcache restore"
     }
   ]
 }

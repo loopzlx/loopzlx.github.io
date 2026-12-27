@@ -268,6 +268,7 @@
         img.decoding = 'async';
         img.draggable = false;
         img._p = p;
+        btn._p = p;
         var variant = variantFor(p, colW || 300);
         img._variant = variant;
         if (lazy && io) io.observe(img);          /* 滚到附近再挂真地址 */
@@ -322,11 +323,13 @@
         var narrow = vw <= 720;
         vwNow = vw; narrowNow = narrow; snapFrom = null;
         /* 手机上两列刚好铺满整宽（Wt = 屏宽），横向循环的接缝正好落在屏幕外 */
-        gap = narrow ? 14 : 0;
-        colW = narrow ? Math.round((vw - gap) / 2) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
+        /* 手机 3 列：一屏能看 6~9 张，密度接近相册；两列时一张图就占半个屏幕，墙的感觉出不来 */
+        var nCols = 3;
+        gap = narrow ? 12 : 0;
+        colW = narrow ? Math.floor((vw - gap * (nCols - 1)) / nCols) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
         if (!narrow) gap = Math.round(colW * 0.19);
         /* 列数取「刚好铺满并溢出一点」，让照片在左右两边咬边，墙才像没边 */
-        colsN = narrow ? 2 : Math.max(3, Math.ceil((vw + gap) / (colW + gap)));
+        colsN = narrow ? nCols : Math.max(3, Math.ceil((vw + gap) / (colW + gap)));
         step = colW + gap;
         /* 周期必须带上末尾那道 gap：否则副本首尾相接时，最后一列与下一份第一列之间会贴死（0 间隙） */
         Wt = colsN * step;
@@ -390,6 +393,7 @@
         sy = 0;
         apply();
         relayout();
+        if (narrow) requestAnimationFrame(syncCountFromCenter);
     }
 
     /* 用真实渲染高度（含小数）重算副本位移：
@@ -425,6 +429,22 @@
             if (y > -0.01 && y < 0) y = 0;
             c.el.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
         }
+    }
+
+    /* 手机端：计数跟着「屏幕中心那张图」走（横向拖动/吸附结束后更新），不再是灯箱的旧索引 */
+    var countT0 = 0;
+    function syncCountFromCenter() {
+        var vh = window.innerHeight, cx = vwNow / 2, cy = vh / 2;
+        var els = stage.querySelectorAll('.shot'), best = null, bestD = Infinity;
+        for (var i = 0; i < els.length; i++) {
+            var r = els[i].getBoundingClientRect();
+            if (r.right < -60 || r.left > vwNow + 60 || r.bottom < -60 || r.top > vh + 60) continue;
+            var d = Math.abs((r.left + r.right) / 2 - cx) + Math.abs((r.top + r.bottom) / 2 - cy);
+            if (d < bestD) { bestD = d; best = els[i]; }
+        }
+        if (!best || !best._p) return;
+        var vi = VIEW.indexOf(best._p);
+        if (vi >= 0) setCount(vi);
     }
 
     function setCount(i) {
@@ -508,6 +528,9 @@
         }
 
         apply();
+        if (!dragging && !active && !snapRunning && narrowNow) {
+            if (!countT0 || now - countT0 > 160) { countT0 = now; syncCountFromCenter(); }
+        } else countT0 = 0;
         if (dragging || active || snapRunning) raf = requestAnimationFrame(loop);
         else raf = null;
     }

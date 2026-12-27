@@ -1,5 +1,11 @@
 /* index.html 启动动画（原内联脚本，外置以配合 CSP script-src 'self'） */
 (function () {
+    /* 同一个标签页里已经看过一次启动动画：直接进站（回访不用再等 1.4s） */
+    try {
+        if (sessionStorage.getItem('lzx.boot.seen') === '1') { location.replace('load.html'); return; }
+        sessionStorage.setItem('lzx.boot.seen', '1');
+    } catch (e) {}
+
     var boot = document.getElementById('boot');
     var fill = document.getElementById('boot-fill');
     var pct = document.getElementById('boot-pct');
@@ -29,7 +35,7 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var STEPS = [[0, 'initializing'], [26, 'loading fonts'], [54, 'mounting modules'],
                  [78, 'preparing interface'], [99, 'ready']];
-    var t0 = performance.now(), DUR = reduce ? 320 : 1150, done = false;
+    var t0 = performance.now(), DUR = reduce ? 320 : 700, done = false;
 
     function go() {
         var p = Math.min(100, (performance.now() - t0) / DUR * 100);

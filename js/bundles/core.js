@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v8.2.1 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v8.2.2 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2867,16 +2867,20 @@ window.CyberAudioPlayer = (function () {
         return v;
     }
     /* 真实 star 数会变，快照会过期：首屏之后静默拉一次 api.github.com（匿名 60 次/小时按 IP 计，每次访问最多 1 次） */
+    /* 失败也记一笔冷却（10 分钟）：匿名打 api.github.com 基本会被 403/CORS 拒，
+       不记冷却的话每次访问都要多等一次注定失败的请求，控制台还留一行红字 */
+    const LIVE_FAIL_KEY = 'lzx.repos.livefail';
     async function fetchLiveRepos() {
         try { const c = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); if (c && Date.now() - c.t < 21600000 && Array.isArray(c.v)) return c.v; } catch (e) {}
+        try { const f = +localStorage.getItem(LIVE_FAIL_KEY) || 0; if (Date.now() - f < 600000) return null; } catch (e) {}
         try {
             const r = await fetch('https://api.github.com/users/' + GH_USER + '/repos?per_page=100&sort=pushed');
-            if (!r.ok) return null;
+            if (!r.ok) { try { localStorage.setItem(LIVE_FAIL_KEY, String(Date.now())); } catch (e) {} return null; }
             const arr = await r.json();
-            if (!Array.isArray(arr)) return null;
-            try { localStorage.setItem(LIVE_KEY, JSON.stringify({ t: Date.now(), v: arr })); } catch (e) {}
+            if (!Array.isArray(arr)) { try { localStorage.setItem(LIVE_FAIL_KEY, String(Date.now())); } catch (e) {} return null; }
+            try { localStorage.setItem(LIVE_KEY, JSON.stringify({ t: Date.now(), v: arr })); localStorage.removeItem(LIVE_FAIL_KEY); } catch (e) {}
             return arr;
-        } catch (e) { return null; }
+        } catch (e) { try { localStorage.setItem(LIVE_FAIL_KEY, String(Date.now())); } catch (e2) {} return null; }
     }
     function repoCard(x) {
         const col = LANG_COLORS[x.lang] || 'var(--primary)';

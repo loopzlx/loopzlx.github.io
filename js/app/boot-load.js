@@ -16,13 +16,18 @@
     }
     function check() {
         if (done) return;
-        if (flags.load && flags.chain && flags.fonts && imgsReady()) {
+        /* window.load 与「首屏图就绪」二选一：load 会等全部非懒加载资源，慢图不该拖住整个首屏 */
+        if (flags.chain && flags.fonts && (flags.load || imgsReady())) {
             var wait = Math.max(0, 450 - (Date.now() - t0)); setTimeout(finish, wait);
         }
     }
     window.__lzxBoot = { ok: false, chain: function () { flags.chain = true; window.__lzxBoot.ok = true; check(); }, check: check };
     if (!flags.load) window.addEventListener('load', function () { flags.load = true; check(); });
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { flags.fonts = true; check(); });
+    /* 字体最多等 1.2s：font-display: swap 已经能先出字，没必要为了换字体把首屏按住 */
+    var fontsMarked = false;
+    function markFonts() { if (fontsMarked) return; fontsMarked = true; flags.fonts = true; check(); }
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(markFonts);
+    setTimeout(markFonts, 1200);
     setInterval(function () { if (!done) check(); }, 300);
     /* 9s 还在转：补一句提示。15s 还没就绪：不再干等，直接进失败页（带重试） */
     setTimeout(function () {
@@ -99,7 +104,7 @@ function showError(msg) {
     apply(pref);
 }
 
-fetch('html/home/home.html?v=8.2.1', { cache: 'no-cache' })
+fetch('html/home/home.html?v=8.2.2', { cache: 'no-cache' })
   .then(r => {
       if(!r.ok) throw new Error('html/home/home.html · HTTP ' + r.status);
       return r.text();
@@ -110,11 +115,11 @@ fetch('html/home/home.html?v=8.2.1', { cache: 'no-cache' })
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=8.2.1';
+      coreScript.src = 'js/bundles/core.js?v=8.2.2';
       coreScript.onerror = () => showError('js/bundles/core.js · failed');
       coreScript.onload = () => {
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=8.2.1';
+          loaderScript.src = 'js/bundles/loaders.js?v=8.2.2';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {
               if (window.__lzxBoot) window.__lzxBoot.chain();
@@ -123,7 +128,7 @@ fetch('html/home/home.html?v=8.2.1', { cache: 'no-cache' })
               var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
               idle(function () {
                   var extra = document.createElement('script');
-                  extra.src = 'js/bundles/deferred.js?v=8.2.1';
+                  extra.src = 'js/bundles/deferred.js?v=8.2.2';
                   extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
                   document.body.appendChild(extra);
               });
