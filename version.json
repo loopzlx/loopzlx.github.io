@@ -1,7 +1,14 @@
 {
-  "version": "26w52m",
+  "version": "26w52n",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w52n",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "站里多了一条不该存在的频道：六环彩蛋 QUIET CHANNEL",
+      "noteEn": "A channel that should not exist: the six-ring QUIET CHANNEL easter egg"
+    },
     {
       "version": "26w52m",
       "line": "8.2",
@@ -159,13 +166,6 @@
       "date": "2026-12-26",
       "note": "访问量改用合法计数器键名（pageviews/visitors），真实计数生效",
       "noteEn": "Use valid counter keys (pageviews/visitors) so real counting works",
-      "internal": true
-    },
-    {
-      "version": "7.93.90",
-      "date": "2026-12-26",
-      "note": "访问量接真实公共计数器（免注册、无 Cookie、失败自动回落本地模拟）",
-      "noteEn": "Real view counter via a signup-free public counter (no cookies), with local fallback",
       "internal": true
     }
   ],
