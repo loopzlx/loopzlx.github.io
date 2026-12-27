@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -32,8 +33,8 @@ jobs:
           key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install deps (cache miss only)
         run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
-      - name: Build site (blog + projects + bundles + checks)
-        run: npm run build
+      - name: Build site (blog + projects + bundles; checks run in ci)
+        run: npm run build:site
       - name: Stage Pages artifact
         run: |
           mkdir -p _site
@@ -51,3 +52,51 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # 部署完回读线上：版本号必须与本仓库 version.json 一致、关键资源 200，失败自动开 Issue
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify live version and key assets
+        id: verify
+        continue-on-error: true
+        run: |
+          WANT=$(python3 -c "import json;print(json.load(open('version.json'))['version'])")
+          echo "want=$WANT"
+          GOT=""
+          for i in $(seq 1 24); do
+            GOT=$(curl -s "https://loopzlx.github.io/version.json?t=$RANDOM$i" | python3 -c "import sys,json;print(json.load(sys.stdin).get('version',''))" 2>/dev/null || true)
+            echo "try $i: $GOT"
+            [ "$GOT" = "$WANT" ] && break
+            sleep 10
+          done
+          fail=0
+          [ "$GOT" = "$WANT" ] || { echo "::error::线上版本未更新：$GOT != $WANT"; fail=1; }
+          for p in / /load.html /sw.js /css/style.css; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://loopzlx.github.io$p")
+            echo "$p -> $code"
+            [ "$code" = "200" ] || fail=1
+          done
+          { echo "got=$GOT"; echo "want=$WANT"; } >> "$GITHUB_OUTPUT"
+          exit $fail
+      - name: Alert on failure
+        if: steps.verify.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create deploy-alert --color D93F0B --description "部署后冒烟失败" >/dev/null 2>&1 || true
+          BODY="部署后线上冒烟失败：期望版本 ${{ steps.verify.outputs.want }}，实际「${{ steps.verify.outputs.got }}」。运行：${RUN_URL}"
+          NUM=$(gh issue list --label deploy-alert --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ -n "$NUM" ]; then gh issue comment "$NUM" --body "$BODY"; else gh issue create --title "[deploy] 部署后冒烟失败" --label deploy-alert --body "$BODY"; fi
+          exit 1
+      - name: Close recovered alert issue
+        if: steps.verify.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NUM=$(gh issue list --label deploy-alert --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ -n "$NUM" ]; then gh issue close "$NUM" --comment "已恢复：部署后冒烟通过。"; fi
