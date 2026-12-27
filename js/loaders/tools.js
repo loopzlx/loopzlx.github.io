@@ -15,7 +15,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tool-shared.css?v=26w52h';
+    var CSS_HREF = 'css/tool-shared.css?v=26w52i';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -106,6 +106,7 @@
     }
 
     function open(tool) {
+        var t0 = performance.now();
         loadCss().then(function () {
             opened = true;
             layer.classList.add('is-open');
@@ -113,6 +114,7 @@
             document.body.classList.add('tools-open');
             show(tool && views[tool] ? tool : null);
             layer.focus({ preventScroll: true });
+            try { if (window.LZXRum) window.LZXRum.mark('tools', performance.now() - t0); } catch (e) {}
         });
     }
     function close() {

@@ -15,12 +15,19 @@
     var BUCKETS = {
         lcp: [1000, 2000, 3000, 5000, 8000],
         cls: [0.05, 0.1, 0.25, 0.5],
-        inp: [100, 200, 500, 1000]
+        inp: [100, 200, 500, 1000],
+        ttfb: [200, 500, 800, 1200, 2000]
     };
-    var LABEL = { lcp: 'LCP', cls: 'CLS', inp: 'INP' };
+    var LABEL = { lcp: 'LCP', cls: 'CLS', inp: 'INP', ttfb: 'TTFB' };
 
-    var m = { lcp: 0, cls: 0, inp: 0 };
+    var m = { lcp: 0, cls: 0, inp: 0, ttfb: 0 };
     var done = false;
+
+    /* 首字节：文档导航的 responseStart，直接反映「服务器/边缘多快返回第一块数据」 */
+    try {
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (nav && nav.responseStart > 0) m.ttfb = Math.max(0, Math.round(nav.responseStart));
+    } catch (e) {}
 
     function obs(type, fn, opts) {
         try { new PerformanceObserver(fn).observe(Object.assign({ type: type }, opts || {})); } catch (e) {}
@@ -63,6 +70,16 @@
         if (m.lcp > 0) beat(PRE + 'lcp-b' + bucketOf('lcp', m.lcp));
         if (m.cls > 0) beat(PRE + 'cls-b' + bucketOf('cls', m.cls));
         if (m.inp > 0) beat(PRE + 'inp-b' + bucketOf('inp', m.inp));
+        if (m.ttfb > 0) beat(PRE + 'ttfb-b' + bucketOf('ttfb', m.ttfb));
+    }
+
+    /* 覆盖层模块（tools / gamehub / wiki …）不是新文档，没有自己的 LCP。
+       由加载器在注入完成时 mark('gamehub', ms)：记录「从点开到可用」的耗时，按模块分桶，每模块每会话一次。 */
+    function mark(name, ms) {
+        if (!name || !(ms >= 0)) return;
+        try { var k = 'lzx.vitals.mod.' + name; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+        var v = Math.round(ms);
+        beat(PRE + 'mod-' + name + '-b' + bucketOf('ttfb', v));
     }
 
     document.addEventListener('visibilitychange', function () {
@@ -102,9 +119,10 @@
 
     /* 读回全局分布，返回给控制台用的字符串行 */
     function read() {
-        return Promise.all(['lcp', 'cls', 'inp'].map(get)).then(function (rs) {
+        var kinds = ['lcp', 'cls', 'inp', 'ttfb'];
+        return Promise.all(kinds.map(get)).then(function (rs) {
             return rs.map(function (d, idx) {
-                var kind = ['lcp', 'cls', 'inp'][idx];
+                var kind = kinds[idx];
                 if (!d.total) return LABEL[kind] + ': no samples yet';
                 var line = LABEL[kind] + ' · n=' + d.total + ' · P50 ' + pctOf(kind, d, 0.5) + ' · P75 ' + pctOf(kind, d, 0.75) + ' · P95 ' + pctOf(kind, d, 0.95);
                 return line + '  [' + d.counts.join('/') + ']';
@@ -112,9 +130,27 @@
         });
     }
 
+    /* 读某个模块的加载耗时分布（桶边界同 ttfb） */
+    function readModule(name) {
+        var keys = [];
+        for (var i = 0; i <= BUCKETS.ttfb.length; i++) keys.push(PRE + 'mod-' + name + '-b' + i);
+        return Promise.all(keys.map(function (k) {
+            return fetch(NS + 'get/' + NS_NAME + '/' + k, { cache: 'no-store', mode: 'cors' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
+                .catch(function () { return 0; });
+        })).then(function (counts) {
+            var d = { counts: counts, total: counts.reduce(function (a, b) { return a + b; }, 0) };
+            if (!d.total) return 'mod ' + name + ': no samples yet';
+            return 'mod ' + name + ' · n=' + d.total + ' · P50 ' + pctOf('ttfb', d, 0.5) + ' · P75 ' + pctOf('ttfb', d, 0.75) + '  [' + counts.join('/') + ']';
+        });
+    }
+
     window.LZXRum = {
         send: send,
         read: read,
-        snapshot: function () { return { lcp: m.lcp, cls: m.cls, inp: m.inp, sent: done }; }
+        mark: mark,
+        readModule: readModule,
+        snapshot: function () { return { lcp: m.lcp, cls: m.cls, inp: m.inp, ttfb: m.ttfb, sent: done }; }
     };
 })();

@@ -1019,11 +1019,17 @@
             if (!window.LZXRum) { addLog('Vitals: module offline'); return; }
             const s = window.LZXRum.snapshot();
             const ms = (v) => (v > 0 ? Math.round(v) + 'ms' : '—');
-            addLog(TL('本次会话 · LCP ' + ms(s.lcp) + ' · CLS ' + s.cls.toFixed(3) + ' · INP ' + ms(s.inp),
-                'This session · LCP ' + ms(s.lcp) + ' · CLS ' + s.cls.toFixed(3) + ' · INP ' + ms(s.inp)));
+            addLog(TL('本次会话 · LCP ' + ms(s.lcp) + ' · CLS ' + s.cls.toFixed(3) + ' · INP ' + ms(s.inp) + ' · TTFB ' + ms(s.ttfb),
+                'This session · LCP ' + ms(s.lcp) + ' · CLS ' + s.cls.toFixed(3) + ' · INP ' + ms(s.inp) + ' · TTFB ' + ms(s.ttfb)));
             addLog(TL('读取真实访客分桶…', 'Reading real-visitor buckets…'));
             window.LZXRum.read().then((lines) => lines.forEach((l) => addLog('  ' + l)))
                 .catch(() => addLog('  (counter offline)'));
+            /* 覆盖层模块没有自己的 LCP，改看「从点开到可用」的耗时分布 */
+            if (window.LZXRum.readModule) {
+                Promise.all(['gamehub', 'tools'].map((n) => window.LZXRum.readModule(n)))
+                    .then((lines) => lines.forEach((l) => addLog('  ' + l)))
+                    .catch(() => {});
+            }
         },
         '/clear': () => {
             if (logContent) logContent.innerHTML = '';
@@ -1228,7 +1234,7 @@
         '/lang': ['切换语言（/lang zh|en）', 'Switch language (/lang zh|en)'],
         '/ach': ['打开成就墙（/ach list 看文本列表）', 'Open the achievement wall (/ach list for text)'],
         '/stats': ['查看本地最佳记录', 'Show local bests'],
-        '/vitals': ['看真实访客的 LCP / CLS / INP 分桶', 'Real-visitor LCP / CLS / INP buckets'],
+        '/vitals': ['看真实访客的 LCP / CLS / INP / TTFB 分桶与模块加载耗时', 'Real-visitor LCP / CLS / INP / TTFB buckets and module load times'],
         '/clear': ['清空终端日志', 'Clear the terminal log'],
         '/whoami': ['显示来访身份与会话信息', 'Show visitor and session info'],
         '/date': ['显示本地时间', 'Show local time'],

@@ -13,7 +13,7 @@
     UPTIME_REPORT=/path/report.md   把 Markdown 报告写到文件（工作流用它填 Issue）
     CHROMIUM=/usr/local/bin/chromium  可选，指定浏览器
 """
-import asyncio, json, os, re, sys, time, urllib.request, urllib.error
+import asyncio, hashlib, json, os, re, sys, time, urllib.request, urllib.error
 
 PAGES = os.environ.get("PAGES_BASE", "https://loopzlx.github.io/").rstrip("/") + "/"
 VERCEL = os.environ.get("VERCEL_BASE", "https://loopzlx.vercel.app/").rstrip("/") + "/"
@@ -92,6 +92,30 @@ def check_version(base, label):
         add_problem(f"{label} changelog 顶部 {ch[0].get('version')} 与 version {v} 不一致")
     lines.append(f"- {label} 版本：**{v or '?'}**（{ms}ms，changelog {len(ch)} 条）")
     return v
+
+
+def sha_of(base, rel):
+    status, body, ms, err = fetch(base + rel + "?t=" + str(int(time.time())))
+    if status != 200 or not body:
+        return None
+    return hashlib.sha256(body).hexdigest()[:12]
+
+
+# 只比「同版本下必须一字节不差」的产物：版本号相同但内容不同，说明有一侧部署没跟上或构建不一致
+HASH_FILES = ["sw.js", "load.html", "css/style.css", "js/bundles/core.js", "data/latest.json"]
+
+
+def compare_entry_files():
+    diffs = []
+    for rel in HASH_FILES:
+        a, b = sha_of(PAGES, rel), sha_of(VERCEL, rel)
+        if a and b and a != b:
+            diffs.append(f"`{rel}`（Pages {a} / Vercel {b}）")
+    if diffs:
+        add_problem("两个入口同名文件内容不一致：" + "、".join(diffs)
+                    + "。版本号一致仍不同时，先排除 Vercel CDN 旧缓存（下一轮仍不一致再查构建）")
+    else:
+        lines.append(f"- ✅ 两个入口关键文件哈希一致（{len(HASH_FILES)} 个）")
 
 
 async def check_browser(base):
@@ -185,6 +209,7 @@ def main():
             add_problem(f"两个入口版本不一致：Pages {v_pages} / Vercel {v_vercel}")
         elif v_pages and v_vercel:
             lines.append(f"- ✅ 两个入口版本一致：{v_pages}")
+            compare_entry_files()
 
     if not no_browser:
         lines.append("")
