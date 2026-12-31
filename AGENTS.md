@@ -183,3 +183,9 @@ npm run release -- --note "中文说明" --noteEn "English note"   # 默认快�
 - 首屏资源按这个顺序加：字体 / `core.js` / `loaders.js` 走 `preload`/`prefetch`；`adaptive.css` 由 JS 运行时插入，所以必须单独 `preload`，否则要等首次布局才开下载（实测拖 400ms）。照片墙一律 `loading="lazy" decoding="async" fetchpriority="low"`。
 - `tools/perf-audit.py` 的 home 用例测的是 `index.html`（真入口），不是 `load.html`。
 
+## 样式加载约定（2026-12-31）
+- 首屏样式只有一份：`css/fonts.css` + `css/style.css` + `css/icons.css` 按此顺序由 `tools/build-css.mjs` 拼成 `css/app.css`（`npm run build` 第 0 步自动跑）。**改样式改这三份源文件，不要直接改 `app.css`**，下次构建就覆盖。
+- 页面统一引用 `css/app.css?v=<内容哈希>`：哈希是 app.css 内容的 sha256 前 10 位，由 build-css 自动写进全站 html。CSS 没改就不换串（缓存继续命中），改了所有页面同时换串（不会新旧样式混用）。
+- 例外仍是独立文件、排在 `app.css` 之后：`css/tailwind.local.css`（只有根目录几页用）、`adaptive.css`（JS 运行时插）、`blog.css` / `projects.css` / `responsive.css` / `celeste.css` / `html/tools/*.css`。
+- 三份源文件留在仓库和发布包里当兜底（个别页面万一漏改也能跑），但已从 sw 预缓存里排除（`tools/build.mjs` 的 `MERGED_CSS`），别再为它们单独加 `preload`。
+

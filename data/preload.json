@@ -1,5 +1,5 @@
 {
- "generated": "26w53p",
+ "generated": "26w53q",
  "modules": {
   "osu": {
    "files": [
@@ -105,7 +105,7 @@
     "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 821380
+   "bytes": 821062
   },
   "glyph": {
    "files": [
@@ -167,7 +167,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 403533
+   "bytes": 403450
   },
   "wiki": {
    "files": [
@@ -184,7 +184,7 @@
     "html/about/about.html",
     "js/about/about.js"
    ],
-   "bytes": 20512
+   "bytes": 20423
   }
  }
 }

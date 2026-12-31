@@ -15,7 +15,7 @@ const SKIP_TOP_FILES = new Set(['.vercelignore', '.gitignore', 'package.json', '
 const SKIP_REL_DIRS = new Set(['blog/worker']);
 
 /* 打包后自检：白名单必须齐、黑名单必须无。规则写错时在这里就红，不要等上线才发现源码跟着发布了 */
-const MUST_HAVE = ['index.html', 'load.html', 'sw.js', 'css/style.css', 'js/bundles/core.js', 'version.json', 'manifest.json', '404.html', 'robots.txt', 'sitemap.xml'];
+const MUST_HAVE = ['index.html', 'load.html', 'sw.js', 'css/app.css', 'js/bundles/core.js', 'version.json', 'manifest.json', '404.html', 'robots.txt', 'sitemap.xml'];
 const MUST_NOT = ['tools/pack-site.mjs', 'content/blog', 'docs/index.md', 'tests/01-smoke.py', 'blog/worker', 'package.json', 'AGENTS.md', 'SITE.md'];
 /* 产物数量落在历史区间内：多了说明漏排目录，少了说明漏复制文件 */
 const MIN_FILES = 300;

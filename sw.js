@@ -4,8 +4,8 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v26w53p';
-var VERSION = '26w53p';
+var CACHE = 'lzx-v26w53q';
+var VERSION = '26w53q';
 var CORE = [
   "./",
   "./admin.html",
@@ -28,15 +28,13 @@ var CORE = [
   "./blog/write.html",
   "./css/about.css",
   "./css/adaptive.css",
+  "./css/app.css",
   "./css/blog.css",
   "./css/celeste.css",
   "./css/changelog.css",
-  "./css/fonts.css",
-  "./css/icons.css",
   "./css/photos.css",
   "./css/projects.css",
   "./css/responsive.css",
-  "./css/style.css",
   "./css/tailwind.local.css",
   "./css/tool-shared.css",
   "./data/cmdk.json",

@@ -7,9 +7,11 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/* 0) index.html 是生成物（= load.html + 启动层），先重生成，后面的 ?v / canonical 补丁再统一拍上去 */
+/* 0) 生成物先重生成：css/app.css（fonts+style+icons 合并，内容哈希进各页 link）+ index.html（= load.html + 启动层）。
+      两者都排在 ?v / canonical 补丁之前，后面的统一替换再拍一遍。 */
 {
   const { execFileSync } = await import('node:child_process');
+  execFileSync(process.execPath, [path.join(ROOT, 'tools/build-css.mjs')], { stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(ROOT, 'tools/build-index.mjs')], { stdio: 'inherit' });
 }
 
@@ -222,6 +224,8 @@ const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'version-archive.
    留给运行时缓存，第一次用到才下载，SW 安装时不再一次拉 4MB。 */
 /* 这些已经是 js/bundles/*.js 的内容，运行时不单独请求，不用进预缓存 */
 const BUNDLED = /^\.\/js\/(app\/(ui\/)?(achievements|effects|site-nav|oauth|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|celeste|tools|blog))\.js$/;
+/* 已并进 css/app.css：这三份不再单独预缓存（线上仍留着当兜底，个别页面万一漏改也能跑） */
+const MERGED_CSS = /^\.\/css\/(style|fonts|icons)\.css$/;
 const LAZY_MIN = 100 * 1024;
 const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
 /* 不进预缓存：分享图（只给爬虫看）、用户上传的原件（按需加载）、构建脚本用的清单 */
@@ -245,7 +249,7 @@ const core = ['./'], lazy = [], allRel = [];
     else if (!f.name.startsWith('.') && !skipFile.has(f.name) && !f.name.endsWith('.md')) {   // 点开头的是仓库/部署配置（.vercelignore 等），线上不可访问，别塞进预缓存
       const rel = './' + path.relative(ROOT, p).split(path.sep).join('/');
       allRel.push(rel);   // 完整清单：console 的「预加载」用它，和是否预缓存无关
-      if (BUNDLED.test(rel) || SKIP_REL.test(rel)) continue;
+      if (BUNDLED.test(rel) || SKIP_REL.test(rel) || MERGED_CSS.test(rel)) continue;
       const big = (fs.statSync(p).size > LAZY_MIN && !KEEP_BIG.some((rx) => rx.test(rel)))
         || (FONT_REL.test(rel) && !CORE_FONT.test(rel));
       (big ? lazy : core).push(rel);
