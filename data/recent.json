@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53o",
+    "version": "26w53p",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "把九条 preload/prefetch 全部提到主题脚本之前：link 不阻塞解析，浏览器一解析到就开始下载，不用等 theme-load.js 那 1KB 往返回来才轮到 CSS（实测这一等就是 400ms）。主题脚本自己、主包、四份 CSS、三份字体现在同时起跑",
-    "noteEn": "All nine preload/prefetch hints moved ahead of the theme script: links do not block parsing, so CSS and bundles start downloading immediately instead of waiting for theme-load.js round trip (measured 400ms). The theme script itself, core bundle, the four CSS files and three fonts now start together"
+    "note": "加载期不再能滑走：首页片段其实早就注入到 #app 了，只是被启动层和骨架屏盖着，之前在上面滑一下会把底层滚走，门帘一掀直接落在页面中间；现在从进站到内容就绪这段时间锁住滚动（html 带 lzx-booting，就绪或出错时解锁，另有 8 秒兜底），内容出来才能滑",
+    "noteEn": "No more scrolling away during the load: the home fragment is injected long before it is visible, so swiping on the boot screen used to scroll the page underneath and the curtain lifted onto the middle of the document. Scrolling is now locked from entry until content is ready (lzx-booting on html, released on ready or on error, with an 8s failsafe)"
   }
 }

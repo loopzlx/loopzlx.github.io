@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v26w53o — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v26w53p — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/oauth.js、js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js、js/app/ui/cmdk.js */
 /* ==== js/app/oauth.js ==== */
 /* oauth.js —— GitHub 登录中心（OAuth 弹窗 / Token 共用，全站唯一登录态存储）。
