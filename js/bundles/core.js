@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w53c — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w53d — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
@@ -1041,7 +1041,10 @@ window.CyberAudioPlayer = (function () {
                     name: "MINECRAFT",
                     tracks: [
                         { title: "Alpha", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/alpha.m4a", duration: "10:03" },
+                        { title: "Far", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/far.m4a", duration: "03:12" },
+                        { title: "Strad", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/strad.m4a", duration: "03:09" },
                         { title: "Moog City", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/moog-city.m4a", duration: "02:40" },
+                        { title: "Watcher", artist: "Aaron Cherof", src: "https://loopzlx.github.io/loopzlx-music/audio/watcher.m4a", duration: "05:32" },
                     ]
                 },
                 {

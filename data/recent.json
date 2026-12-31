@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53c",
+    "version": "26w53d",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "歌单改成三层：ELECTRONIC（PHONK & DARK 23 + SYNTHWAVE 8）/ VOCAL（ANIME / J-POP 5）/ WORKS（CELESTE 21、STRAWBERRY JAM 10、MINECRAFT 2、TOUHOU 3），专辑与同人合集整块不再拆开，游戏原声排到第三段不再打头；唱片架改成按专辑铺 7 张封面，点封面直接跳到那张专辑的位置；起播曲目改按 src 认曲，分组顺序变了也不会串歌",
-    "noteEn": "Playlist regrouped into three top-level blocks: ELECTRONIC (PHONK & DARK 23 + SYNTHWAVE 8), VOCAL (ANIME / J-POP 5), WORKS (CELESTE 21, STRAWBERRY JAM 10, MINECRAFT 2, TOUHOU 3). Albums and fan compilations stay intact, and game soundtracks now sit in the third block instead of leading. The record shelf lists one cover per album and jumps straight to it. The resume track is now matched by src, so reordering never lands on the wrong song."
+    "note": "Minecraft 歌单补 3 首：Far / Strad（C418）、Watcher（Aaron Cherof），192k AAC 托管在音乐仓库；MINECRAFT 变 5 首，全站 75 首",
+    "noteEn": "Three Minecraft tracks added: Far / Strad by C418 and Watcher by Aaron Cherof, 192k AAC in the music repo. MINECRAFT now holds 5, 75 tracks total."
   }
 }

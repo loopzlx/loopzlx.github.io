@@ -1,7 +1,14 @@
 {
-  "version": "26w53c",
+  "version": "26w53d",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53d",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "Minecraft 歌单补 3 首：Far / Strad（C418）、Watcher（Aaron Cherof），192k AAC 托管在音乐仓库；MINECRAFT 变 5 首，全站 75 首",
+      "noteEn": "Three Minecraft tracks added: Far / Strad by C418 and Watcher by Aaron Cherof, 192k AAC in the music repo. MINECRAFT now holds 5, 75 tracks total."
+    },
     {
       "version": "26w53c",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "页脚访问量的首屏初始值也改成 —：数字完全来自真实计数，读不到就明说读不到",
       "noteEn": "The footer counters now start at — instead of a hardcoded baseline"
-    },
-    {
-      "version": "26w53a",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "GameHub/Celeste 的 BOOTING 改成并行加载（8 个模块一次发），移动端空闲预取样式；访问量只显示真实计数不再造数；音乐刷新/切页后接着播，锁屏可控制",
-      "noteEn": "Overlay boot now loads modules in parallel with idle CSS prefetch; hit counter shows real values only; the player resumes after reload and reports to the lock screen"
     }
   ]
 }

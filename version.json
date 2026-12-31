@@ -1,7 +1,14 @@
 {
-  "version": "26w53c",
+  "version": "26w53d",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53d",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "Minecraft 歌单补 3 首：Far / Strad（C418）、Watcher（Aaron Cherof），192k AAC 托管在音乐仓库；MINECRAFT 变 5 首，全站 75 首",
+      "noteEn": "Three Minecraft tracks added: Far / Strad by C418 and Watcher by Aaron Cherof, 192k AAC in the music repo. MINECRAFT now holds 5, 75 tracks total."
+    },
     {
       "version": "26w53c",
       "line": "8.2",
@@ -165,12 +172,6 @@
       "date": "2026-12-26",
       "note": "修复外置 boot-load.js 的 ?v= 未随版本同步；访问量在切回标签页或 bfcache 恢复时刷新",
       "noteEn": "Fix version query in externalized boot-load.js; refresh visit counter on tab return or bfcache restore"
-    },
-    {
-      "version": "8.1.0",
-      "date": "2026-12-26",
-      "note": "全站 RSS 发现与页脚入口、?lang 分享链接、wiki 英文 hreflang、Vercel 安全与缓存头、uptime 缓存、博客 onerror 修复、PWA 安装提示",
-      "noteEn": "Site-wide RSS discovery and footer link, ?lang share links, wiki English hreflang, Vercel security and cache headers, uptime cache, blog onerror fix, PWA install prompt"
     }
   ],
   "date": "2026-12-12",
