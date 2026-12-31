@@ -194,4 +194,8 @@
     });
 
     window.ToolsWarp = { open: open, close: close, openTool: function (n) { open(n); }, isOpen: function () { return opened; } };
+
+    /* 空闲时先把 tool-shared.css 拉下来：手机没有 hover 预取，不然第一次点「Tools」要干等一次 RTT 才出画面 */
+    var warm = function () { setTimeout(function () { loadCss(); }, 1600); };
+    if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 4000 }); else warm();
 })();

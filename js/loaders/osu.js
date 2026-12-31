@@ -81,7 +81,7 @@
     }
 
     function build() {
-        return fetch(APP_ROOT, { cache: 'no-cache' })
+        return fetch(APP_ROOT, { cache: 'default' })   /* 交给 HTTP 缓存，省一次条件请求 */
             .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
             .then(function (html) {
                 var slot = $('#osu-slot');

@@ -14,14 +14,36 @@
 
     function $(sel) { return document.querySelector(sel); }
 
-    function loadScript(src) {
+    /* 进度：给遮罩显示 3/8 这种计数，网络慢时至少能看出在动 */
+    var prog = { n: 0, t: 0 };
+
+    /* 8 个模块一次性插进去：async=false 保证按插入顺序执行，但下载是并行的。
+       以前是一个 onload 后再插下一个，8 次串行 RTT——国内网络下一次就 300~800ms，加起来就是好几秒的 BOOTING。 */
+    function loadScripts() {
         return new Promise(function (resolve, reject) {
-            var s = document.createElement('script');
-            s.src = src + '?v=26w52q';  /* 版本号：避免浏览器拿旧的缓存脚本 */
-            s.async = false;
-            s.onload = function () { resolve(); };
-            s.onerror = function () { reject(new Error('script fail: ' + src)); };
-            document.head.appendChild(s);
+            var list = SCRIPTS.slice();
+            var left = list.length;
+            var failed = null;
+            prog = { n: 0, t: left };
+            if (!left) return resolve();
+            list.forEach(function (f) {
+                var s = document.createElement('script');
+                s.src = JS_PATH + f + '?v=26w52q';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+                s.async = false;
+                function step(ok) {
+                    if (failed) return;
+                    if (!ok) {
+                        failed = new Error('script fail: ' + f);
+                        reject(failed);
+                        return;
+                    }
+                    prog.n++;
+                    if (--left === 0) resolve();
+                }
+                s.onload = function () { step(true); };
+                s.onerror = function () { step(false); };
+                document.head.appendChild(s);
+            });
         });
     }
 
@@ -38,18 +60,14 @@
     }
 
     function bootChain() {
-        var chain = Promise.resolve();
-        SCRIPTS.forEach(function (f) {
-            chain = chain.then(function () { return loadScript(JS_PATH + f); });
-        });
-        return chain.then(function () {
+        return loadScripts().then(function () {
             if (window.GH && window.GH.boot) window.GH.boot();
             loaded = true;
         });
     }
 
     function build() {
-        return fetch(APP_ROOT, { cache: 'no-cache' })
+        return fetch(APP_ROOT, { cache: 'default' })   /* 交给 HTTP 缓存：Pages 有 10 分钟缓存，省一次条件请求 */
             .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
             .then(function (html) {
                 var slot = $('#gamehub-slot');
@@ -112,15 +130,20 @@
             'font:700 13px/1.6 monospace;letter-spacing:.24em;color:var(--secondary,#ff69b4);background:rgba(0,0,0,.82);z-index:71';
         loading.textContent = 'BOOTING GAMEHUB…';
         layer.appendChild(loading);
+        var tick = setInterval(function () {
+            if (prog.t) loading.textContent = 'BOOTING GAMEHUB… ' + prog.n + '/' + prog.t;
+        }, 120);
 
         build().then(function () {
             busy = false;
+            clearInterval(tick);
             if (loading.parentNode) loading.parentNode.removeChild(loading);
             onOpen();
             siteLog('System: gamehub mounted');
             try { if (window.LZXRum) window.LZXRum.mark('gamehub', performance.now() - t0); } catch (e) {}
         }).catch(function (err) {
             busy = false;
+            clearInterval(tick);
             if (loading.parentNode) loading.parentNode.removeChild(loading);
             console.error('[gamehub]', err);
             close();
@@ -152,6 +175,10 @@
     });
 
     if (window.GH) window.GH.isOpen = false;
+
+    /* 空闲时预取两个 CSS：手机没有 hover 预取，第一次点 GameHub 才不用等样式 */
+    var warmCSS = function () { setTimeout(function () { try { ensureCSS(); } catch (e) {} }, 2000); };
+    if (window.requestIdleCallback) window.requestIdleCallback(warmCSS, { timeout: 4500 }); else warmCSS();
 
     window.GameHubWarp = {
         open: open,

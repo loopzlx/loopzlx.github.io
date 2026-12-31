@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27",
+ "generated": "2026-12-31",
  "posts": [
   {
    "slug": "hello-loopzlx",
@@ -320,7 +320,7 @@
    "series": "buildlog",
    "series_order": 2,
    "text": "one rule: no hard coded colours every component reads , , , and friends. switching theme just swaps those variables, so blog gets all eight themes for free. what makes it swiss a white ground, black text and a single red accent. 1px black rules instead of shadows; zero border radius. inter in tight, heavy headlines.",
-   "views": 0
+   "views": 1
   }
  ]
 }

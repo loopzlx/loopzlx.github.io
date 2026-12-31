@@ -1071,8 +1071,86 @@ window.CyberAudioPlayer = (function () {
                 const t = allTracks[currentTrackIndex] || {};
                 try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '', artist: t.artist || 'LOOPZLX', album: 'LOOPZLX' }); } catch (e) {}
             }
+            /* ── 播放状态接力（后台保活）────────────────────────────────────────
+               刷新、切页、从 bfcache 回来都不该把正在播的歌打回 00:00。
+               状态存 sessionStorage（同标签页有效，关掉标签就清），每 4 秒落一次盘；
+               恢复时按「保存时刻到现在」把进度推进一段，之前正在播就接着播——
+               浏览器不给自动播放权限时，退回「点页面任意处就续上」。 */
+            const PLAY_KEY = 'lzx.play';
+            let lastSnap = 0;
+            function snapPlay() {
+                try {
+                    sessionStorage.setItem(PLAY_KEY, JSON.stringify({
+                        idx: currentTrackIndex,
+                        t: audio.currentTime || 0,
+                        playing: wantPlay && !audio.paused,
+                        at: Date.now()
+                    }));
+                    lastSnap = Date.now();
+                } catch (e) {}
+            }
+            function resumeFrom(saved) {
+                if (!saved || !Number.isInteger(saved.idx)) return;
+                const age = (Date.now() - (saved.at || 0)) / 1000;
+                if (!(age >= 0 && age < 6 * 3600)) return;
+                const t = (saved.t || 0) + (saved.playing ? age : 0);
+                const seek = function () {
+                    try {
+                        const d = audio.duration;
+                        audio.currentTime = (isFinite(d) && d > 1) ? Math.min(t, d - 1) : 0;
+                    } catch (e) {}
+                };
+                if (audio.readyState >= 1) seek(); else audio.addEventListener('loadedmetadata', seek, { once: true });
+                if (!saved.playing) return;
+                /* 曾在播：先试自动续播；被拦就等第一次点击/触摸 */
+                const kick = function () {
+                    wantPlay = true;
+                    const at = attempt;
+                    audio.play().then(function () {
+                        if (at !== attempt) return;
+                        if (playIcon) playIcon.className = 'fas fa-pause';
+                        if (cont) cont.classList.add('playing');
+                        logFunc('Playback: resumed after reload');
+                    }).catch(function () {
+                        wantPlay = false;
+                        if (playIcon) playIcon.className = 'fas fa-play';
+                        document.addEventListener('pointerdown', function once() {
+                            document.removeEventListener('pointerdown', once);
+                            if (audio.paused && !wantPlay) playBtn.click();
+                        }, { once: true });
+                    });
+                };
+                if (audio.readyState >= 1) kick(); else audio.addEventListener('loadedmetadata', kick, { once: true });
+            }
+            function syncPlaybackState(state) {
+                try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = state; } catch (e) {}
+            }
+            audio.addEventListener('play', function () { syncPlaybackState('playing'); snapPlay(); });
+            audio.addEventListener('pause', function () { syncPlaybackState(audio.ended ? 'none' : 'paused'); snapPlay(); });
+            audio.addEventListener('timeupdate', function () {
+                if (!audio.paused && Date.now() - lastSnap > 4000) snapPlay();
+                /* 锁屏/系统控制里的进度条 */
+                try {
+                    if ('mediaSession' in navigator && typeof navigator.mediaSession.setPositionState === 'function') {
+                        const d = audio.duration;
+                        if (isFinite(d) && d > 0 && Date.now() - (window.__lzxPos || 0) > 3000) {
+                            window.__lzxPos = Date.now();
+                            navigator.mediaSession.setPositionState({ duration: d, position: Math.min(audio.currentTime, d), playbackRate: audio.playbackRate || 1 });
+                        }
+                    }
+                } catch (e) {}
+            });
+            document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') snapPlay(); });
+            window.addEventListener('pagehide', snapPlay);
+            window.addEventListener('pageshow', function (e) { if (e.persisted) { syncPlaybackState(audio.paused ? 'paused' : 'playing'); } });
+
             detectGeoCN();
-            loadTrack(Number.isInteger(prefs.idx) && prefs.idx >= 0 && prefs.idx < allTracks.length ? prefs.idx : 0, false);
+            const savedPlay = (function () { try { return JSON.parse(sessionStorage.getItem(PLAY_KEY) || 'null'); } catch (e) { return null; } })();
+            const startIdx = (savedPlay && Number.isInteger(savedPlay.idx) && savedPlay.idx >= 0 && savedPlay.idx < allTracks.length)
+                ? savedPlay.idx
+                : (Number.isInteger(prefs.idx) && prefs.idx >= 0 && prefs.idx < allTracks.length ? prefs.idx : 0);
+            loadTrack(startIdx, false);
+            resumeFrom(savedPlay);
 
             // 播放暂停
             playBtn.addEventListener('click', () => {
@@ -1133,6 +1211,7 @@ window.CyberAudioPlayer = (function () {
             }
 
             audio.addEventListener('ended', () => {
+                snapPlay();
                 if (repeatMode === 2) {
                     audio.currentTime = 0;
                     const at = attempt;
@@ -1416,6 +1495,9 @@ window.CyberAudioPlayer = (function () {
                 set('previoustrack', goPrev);
                 set('nexttrack', () => loadTrack(stepIndex(1), true));
                 set('seekto', (d) => { if (d && isFinite(audio.duration) && typeof d.seekTime === 'number') audio.currentTime = d.seekTime; });
+                set('seekbackward', (d) => { audio.currentTime = Math.max(0, audio.currentTime - ((d && d.seekOffset) || 10)); });
+                set('seekforward', (d) => { const dd = audio.duration; audio.currentTime = Math.min(isFinite(dd) ? dd : audio.currentTime + ((d && d.seekOffset) || 10), audio.currentTime + ((d && d.seekOffset) || 10)); });
+                set('stop', () => { if (wantPlay) playBtn.click(); try { audio.currentTime = 0; } catch (e) {} syncPlaybackState('none'); });
             }
             updateMediaSession();
 

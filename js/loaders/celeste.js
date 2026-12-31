@@ -51,26 +51,36 @@
         document.head.appendChild(l);
     }
 
-    function loadScripts(i) {
-        if (i >= SCRIPTS.length) return Promise.resolve();
-        return new Promise(function (res, rej) {
-            var s = document.createElement('script');
-            s.src = SCRIPTS[i] + VER;
-            s.onload = function () { res(loadScripts(i + 1)); };
-            s.onerror = function () { rej(new Error(SCRIPTS[i])); };
-            document.body.appendChild(s);
+    /* 并行下载、按插入顺序执行（async=false）：以前是一个 onload 再插下一个，纯串行 RTT */
+    function loadScripts() {
+        return new Promise(function (resolve, reject) {
+            var list = SCRIPTS.slice(), left = list.length, failed = null;
+            if (!left) return resolve();
+            list.forEach(function (f) {
+                var s = document.createElement('script');
+                s.src = f + VER;
+                s.async = false;
+                function step(ok) {
+                    if (failed) return;
+                    if (!ok) { failed = new Error(f); reject(failed); return; }
+                    if (--left === 0) resolve();
+                }
+                s.onload = function () { step(true); };
+                s.onerror = function () { step(false); };
+                document.body.appendChild(s);
+            });
         });
     }
 
     function build() {
-        return fetch(FRAG, { cache: 'no-cache' })
+        return fetch(FRAG, { cache: 'default' })   /* 交给 HTTP 缓存，省一次条件请求 */
             .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
             .then(function (html) {
                 var slot = $('#celeste-slot');
                 if (!slot) throw new Error('#celeste-slot missing');
                 slot.innerHTML = html;
                 ensureCSS();
-                return loadScripts(0);
+                return loadScripts();
             })
             .then(function () {
                 app = new Celeste.App();
@@ -142,6 +152,10 @@
         var mt = document.getElementById('menu-toggle');
         if (mt) { mt.innerHTML = '<i class="fas fa-bars"></i>'; mt.setAttribute('aria-expanded', 'false'); }
     }
+
+    /* 空闲时预取样式（手机没有 hover 预取） */
+    var warmCSS = function () { setTimeout(function () { try { ensureCSS(); } catch (e) {} }, 2200); };
+    if (window.requestIdleCallback) window.requestIdleCallback(warmCSS, { timeout: 4600 }); else warmCSS();
 
     window.CelesteWarp = {
         open: open,

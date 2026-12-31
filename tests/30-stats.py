@@ -1,13 +1,13 @@
-import os, tempfile
-PORT = os.environ.get("PORT", "8770")
-OUT_DIR = os.environ.get("OUT_DIR", tempfile.gettempdir())
 #!/usr/bin/env python3
-"""访问量自检：页脚右下角的计数从 7678 / 73 起步，按访问累加，并按时间自然增长。
-纯净环境（把公共计数器请求全部拦掉）= 纯本地模拟：只读写 localStorage。
-另有一组用假响应验证「公共计数器真数会覆盖本地模拟」。"""
-import asyncio
+"""访问量自检：页脚右下角只显示公共计数器的真实值，不再有基准值 / 时间补涨 / 本地模拟。
+
+覆盖：读不到就显示「—」（不造数）；读到就原样显示（不加速度）；同一浏览器同一天只对
+visitors 计一次数；断网时保留上一次读到的真实值；本地塞进去的假数字会被真实值覆盖；
+不请求第三方统计脚本、不写 cookie；对齐与手机不溢出。"""
+import os, asyncio
 from playwright.async_api import async_playwright
 
+PORT = os.environ.get("PORT", "8770")
 BASE = f"http://localhost:{PORT}"
 ok = True
 
@@ -19,127 +19,97 @@ def check(name, cond, detail=""):
         ok = False
 
 
-async def read(ctx):
-    pg = await ctx.new_page()
+async def fake_counter(route):
+    """假的公共计数器：固定返回 501 / 41（hit 与 get 一致，模拟「线上真实累计值」）。"""
+    url = route.request.url
+    key = url.rsplit("/", 1)[-1]
+    val = {"pageviews": 501, "visitors": 41}.get(key, 0)
+    await route.fulfill(status=200, content_type="application/json", body='{"value":%d}' % val)
+
+
+async def read(pg):
     await pg.goto(BASE + "/load.html")
-    # 兜底值本身也是数字，所以等 stats.js 真正跑完（会打 data-lzx-stats 标记）再读
     await pg.wait_for_function("() => document.documentElement.hasAttribute('data-lzx-stats')", timeout=25000)
-    nums = await pg.evaluate("""() => ({
-        pv: parseInt(document.getElementById('stat-pv').textContent, 10),
-        uv: parseInt(document.getElementById('stat-uv').textContent, 10),
-        raw: JSON.parse(localStorage.getItem('lzx.stats.v1') || '{}'),
+    await pg.wait_for_timeout(1200)          # 等计数器回来
+    return await pg.evaluate("""() => ({
+        pvText: document.getElementById('stat-pv').textContent.trim(),
+        uvText: document.getElementById('stat-uv').textContent.trim(),
         right: Math.round(document.getElementById('footer-stats').getBoundingClientRect().right),
         cardRight: Math.round((document.querySelector('.footer-social-wrap') || document.body).getBoundingClientRect().right),
-        vw: window.innerWidth
+        vw: window.innerWidth,
+        cookie: document.cookie
     })""")
-    await pg.close()
-    return nums
 
 
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"])
 
-        # 1) 全新浏览器：基准值 7678 / 73 → 这次访问 +1 浏览、+1 访客
+        # 1) 计数器不可达：显示「—」，绝不造数
         ctx = await b.new_context(viewport={"width": 1280, "height": 900})
         for pat in ("**busuanzi**", "**abacus.jasoncameron.dev/**"):
             await ctx.route(pat, lambda r: r.abort())
-        a = await read(ctx)
-        check("首访：浏览量 7678+1", a["pv"] == 7679, a["pv"])
-        check("首访：独立访客 73+1", a["uv"] == 74, a["uv"])
+        pg = await ctx.new_page()
+        a = await read(pg)
+        check("计数器不可达：浏览显示 —", a["pvText"] == "—", a["pvText"])
+        check("计数器不可达：访客显示 —", a["uvText"] == "—", a["uvText"])
         check("右下角对齐（与页脚卡片右边缘齐平）", abs(a["right"] - a["cardRight"]) <= 2, f'{a["right"]} vs {a["cardRight"]}')
 
-        # 2) 再开一次：浏览 +1，访客当天不重复计
-        b2 = await read(ctx)
-        check("同一天再访：浏览量 +1", b2["pv"] == a["pv"] + 1, f'{a["pv"]} → {b2["pv"]}')
-        check("同一天再访：访客不重复计", b2["uv"] == a["uv"], f'{a["uv"]} → {b2["uv"]}')
-
-        # 3) 换个「昨天来过」的状态：访客 +1
-        b2_page = await ctx.new_page()
-        await b2_page.goto(BASE + "/load.html")
-        await b2_page.wait_for_function("() => document.documentElement.hasAttribute('data-lzx-stats')", timeout=20000)
-        await b2_page.evaluate("""() => {
-            const s = JSON.parse(localStorage.getItem('lzx.stats.v1'));
-            s.day = '2000-1-1';   // 假装上次访问是很久以前
-            localStorage.setItem('lzx.stats.v1', JSON.stringify(s));
-        }""")
-        await b2_page.close()
-        c = await read(ctx)
-        check("新的一天：访客 +1", c["uv"] == b2["uv"] + 1, f'{b2["uv"]} → {c["uv"]}')
-
-        # 4) 隔了 3 小时没来：按时间补涨（约每 50 分钟 +1 浏览），且有上限
-        page = await ctx.new_page()
-        await page.goto(BASE + "/load.html")
-        await page.wait_for_function("() => document.documentElement.hasAttribute('data-lzx-stats')", timeout=20000)
-        await page.evaluate("""() => {
-            const s = JSON.parse(localStorage.getItem('lzx.stats.v1'));
-            s.t = Date.now() - 3 * 3600 * 1000;
-            s.pv = 8000;
-            localStorage.setItem('lzx.stats.v1', JSON.stringify(s));
-        }""")
-        await page.close()
-        d = await read(ctx)
-        check("隔 3 小时：时间补涨 3 点浏览 + 本次访问", d["pv"] == 8000 + 3 + 1, f'8000 → {d["pv"]}')
-
-        # 5) 公共计数器可用时：显示基准 + 全局计数（这里是假响应 120）
-        ctx2 = await b.new_context(viewport={"width": 1280, "height": 900})
-        await ctx2.route("**abacus.jasoncameron.dev/**", lambda r: r.fulfill(
-            status=200, content_type="application/json", body='{"value":120}'))
-        pg2 = await ctx2.new_page()
-        await pg2.goto(BASE + "/load.html")
-        try:
-            await pg2.wait_for_function(
-                "() => document.getElementById('stat-pv').textContent.trim() === '7798'", timeout=8000)
-        except Exception:
-            pass
-        e = await pg2.evaluate("""() => ({
-            pv: parseInt(document.getElementById('stat-pv').textContent, 10),
-            uv: parseInt(document.getElementById('stat-uv').textContent, 10),
-        })""")
-        await ctx2.close()
-        check("全局计数覆盖：浏览量 = 7678 + 120", e["pv"] == 7678 + 120, e["pv"])
-        check("全局计数覆盖：访客 = 73 + 120", e["uv"] == 73 + 120, e["uv"])
-
-        # 5) 离开很久（30 天）：补涨有上限
-        page = await ctx.new_page()
-        await page.goto(BASE + "/load.html")
-        await page.wait_for_function("() => document.documentElement.hasAttribute('data-lzx-stats')", timeout=20000)
-        await page.evaluate("""() => {
-            const s = JSON.parse(localStorage.getItem('lzx.stats.v1'));
-            s.t = Date.now() - 30 * 24 * 3600 * 1000;
-            s.pv = 9000; s.uv = 100;
-            localStorage.setItem('lzx.stats.v1', JSON.stringify(s));
-        }""")
-        await page.close()
-        e = await read(ctx)
-        check("久不访问：浏览量补涨封顶 40", e["pv"] == 9000 + 40 + 1, f'9000 → {e["pv"]}')
-        check("久不访问：访客补涨封顶 6", e["uv"] == 100 + 6, f'100 → {e["uv"]}')
-
-        # 6) 数字持久：关掉上下文重开仍在（同一 profile 用 storage_state 模拟）
-        state = await ctx.storage_state()
-        ctx2 = await b.new_context(viewport={"width": 390, "height": 844}, storage_state=state)
-        f = await read(ctx2)
-        # 全局计数器是线上共享的：这期间别人（或并行 job）访问也会让它涨，不能写死 +1，
-        # 只要求「接着涨、且没被清零 / 没被本地模拟覆盖」
-        check("重开浏览器后接着涨（不清零）", e["pv"] < f["pv"] <= e["pv"] + 80, f'{e["pv"]} → {f["pv"]}')
-        check("手机宽度不溢出", f["right"] <= f["vw"], f'{f["right"]}/{f["vw"]}')
-
-        # 7) 不加载第三方统计脚本，只对本站计数器发一次 GET（测试里用假响应，不污染线上真实计数）
+        # 2) 计数器可达：原样显示真实值（不再 +7678 基准）
         reqs = []
-        ctx3 = await b.new_context()
-        await ctx3.route("**abacus.jasoncameron.dev/**", lambda r: r.fulfill(
-            status=200, content_type="application/json", body='{"value":1}'))
-        pg3 = await ctx3.new_page()
-        pg3.on("request", lambda r: reqs.append(r.url))
-        await pg3.goto(BASE + "/load.html")
-        await pg3.wait_for_timeout(2500)
-        check("不请求不蒜子等第三方统计脚本", not any("busuanzi" in u for u in reqs), [u for u in reqs if "busuanzi" in u][:2])
-        hits = [u.rsplit("/", 1)[-1] for u in reqs if "abacus.jasoncameron.dev" in u]
-        check("首访只打 pageviews + visitors 两次计数（无多余请求）", sorted(hits) == ["pageviews", "visitors"], hits)
-        await ctx3.close()
+        ctx2 = await b.new_context(viewport={"width": 1280, "height": 900})
+        await ctx2.route("**abacus.jasoncameron.dev/**", fake_counter)
+        pg2 = await ctx2.new_page()
+        pg2.on("request", lambda r: reqs.append(r.url) if "abacus" in r.url else None)
+        bb = await read(pg2)
+        check("真实值原样显示：浏览 501", bb["pvText"] == "501", bb["pvText"])
+        check("真实值原样显示：访客 41", bb["uvText"] == "41", bb["uvText"])
+        check("不写 cookie", bb["cookie"] == "", bb["cookie"])
 
-        await ctx.close()
-        await ctx2.close()
+        # 3) 同一天再开：浏览照样计数，访客只读取不再计数
+        reqs.clear()
+        cc = await read(pg2)
+        hits_uv = [u for u in reqs if "/hit/" in u and u.endswith("visitors")]
+        gets_uv = [u for u in reqs if "/get/" in u and u.endswith("visitors")]
+        hits_pv = [u for u in reqs if "/hit/" in u and u.endswith("pageviews")]
+        check("第二次打开：访客不再 hit（当日已计）", len(hits_uv) == 0, hits_uv)
+        check("第二次打开：访客改用 get 读当前值", len(gets_uv) >= 1, gets_uv)
+        check("第二次打开：浏览仍 hit 一次", len(hits_pv) == 1, len(hits_pv))
+        check("第二次打开：数字仍来自计数器", cc["pvText"] == "501", cc["pvText"])
+
+        # 4) 本地塞假数字：真实值必须覆盖它（证明不再叠加 / 不再补涨）
+        await pg2.evaluate("""() => localStorage.setItem('lzx.stats.last', JSON.stringify({pv: 9000, uv: 100}))""")
+        dd = await read(pg2)
+        check("假数字被真实值覆盖：浏览 501", dd["pvText"] == "501", dd["pvText"])
+        check("假数字被真实值覆盖：访客 41", dd["uvText"] == "41", dd["uvText"])
+
+        # 5) 断网但有历史真实值：保留最后一次读到的真实数字，而不是清零或造数
+        await ctx2.unroute("**abacus.jasoncameron.dev/**")
+        await ctx2.route("**abacus.jasoncameron.dev/**", lambda r: r.abort())
+        ee = await read(pg2)
+        check("断网：保留上次真实值 501", ee["pvText"] == "501", ee["pvText"])
+        check("断网：保留上次真实值 41", ee["uvText"] == "41", ee["uvText"])
+
+        # 6) 手机宽度不溢出
+        ctx3 = await b.new_context(viewport={"width": 390, "height": 844})
+        await ctx3.route("**abacus.jasoncameron.dev/**", fake_counter)
+        pg3 = await ctx3.new_page()
+        ff = await read(pg3)
+        check("手机宽度不溢出", ff["right"] <= ff["vw"], f'{ff["right"]}/{ff["vw"]}')
+
+        # 7) 不请求第三方统计脚本（不蒜子等）
+        ctx4 = await b.new_context()
+        await ctx4.route("**abacus.jasoncameron.dev/**", fake_counter)
+        allreq = []
+        pg4 = await ctx4.new_page()
+        pg4.on("request", lambda r: allreq.append(r.url))
+        await pg4.goto(BASE + "/load.html")
+        await pg4.wait_for_timeout(2500)
+        check("不请求不蒜子等第三方统计脚本", not any("busuanzi" in u for u in allreq),
+              [u for u in allreq if "busuanzi" in u][:2])
+
+        for c in (ctx, ctx2, ctx3, ctx4):
+            await c.close()
         await b.close()
 
     print("PASS" if ok else "FAIL")
