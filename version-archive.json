@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w52m",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "加上错误上报、跳转主内容、真实变更日、入口预取与结构化数据",
+      "noteEn": "Error reporting, skip link, real lastmod, hover prefetch, JSON-LD"
+    },
+    {
       "version": "26w52l",
       "line": "8.2",
       "date": "2026-12-27",

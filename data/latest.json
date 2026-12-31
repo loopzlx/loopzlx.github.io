@@ -1,7 +1,14 @@
 {
-  "version": "26w53t",
+  "version": "26w53u",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53u",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "歌单补全歌手（Eric Enyou / SØRIXEN / Kendrick Lamar），PHONK & DARK 前三首改成 Next to You → Fallen Down (Øneheart Remix) → nightexpress；贪吃蛇与 2048 的 HUD 跟棋盘同宽居中（宽屏下分数不再贴屏幕两端）；横屏矮屏时脑力/反应/扫雷改顶对齐，顶部内容不再被挤出屏幕；新增 npm run check:responsive 多分辨率体检",
+      "noteEn": "Filled in the three missing artists, reordered the PHONK & DARK shelf to open with Next to You → Fallen Down (Øneheart Remix) → nightexpress, aligned the snake and 2048 HUD to the board width so scores stop hugging the screen edges on wide displays, switched brain/reflex/mines to top-aligned on short landscape viewports so their header no longer scrolls out of reach, and added npm run check:responsive for multi-resolution audits"
+    },
     {
       "version": "26w53t",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "首屏再提速：首页片段用 preload as=fetch 提前下载（原先要等 body 末尾脚本），启动脚本同步 preload，index 里的 script 补上 ?v= 避免与 preload 成两个 URL 白下一份；60KB/s 模拟下首屏 4.6s→2.9s",
       "noteEn": "Second pass on the landing-page critical path: the home fragment is now fetched via preload as=fetch (it used to wait for the bottom-of-body script), the boot scripts are preloaded too, and the script tags finally carry ?v= so they stop duplicating the preload. Under a 60KB/s simulation, time to visible content drops from 4.6s to 2.9s"
-    },
-    {
-      "version": "26w53r",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "首屏关键 CSS 内联：首页只内联实际用到的规则子集（css/critical.css，8 主题+4 种面板交互态采集），app.css/tailwind 退成 preload 在首帧后补齐，首屏不用等那 71KB 往返；critical 由 npm run build:critical 本地生成",
-      "noteEn": "Inline critical CSS on the landing page: only the rules the home page actually uses are inlined (css/critical.css, sampled across 8 themes and 4 open-overlay states); app.css and tailwind become preloads applied right after first paint, so the landing page no longer waits on that 71KB round-trip. Regenerate with npm run build:critical"
     }
   ]
 }

@@ -132,6 +132,14 @@ html.theme-paper .gh-brand b, html.theme-brutal .gh-brand b { color: #111; }
 .gh-stage { position: relative; display: grid; place-items: center; max-width: 100%; }
 .gh-stage-2048 { width: min(100%, 420px); }
 .gh-stage-snake { width: min(100%, 640px); }
+
+/* HUD 与棋盘同宽、一起居中：宽屏下原来的分数贴屏幕左端、暂停/新局贴右端，
+   棋盘却在中间 640px，看起来"没居中"。这里用一个变量把 bar / hint / stage 绑在一起。 */
+#gh-snake { --gh-board-w: min(100%, 640px); }
+#gh-g2048 { --gh-board-w: min(100%, 420px); }
+#gh-snake .gh-stage-snake, #gh-g2048 .gh-stage-2048 { width: var(--gh-board-w); }
+#gh-snake .gh-bar, #gh-snake .gh-hint,
+#gh-g2048 .gh-bar, #gh-g2048 .gh-hint { width: var(--gh-board-w); margin-inline: auto; }
 .gh-stage-mines { width: max-content; }
 .gh-2048-board {
   position: relative;
@@ -887,8 +895,14 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   #gamehub-app .gh-mines-board[data-diff="hard"] { --gh-mine: 22px; }
 }
 /* 横屏矮屏（844×390 等）：2048 / 蛇棋盘按可用高度缩放，不用滚动就能看到整块棋盘 */
+/* 横屏矮屏：脑力 / 反应 / 扫雷的内容会高出视口，flex 居中会把顶部挤出屏幕且滚不回去，改成顶对齐 */
+@media (orientation: landscape) and (max-height: 560px) {
+  #gh-brain, #gh-reflex, #gh-mines { justify-content: flex-start; }
+}
+
 @media (orientation: landscape) and (max-height: 520px) {
   #gamehub-app .gh-view { gap: 8px; padding-top: 8px; }
+  #gh-snake, #gh-g2048 { --gh-board-w: min(100%, calc(100vh - 156px)); }
   #gamehub-app .gh-stage-2048, #gamehub-app .gh-stage-snake { width: min(100%, calc(100vh - 156px)); }
   #gamehub-app .gh-stage-2048 { max-width: 100%; }
   #gamehub-app .gh-bar { gap: 12px; flex-wrap: nowrap; align-items: center; }

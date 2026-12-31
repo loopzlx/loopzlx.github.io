@@ -1,7 +1,14 @@
 {
-  "version": "26w53t",
+  "version": "26w53u",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53u",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "歌单补全歌手（Eric Enyou / SØRIXEN / Kendrick Lamar），PHONK & DARK 前三首改成 Next to You → Fallen Down (Øneheart Remix) → nightexpress；贪吃蛇与 2048 的 HUD 跟棋盘同宽居中（宽屏下分数不再贴屏幕两端）；横屏矮屏时脑力/反应/扫雷改顶对齐，顶部内容不再被挤出屏幕；新增 npm run check:responsive 多分辨率体检",
+      "noteEn": "Filled in the three missing artists, reordered the PHONK & DARK shelf to open with Next to You → Fallen Down (Øneheart Remix) → nightexpress, aligned the snake and 2048 HUD to the board width so scores stop hugging the screen edges on wide displays, switched brain/reflex/mines to top-aligned on short landscape viewports so their header no longer scrolls out of reach, and added npm run check:responsive for multi-resolution audits"
+    },
     {
       "version": "26w53t",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-27",
       "note": "站里多了一条不该存在的频道：六环彩蛋 QUIET CHANNEL",
       "noteEn": "A channel that should not exist: the six-ring QUIET CHANNEL easter egg"
-    },
-    {
-      "version": "26w52m",
-      "line": "8.2",
-      "date": "2026-12-27",
-      "note": "加上错误上报、跳转主内容、真实变更日、入口预取与结构化数据",
-      "noteEn": "Error reporting, skip link, real lastmod, hover prefetch, JSON-LD"
     }
   ],
   "date": "2026-12-12",

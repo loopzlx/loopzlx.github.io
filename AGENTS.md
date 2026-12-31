@@ -200,3 +200,8 @@ npm run release -- --note "中文说明" --noteEn "English note"   # 默认快�
 - `critical.css` 不进 sw 预缓存（`SKIP_CRIT`）、也不上发布包（`pack-site.mjs` 的 `SKIP_REL_FILES`），内容已经在 `index.html` 里。
 - 验证方法：Playwright 里 `route` 掉 `css/app.css` 与 `css/tailwind.local.css` 截一张、不遮再截一张，两张差异应 < 1%（只剩时钟/频谱这类动态元素）；面板用「两模式各打开一次，比对子树 523 个元素的 rect」这种方式看，比整屏像素可靠。
 
+## 响应式体检（2026-12-31）
+- `npm run check:responsive`（`tools/responsive-audit.py`）在 360/768/1440 三档下扫全部页面，只报「真的横向溢出 + 越界元素」；`--games` 走 GameHub 各视图。
+- `html/osu/osu.html`、`html/gamehub/gamehub.html`、`html/home/home.html` 是片段，单独打开没有主站 CSS，测出来的溢出是假问题，脚本已跳过。
+- GameHub 里棋盘类视图的 HUD（`.gh-bar`/`.gh-hint`）与舞台同宽：用 `--gh-board-w` 一个变量绑住，宽屏才不会出现「分数贴屏幕左端、棋盘在中间」。
+- 横屏矮屏（≈390 高）下脑力/反应/扫雷内容会高于视口，这些视图必须 `justify-content: flex-start`，否则 flex 居中会把顶部挤出屏幕且滚不回去。
