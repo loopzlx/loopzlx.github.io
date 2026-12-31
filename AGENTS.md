@@ -189,3 +189,10 @@ npm run release -- --note "中文说明" --noteEn "English note"   # 默认快�
 - 例外仍是独立文件、排在 `app.css` 之后：`css/tailwind.local.css`（只有根目录几页用）、`adaptive.css`（JS 运行时插）、`blog.css` / `projects.css` / `responsive.css` / `celeste.css` / `html/tools/*.css`。
 - 三份源文件留在仓库和发布包里当兜底（个别页面万一漏改也能跑），但已从 sw 预缓存里排除（`tools/build.mjs` 的 `MERGED_CSS`），别再为它们单独加 `preload`。
 
+## 首屏关键 CSS 约定（2026-12-31）
+- 首页的 `app.css` / `tailwind.local.css` 不再是阻塞样式表：`index.html` 里内联了 `css/critical.css`（首页实际用到的规则子集），这两个文件退成 `preload` + `data-lzx-defer-css`，由 `boot-index.js` 在首帧之后（`load` 或首帧 600ms 后）转回 `stylesheet` 覆盖同一批规则。别把 `data-lzx-defer-css` 删掉，也不要加第二处激活逻辑。
+- `css/critical.css` 是 **本地用 Chromium 扫出来的生成物**：`npm run build:critical`（= `python3 tools/build-critical.py`）。它加载首页，遍历 `app.css` / `tailwind.local.css` 每条规则，用 `querySelectorAll` 判断有没有元素匹配；7 个主题各采一次再并集，另外打开歌单面板 / 命令面板 / 成就墙 / 手机抽屉各采一次（这些组件打开才生成内容，不采就会把它们的规则整片丢掉）。**改完样式要重跑**，否则首屏用的是旧子集。
+- CI / Vercel 不跑 Chromium，所以构建只做内联：`build.mjs` 会比对 `critical.css` 头部记录的 app.css 哈希，对不上就打印 `⚠` 提醒重跑（不失败）；`js/app/boot-load.js` 之类不要依赖它存在。
+- `critical.css` 不进 sw 预缓存（`SKIP_CRIT`）、也不上发布包（`pack-site.mjs` 的 `SKIP_REL_FILES`），内容已经在 `index.html` 里。
+- 验证方法：Playwright 里 `route` 掉 `css/app.css` 与 `css/tailwind.local.css` 截一张、不遮再截一张，两张差异应 < 1%（只剩时钟/频谱这类动态元素）；面板用「两模式各打开一次，比对子树 523 个元素的 rect」这种方式看，比整屏像素可靠。
+

@@ -13,6 +13,8 @@ const OUT = path.join(ROOT, '_site');
 const SKIP_TOP_DIRS = new Set(['.git', 'node_modules', '.github', '_site', 'docs', 'tests', 'tools', 'content']);
 const SKIP_TOP_FILES = new Set(['.vercelignore', '.gitignore', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', 'AGENTS.md', 'SITE.md']);
 const SKIP_REL_DIRS = new Set(['blog/worker']);
+/* critical.css 只是内联进 index.html 的源文件，内容已经在那份 HTML 里，不用再上一次线 */
+const SKIP_REL_FILES = new Set(['css/critical.css']);
 
 /* 打包后自检：白名单必须齐、黑名单必须无。规则写错时在这里就红，不要等上线才发现源码跟着发布了 */
 const MUST_HAVE = ['index.html', 'load.html', 'sw.js', 'css/app.css', 'js/bundles/core.js', 'version.json', 'manifest.json', '404.html', 'robots.txt', 'sitemap.xml'];
@@ -32,7 +34,7 @@ function walk(dir, rel) {
     const r = rel ? rel + '/' + e.name : e.name;
     if (!rel && SKIP_TOP_DIRS.has(e.name)) continue;
     if (!rel && SKIP_TOP_FILES.has(e.name)) continue;
-    if (SKIP_REL_DIRS.has(r)) continue;
+    if (SKIP_REL_DIRS.has(r) || SKIP_REL_FILES.has(r)) continue;
     const src = path.join(dir, e.name);
     const dst = path.join(OUT, r);
     if (e.isDirectory()) { walk(src, r); continue; }

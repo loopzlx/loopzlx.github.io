@@ -2,6 +2,23 @@
    与 load.html 合并后：这一层只是盖在加载器上的一块门帘，底下的 boot-load.js 早就在并行取字体、
    core.js 和首页片段了。所以这里不再跳转，动画放完就把自己淡出摘掉。 */
 (function () {
+    /* 首屏关键 CSS 已内联在 head（#lzx-critical），app.css / tailwind 退成 preload。
+       等首帧画过之后再把它们转回 stylesheet：全量到了只覆盖同规则，视觉不跳；
+       预加载过的响应会复用缓存，不会再发一次请求。 */
+    (function activateFullCss() {
+        var links = document.querySelectorAll('link[data-lzx-defer-css]');
+        if (!links.length) return;
+        var fired = false;
+        function up() {
+            if (fired) return; fired = true;
+            for (var i = 0; i < links.length; i++) links[i].rel = 'stylesheet';
+        }
+        /* 两条路谁先到谁上：load（图都到位了）或首帧后 600ms —— 后者不让 load 被大资源拖住 */
+        window.addEventListener('load', up, { once: true });
+        if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(up, 600); });
+        else setTimeout(up, 1200);
+    })();
+
     var boot = document.getElementById('boot');
     if (!boot) return;
 

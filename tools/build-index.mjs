@@ -14,7 +14,32 @@ const bootDom = rd('tools/index-boot.html').trimEnd();
 
 const headEnd = load.indexOf('</head>');
 if (headEnd < 0) throw new Error('load.html 里找不到 </head>');
-const head = load.slice(0, headEnd + '</head>'.length);
+let head = load.slice(0, headEnd + '</head>'.length);
+
+/* 首屏关键 CSS（css/critical.css，由 tools/build-critical.py 生成）：直接内联，
+   把 app.css / tailwind.local.css 从阻塞改成 preload + 稍后由 JS 转成 stylesheet。
+   这样首帧不用等那趟 71KB 的往返；全量到了以后覆盖同一批规则，视觉上应当看不出差别。
+   critical.css 不存在就退回原来的阻塞写法。 */
+let critical = '';
+try { critical = rd('css/critical.css'); } catch (e) { critical = ''; }
+if (critical && critical.trim()) {
+  const cssLink = (f) => new RegExp('\\n<link rel="stylesheet" href="css/' + f + '[^"]*">');
+  const appHref = head.match(/href="(css\/app\.css[^"]*)"/);
+  const twHref = head.match(/href="(css\/tailwind\.local\.css[^"]*)"/);
+  if (!appHref) throw new Error('load.html 里找不到 css/app.css 的 link');
+  head = head.replace(cssLink('app\\.css'), '');
+  head = head.replace(cssLink('tailwind\\.local\\.css'), '');
+  // preload 保留（浏览器照样下载），加标记让 boot-index.js 在首帧之后把它转成 stylesheet
+  head = head.replace(new RegExp('<link rel="preload" as="style" href="css/app\\.css[^"]*">', 'g'),
+    (m) => m.replace('<link ', '<link data-lzx-defer-css '));
+  if (twHref) {
+    head = head.replace(new RegExp('<link rel="preload" as="style" href="css/tailwind\\.local\\.css[^"]*">', 'g'),
+      (m) => m.replace('<link ', '<link data-lzx-defer-css '));
+  }
+  // 内联块放在原 app.css 的位置（层叠顺序：critical 在前，全量 app.css 到位后覆盖）
+  head = head.replace('<link rel="preload" as="style" href="css/adaptive.css',
+    '<style id="lzx-critical">\n' + critical.trim() + '\n</style>\n<link rel="preload" as="style" href="css/adaptive.css');
+}
 
 const styleM = load.match(/<\/head>\s*<style>\n([\s\S]*?)<\/style>\s*<body>/);
 if (!styleM) throw new Error('load.html 里找不到加载器内联样式块');

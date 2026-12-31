@@ -4,8 +4,8 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v26w53q';
-var VERSION = '26w53q';
+var CACHE = 'lzx-v26w53r';
+var VERSION = '26w53r';
 var CORE = [
   "./",
   "./admin.html",
@@ -68,7 +68,6 @@ var CORE = [
   "./img/celeste/terrain-gap.png",
   "./img/celeste/terrain-lab.png",
   "./img/celeste/terrain-tower.png",
-  "./index.html",
   "./js/about/about.js",
   "./js/app/adaptive.js",
   "./js/app/boot-index.js",

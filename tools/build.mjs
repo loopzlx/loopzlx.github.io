@@ -12,6 +12,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 {
   const { execFileSync } = await import('node:child_process');
   execFileSync(process.execPath, [path.join(ROOT, 'tools/build-css.mjs')], { stdio: 'inherit' });
+  /* 首屏内联的关键 CSS 是本地用 Chromium 扫出来的产物（tools/build-critical.py），CI 不跑它。
+     这里只比一下「它记录的 app.css 版本」和当前的 app.css 是否还对得上，对不上就提醒重跑。 */
+  try {
+    const crit = fs.readFileSync(path.join(ROOT, 'css/critical.css'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'css/app.css'));
+    const want = /css\/app\.css\(v=([0-9a-f]{10})\)/.exec(crit);
+    const now = crypto.createHash('sha256').update(app).digest('hex').slice(0, 10);
+    if (want && want[1] !== now) {
+      console.warn('⚠ css/critical.css 是基于旧版 app.css 生成的（' + want[1] + ' ≠ ' + now + '）：'
+        + '跑了 npm run build:critical 才能把新样式内联进首屏');
+    }
+  } catch (e) { console.warn('· 没有 css/critical.css，首屏回退成阻塞加载 app.css'); }
   execFileSync(process.execPath, [path.join(ROOT, 'tools/build-index.mjs')], { stdio: 'inherit' });
 }
 
@@ -226,6 +238,8 @@ const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'version-archive.
 const BUNDLED = /^\.\/js\/(app\/(ui\/)?(achievements|effects|site-nav|oauth|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|celeste|tools|blog))\.js$/;
 /* 已并进 css/app.css：这三份不再单独预缓存（线上仍留着当兜底，个别页面万一漏改也能跑） */
 const MERGED_CSS = /^\.\/css\/(style|fonts|icons)\.css$/;
+/* critical.css 是内联用的源，页面不直接请求它，别塞进预缓存 */
+const SKIP_CRIT = /^\.\/css\/critical\.css$/;
 const LAZY_MIN = 100 * 1024;
 const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
 /* 不进预缓存：分享图（只给爬虫看）、用户上传的原件（按需加载）、构建脚本用的清单 */
@@ -249,7 +263,7 @@ const core = ['./'], lazy = [], allRel = [];
     else if (!f.name.startsWith('.') && !skipFile.has(f.name) && !f.name.endsWith('.md')) {   // 点开头的是仓库/部署配置（.vercelignore 等），线上不可访问，别塞进预缓存
       const rel = './' + path.relative(ROOT, p).split(path.sep).join('/');
       allRel.push(rel);   // 完整清单：console 的「预加载」用它，和是否预缓存无关
-      if (BUNDLED.test(rel) || SKIP_REL.test(rel) || MERGED_CSS.test(rel)) continue;
+      if (BUNDLED.test(rel) || SKIP_REL.test(rel) || MERGED_CSS.test(rel) || SKIP_CRIT.test(rel)) continue;
       const big = (fs.statSync(p).size > LAZY_MIN && !KEEP_BIG.some((rx) => rx.test(rel)))
         || (FONT_REL.test(rel) && !CORE_FONT.test(rel));
       (big ? lazy : core).push(rel);

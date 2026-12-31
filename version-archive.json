@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w52j",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "新增控制台 /status 一屏体检：两入口版本、关键文件可用性、真实访客 LCP/CLS/INP/TTFB 与模块加载耗时；发布打包统一走 tools/pack-site.mjs，Pages 与 Vercel 共用同一份排除规则，并顺带剔除 blog/worker 与开发目录",
+      "noteEn": "New /status console command: both entry versions, key-file probes, real-visitor LCP/CLS/INP/TTFB plus module load timings; release packaging now goes through tools/pack-site.mjs so Pages and Vercel share one exclusion set and drop blog/worker and dev dirs"
+    },
+    {
       "version": "26w52i",
       "line": "8.2",
       "date": "2026-12-27",
