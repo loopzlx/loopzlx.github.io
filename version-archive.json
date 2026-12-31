@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w52e",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "仓库卡去掉 star / fork 数字：这几个仓库本来就没星，一排 0 反而难看，现在只留语言与最近推送日期；实时刷新改为只参与排序、并把重绘签名收到「选了哪几个仓库 + 顺序」，star 数变化不再触发无意义重绘",
+      "noteEn": "Repo cards drop the star / fork counters — these repos have no stars and a row of zeros reads worse than nothing, so only the language and last-push date remain; the live refresh now only affects ordering, and the repaint signature is reduced to which repos and in what order, so star changes no longer cause a pointless repaint"
+    },
+    {
       "version": "26w52d",
       "line": "8.2",
       "date": "2026-12-27",

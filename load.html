@@ -25,28 +25,28 @@
 <meta name="twitter:title" content="LOOPZLX // Cyber Portfolio">
 <meta name="twitter:description" content="Cyber portfolio: osu! kernel, game hub, Celeste layer.">
 <meta name="twitter:image" content="https://loopzlx.github.io/assets/og.png">
-<script src="js/app/theme-load.js?v=26w53l"></script>
+<script src="js/app/theme-load.js?v=26w53m"></script>
 <!-- 主页两个包在加载器阶段就并行下载：原来要等 home.html fetch 回来、DOM 注入后才开始请求 core.js，
      串成「load.html → home.html → core.js → loaders.js」四段；现在 core 与首页片段同时起跑。
      loaders 只 prefetch（下载并行），实际插入仍排在 core 之后，执行顺序不变。 -->
-<link rel="preload" as="script" href="js/bundles/core.js?v=26w53l">
-<link rel="prefetch" as="script" href="js/bundles/loaders.js?v=26w53l">
-<link rel="stylesheet" href="css/style.css?v=26w53l">
-<link rel="preload" as="style" href="css/style.css?v=26w53l">
-<link rel="preload" as="style" href="css/tailwind.local.css?v=26w53l">
-<link rel="preload" as="style" href="css/icons.css?v=26w53l">
+<link rel="preload" as="script" href="js/bundles/core.js?v=26w53m">
+<link rel="prefetch" as="script" href="js/bundles/loaders.js?v=26w53m">
+<link rel="stylesheet" href="css/style.css?v=26w53m">
+<link rel="preload" as="style" href="css/style.css?v=26w53m">
+<link rel="preload" as="style" href="css/tailwind.local.css?v=26w53m">
+<link rel="preload" as="style" href="css/icons.css?v=26w53m">
 <!-- adaptive.css 由 adaptive.js 运行时插入，不 preload 的话要等首次布局后才开始下载（实测能拖 400ms） -->
-<link rel="preload" as="style" href="css/adaptive.css?v=26w53l">
+<link rel="preload" as="style" href="css/adaptive.css?v=26w53m">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-var.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/share-tech-mono.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-var.woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=26w53l">
+<link rel="stylesheet" href="css/fonts.css?v=26w53m">
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成），必须在 style.css 之后：与原 CDN 注入的层叠顺序一致 -->
-<link rel="stylesheet" href="css/tailwind.local.css?v=26w53l">
-<link rel="stylesheet" href="css/icons.css?v=26w53l">
+<link rel="stylesheet" href="css/tailwind.local.css?v=26w53m">
+<link rel="stylesheet" href="css/icons.css?v=26w53m">
 <!-- 自适应层：先算出 --vw / --vh / --gutter，再上样式，避免首帧按默认宽度排版 -->
-<script src="js/app/adaptive.js?v=26w53l"></script>
-<link rel="stylesheet" href="css/adaptive.css?v=26w53l">
+<script src="js/app/adaptive.js?v=26w53m"></script>
+<link rel="stylesheet" href="css/adaptive.css?v=26w53m">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://loopzlx.github.io/#person","name":"LOOPZLX","url":"https://loopzlx.github.io/","image":"https://loopzlx.github.io/assets/og.png","sameAs":["https://github.com/loopzlx"]},{"@type":"WebSite","@id":"https://loopzlx.github.io/#website","url":"https://loopzlx.github.io/","name":"LOOPZLX","alternateName":"loopzlx","inLanguage":["zh-CN","en"],"description":"Cyber portfolio: osu! kernel, game hub, Celeste layer.","publisher":{"@id":"https://loopzlx.github.io/#person"}}]}
 </script>
@@ -143,6 +143,6 @@ html.theme-brutal .lzx-skel { background: #f5f3ee; }
   <div class="lzx-ldr" aria-hidden="true"><div class="lzx-ldr-sq"><i></i></div></div>
   <span class="lzx-skel-sr">Loading</span>
 </div>
-<script src="js/app/boot-load.js?v=26w53l"></script>
+<script src="js/app/boot-load.js?v=26w53m"></script>
 </body>
 </html>

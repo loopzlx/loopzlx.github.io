@@ -1,7 +1,14 @@
 {
-  "version": "26w53l",
+  "version": "26w53m",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53m",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "首屏门禁松一格：以前要等 loaders.js（音游/游戏中心/蔚蓝/工具的模块包）也回来才算加载完成，慢网下这 11KB 排在队尾，实测把首屏从 2.2s 拖到 3.7s；现在以主页主包 core.js 为准，loaders 退到后台继续下。频谱/存档码/计数那个增强包也从 loaders 之后挪到 core 之后空闲时加载，不再被它拖住",
+      "noteEn": "The first screen no longer waits for the loaders bundle (osu / gamehub / celeste / tools modules): on slow links those 11KB queued last and pushed first paint from 2.2s to 3.7s. core.js is now the gate, loaders keeps downloading in the background, and the deferred bundle (stats, spectrum, save codes) is scheduled off core instead of loaders"
+    },
     {
       "version": "26w53l",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-27",
       "note": "新增真实用户性能上报（RUM）：把 LCP / CLS / INP 分桶后计数，只记「落在哪个区间」，不带 URL、UA、Cookie 或任何标识，每会话最多 3 次请求；数据落在站点原有的免注册计数器里，控制台 /vitals 可看本次会话数值 + 全站近似分位数（GH 与 Vercel 分开统计）",
       "noteEn": "Add real-user monitoring: LCP / CLS / INP are bucketed and counted — only which range they fell into is recorded, with no URL, UA, cookie or identifier, at most three requests per session; the numbers live in the site's existing signup-free counter, and /vitals in the console shows this session plus site-wide approximate percentiles (GitHub Pages and Vercel counted separately)"
-    },
-    {
-      "version": "26w52e",
-      "line": "8.2",
-      "date": "2026-12-27",
-      "note": "仓库卡去掉 star / fork 数字：这几个仓库本来就没星，一排 0 反而难看，现在只留语言与最近推送日期；实时刷新改为只参与排序、并把重绘签名收到「选了哪几个仓库 + 顺序」，star 数变化不再触发无意义重绘",
-      "noteEn": "Repo cards drop the star / fork counters — these repos have no stars and a row of zeros reads worse than nothing, so only the language and last-push date remain; the live refresh now only affects ordering, and the repaint signature is reduced to which repos and in what order, so star changes no longer cause a pointless repaint"
     }
   ],
   "date": "2026-12-12",
