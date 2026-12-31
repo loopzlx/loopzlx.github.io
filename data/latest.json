@@ -1,7 +1,14 @@
 {
-  "version": "26w53b",
+  "version": "26w53c",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53c",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "歌单改成三层：ELECTRONIC（PHONK & DARK 23 + SYNTHWAVE 8）/ VOCAL（ANIME / J-POP 5）/ WORKS（CELESTE 21、STRAWBERRY JAM 10、MINECRAFT 2、TOUHOU 3），专辑与同人合集整块不再拆开，游戏原声排到第三段不再打头；唱片架改成按专辑铺 7 张封面，点封面直接跳到那张专辑的位置；起播曲目改按 src 认曲，分组顺序变了也不会串歌",
+      "noteEn": "Playlist regrouped into three top-level blocks: ELECTRONIC (PHONK & DARK 23 + SYNTHWAVE 8), VOCAL (ANIME / J-POP 5), WORKS (CELESTE 21, STRAWBERRY JAM 10, MINECRAFT 2, TOUHOU 3). Albums and fan compilations stay intact, and game soundtracks now sit in the third block instead of leading. The record shelf lists one cover per album and jumps straight to it. The resume track is now matched by src, so reordering never lands on the wrong song."
+    },
     {
       "version": "26w53b",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "GameHub/Celeste 的 BOOTING 改成并行加载（8 个模块一次发），移动端空闲预取样式；访问量只显示真实计数不再造数；音乐刷新/切页后接着播，锁屏可控制",
       "noteEn": "Overlay boot now loads modules in parallel with idle CSS prefetch; hit counter shows real values only; the player resumes after reload and reports to the lock screen"
-    },
-    {
-      "version": "26w52q",
-      "line": "8.2",
-      "date": "2026-12-27",
-      "note": "107 的彩蛋改成音乐仓库里那首曲子：中国 IP 走镜像，非中国 IP 直连，四个源自动兜底，页面里不再留音频文件",
-      "noteEn": "The 107 decoy now streams from the music repo with the same China-IP mirror rule as the player; no audio file ships with the site"
     }
   ]
 }

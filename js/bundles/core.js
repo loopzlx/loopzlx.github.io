@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w53b — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w53c — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
@@ -933,10 +933,56 @@ window.CyberAudioPlayer = (function () {
     /* 歌单：group 可以直接有 tracks，也可以再分一层 folders（文件夹） */
     const playlists = [
         {
-            name: "SONGS",
+            name: "ELECTRONIC",
             folders: [
                 {
-                    name: "FOLDER1",
+                    name: "PHONK & DARK",
+                    tracks: [
+                        { title: "Eyes In This Feeling", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/eyes-in-this-feeling.m4a", duration: "03:24" },
+                        { title: "In Your Heart", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/in-your-heart.m4a", duration: "02:50" },
+                        { title: "Haunted Love", artist: "SØRIXEN", src: "https://loopzlx.github.io/loopzlx-music/audio/haunted-love.m4a", duration: "02:21" },
+                        { title: "DNA.", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/dna.m4a", duration: "03:06" },
+                        { title: "BrooklynBloodPop Beat!", artist: "Trispect", src: "https://loopzlx.github.io/loopzlx-music/audio/brooklynbloodpop-beat.m4a", duration: "01:48" },
+                        { title: "Fallen Down (Øneheart Remix)", artist: "Øneheart、Toby Fox", src: "https://loopzlx.github.io/loopzlx-music/audio/fallen-down-oneheart-remix.m4a", duration: "02:04" },
+                        { title: "Headlock (Slowed+Reverb)", artist: "Pasítea", src: "https://loopzlx.github.io/loopzlx-music/audio/headlock-slowed-reverb.m4a", duration: "03:33" },
+                        { title: "Knights Corpse", artist: "Milord、juno", src: "https://loopzlx.github.io/loopzlx-music/audio/knights-corpse.m4a", duration: "03:08" },
+                        { title: "Kwik Flip / YTPMV", artist: "pinkprada", src: "https://loopzlx.github.io/loopzlx-music/audio/kwik-flip-ytpmv.m4a", duration: "02:50" },
+                        { title: "NEW START", artist: "OAO", src: "https://loopzlx.github.io/loopzlx-music/audio/new-start.m4a", duration: "02:12" },
+                        { title: "nightexpress", artist: "Kim、Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/nightexpress.m4a", duration: "02:41" },
+                        { title: "wy so seriouxx_", artist: "HeyAkimbo", src: "https://loopzlx.github.io/loopzlx-music/audio/wy-so-seriouxx.m4a", duration: "01:37" },
+                        { title: "Next to You", artist: "Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/next-to-you.m4a", duration: "02:04" },
+                        { title: "SMOKE IT OFF!", artist: "Lumi Athena、jnhygs", src: "https://loopzlx.github.io/loopzlx-music/audio/smoke-it-off.m4a", duration: "01:58" },
+                        { title: "doodle (Slowed)", artist: "Zachz Winner", src: "https://loopzlx.github.io/loopzlx-music/audio/doodle-slowed.m4a", duration: "01:33" },
+                        { title: "moths (slowed + reverb)", artist: "Navjaxx、Staarz", src: "https://loopzlx.github.io/loopzlx-music/audio/moths-slowed-reverb.m4a", duration: "03:32" },
+                        { title: "Graveyard Phonk (Slowed + Reverb)", artist: "DelDen", src: "https://loopzlx.github.io/loopzlx-music/audio/graveyard-phonk-slowed-reverb.m4a", duration: "02:42" },
+                        { title: "Last Lovely", artist: "NEIRONe、Za4ar", src: "https://loopzlx.github.io/loopzlx-music/audio/last-lovely.m4a", duration: "02:53" },
+                        { title: "meaningful love", artist: "无人区、krs", src: "https://loopzlx.github.io/loopzlx-music/audio/meaningful-love.m4a", duration: "02:01" },
+                        { title: "Night Drive", artist: "Wilee", src: "https://loopzlx.github.io/loopzlx-music/audio/night-drive.m4a", duration: "02:04" },
+                        { title: "Rain (Slowed + Reverb)", artist: "Toxic Phonk", src: "https://loopzlx.github.io/loopzlx-music/audio/rain-slowed-reverb.m4a", duration: "02:46" },
+                        { title: "SUICIDE YEAR", artist: "WEEDMANE、Suicideyear、James Prudhomme", src: "https://loopzlx.github.io/loopzlx-music/audio/suicide-year.m4a", duration: "01:31" },
+                        { title: "Ur such a shame x_x", artist: "OffAFlat、dollreal", src: "https://loopzlx.github.io/loopzlx-music/audio/ur-such-a-shame.m4a", duration: "02:00" },
+                    ]
+                },
+                {
+                    name: "SYNTHWAVE",
+                    tracks: [
+                        { title: "Locke", artist: "Pylot", src: "https://loopzlx.github.io/loopzlx-music/audio/locke.m4a", duration: "05:26" },
+                        { title: "Moments in Time", artist: "Timecop1983", src: "https://loopzlx.github.io/loopzlx-music/audio/moments-in-time.m4a", duration: "04:18" },
+                        { title: "New Retrowave", artist: "Gerard Requena", src: "https://loopzlx.github.io/loopzlx-music/audio/new-retrowave.m4a", duration: "05:15" },
+                        { title: "Signals", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/signals.m4a", duration: "04:27" },
+                        { title: "SimpsonWave1995", artist: "Tax Evader & Resonance Hub & FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/simpsonwave1995.m4a", duration: "02:21" },
+                        { title: "Synthwave Cassette (1985)", artist: "FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/synthwave-cassette-1985.m4a", duration: "03:37" },
+                        { title: "Teenage Dreams", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/teenage-dreams.m4a", duration: "05:43" },
+                        { title: "Time to Pretend", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/time-to-pretend.m4a", duration: "05:15" },
+                    ]
+                }
+            ]
+        },
+        {
+            name: "VOCAL",
+            folders: [
+                {
+                    name: "ANIME / J-POP",
                     tracks: [
                         { title: "月摇", artist: "초록물꼬기 / Narae", src: "https://loopzlx.github.io/loopzlx-music/audio/tsukiyura.m4a", duration: "02:56" },
                         { title: "r-906-まにまに 随之任之(feat. 初音ミク)", artist: "Kaozaki", src: "https://loopzlx.github.io/loopzlx-music/audio/manimani-suizhirenzhi.m4a", duration: "04:20" },
@@ -948,17 +994,10 @@ window.CyberAudioPlayer = (function () {
             ]
         },
         {
-            name: "GAME MUSIC",
+            name: "WORKS",
             folders: [
                 {
-                    name: "MINECRAFT",
-                    tracks: [
-                        { title: "Alpha", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/alpha.m4a", duration: "10:03" },
-                        { title: "Moog City", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/moog-city.m4a", duration: "02:40" },
-                    ]
-                },
-                {
-                    name: "CELESTE OST",
+                    name: "CELESTE",
                     tracks: [
                         { title: "Prologue", artist: "Lena Raine", src: "https://loopzlx.github.io/loopzlx-music/audio/01-prologue.m4a", duration: "01:07" },
                         { title: "First Steps", artist: "Lena Raine", src: "https://loopzlx.github.io/loopzlx-music/audio/02-first-steps.m4a", duration: "03:38" },
@@ -997,56 +1036,22 @@ window.CyberAudioPlayer = (function () {
                         { title: "Shatter the Pantheon!", artist: "Aidan (quadratic97)", src: "https://loopzlx.github.io/loopzlx-music/audio/shatter-the-pantheon.m4a", duration: "08:15" },
                         { title: "Shattersong", artist: "Aidan (quadratic97)", src: "https://loopzlx.github.io/loopzlx-music/audio/shattersong.m4a", duration: "06:11" },
                     ]
-                }
-            ]
-        },
-        {
-            name: "PHONK & DARK",
-            tracks: [
-                        { title: "Eyes In This Feeling", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/eyes-in-this-feeling.m4a", duration: "03:24" },
-                        { title: "In Your Heart", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/in-your-heart.m4a", duration: "02:50" },
-                        { title: "Haunted Love", artist: "SØRIXEN", src: "https://loopzlx.github.io/loopzlx-music/audio/haunted-love.m4a", duration: "02:21" },
-                        { title: "DNA.", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/dna.m4a", duration: "03:06" },
-                        { title: "BrooklynBloodPop Beat!", artist: "Trispect", src: "https://loopzlx.github.io/loopzlx-music/audio/brooklynbloodpop-beat.m4a", duration: "01:48" },
-                        { title: "Fallen Down (Øneheart Remix)", artist: "Øneheart、Toby Fox", src: "https://loopzlx.github.io/loopzlx-music/audio/fallen-down-oneheart-remix.m4a", duration: "02:04" },
-                        { title: "Headlock (Slowed+Reverb)", artist: "Pasítea", src: "https://loopzlx.github.io/loopzlx-music/audio/headlock-slowed-reverb.m4a", duration: "03:33" },
-                        { title: "Knights Corpse", artist: "Milord、juno", src: "https://loopzlx.github.io/loopzlx-music/audio/knights-corpse.m4a", duration: "03:08" },
-                        { title: "Kwik Flip / YTPMV", artist: "pinkprada", src: "https://loopzlx.github.io/loopzlx-music/audio/kwik-flip-ytpmv.m4a", duration: "02:50" },
-                        { title: "NEW START", artist: "OAO", src: "https://loopzlx.github.io/loopzlx-music/audio/new-start.m4a", duration: "02:12" },
-                        { title: "nightexpress", artist: "Kim、Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/nightexpress.m4a", duration: "02:41" },
-                        { title: "wy so seriouxx_", artist: "HeyAkimbo", src: "https://loopzlx.github.io/loopzlx-music/audio/wy-so-seriouxx.m4a", duration: "01:37" },
-                        { title: "Next to You", artist: "Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/next-to-you.m4a", duration: "02:04" },
-                        { title: "SMOKE IT OFF!", artist: "Lumi Athena、jnhygs", src: "https://loopzlx.github.io/loopzlx-music/audio/smoke-it-off.m4a", duration: "01:58" },
-                        { title: "doodle (Slowed)", artist: "Zachz Winner", src: "https://loopzlx.github.io/loopzlx-music/audio/doodle-slowed.m4a", duration: "01:33" },
-                        { title: "moths (slowed + reverb)", artist: "Navjaxx、Staarz", src: "https://loopzlx.github.io/loopzlx-music/audio/moths-slowed-reverb.m4a", duration: "03:32" },
-                        { title: "Graveyard Phonk (Slowed + Reverb)", artist: "DelDen", src: "https://loopzlx.github.io/loopzlx-music/audio/graveyard-phonk-slowed-reverb.m4a", duration: "02:42" },
-                        { title: "Last Lovely", artist: "NEIRONe、Za4ar", src: "https://loopzlx.github.io/loopzlx-music/audio/last-lovely.m4a", duration: "02:53" },
-                        { title: "meaningful love", artist: "无人区、krs", src: "https://loopzlx.github.io/loopzlx-music/audio/meaningful-love.m4a", duration: "02:01" },
-                        { title: "Night Drive", artist: "Wilee", src: "https://loopzlx.github.io/loopzlx-music/audio/night-drive.m4a", duration: "02:04" },
-                        { title: "Rain (Slowed + Reverb)", artist: "Toxic Phonk", src: "https://loopzlx.github.io/loopzlx-music/audio/rain-slowed-reverb.m4a", duration: "02:46" },
-                        { title: "SUICIDE YEAR", artist: "WEEDMANE、Suicideyear、James Prudhomme", src: "https://loopzlx.github.io/loopzlx-music/audio/suicide-year.m4a", duration: "01:31" },
-                        { title: "Ur such a shame x_x", artist: "OffAFlat、dollreal", src: "https://loopzlx.github.io/loopzlx-music/audio/ur-such-a-shame.m4a", duration: "02:00" },
-            ]
-        },
-        {
-            name: "SYNTHWAVE",
-            tracks: [
-                        { title: "Locke", artist: "Pylot", src: "https://loopzlx.github.io/loopzlx-music/audio/locke.m4a", duration: "05:26" },
-                        { title: "Moments in Time", artist: "Timecop1983", src: "https://loopzlx.github.io/loopzlx-music/audio/moments-in-time.m4a", duration: "04:18" },
-                        { title: "New Retrowave", artist: "Gerard Requena", src: "https://loopzlx.github.io/loopzlx-music/audio/new-retrowave.m4a", duration: "05:15" },
-                        { title: "Signals", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/signals.m4a", duration: "04:27" },
-                        { title: "SimpsonWave1995", artist: "Tax Evader & Resonance Hub & FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/simpsonwave1995.m4a", duration: "02:21" },
-                        { title: "Synthwave Cassette (1985)", artist: "FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/synthwave-cassette-1985.m4a", duration: "03:37" },
-                        { title: "Teenage Dreams", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/teenage-dreams.m4a", duration: "05:43" },
-                        { title: "Time to Pretend", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/time-to-pretend.m4a", duration: "05:15" },
-            ]
-        },
-        {
-            name: "TOUHOU",
-            tracks: [
+                },
+                {
+                    name: "MINECRAFT",
+                    tracks: [
+                        { title: "Alpha", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/alpha.m4a", duration: "10:03" },
+                        { title: "Moog City", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/moog-city.m4a", duration: "02:40" },
+                    ]
+                },
+                {
+                    name: "TOUHOU",
+                    tracks: [
                         { title: "蓬莱伝説", artist: "ZUN", src: "https://loopzlx.github.io/loopzlx-music/audio/hourai-legend-zun.m4a", duration: "03:43" },
                         { title: "創造の地平線を見つめて（原曲：蓬莱伝説）", artist: "兎明", src: "https://loopzlx.github.io/loopzlx-music/audio/horizon-of-creation.m4a", duration: "04:56" },
                         { title: "ナイト・オブ・ナイツ", artist: "东方Project", src: "https://loopzlx.github.io/loopzlx-music/audio/night-of-nights.m4a", duration: "03:11" },
+                    ]
+                }
             ]
         }
     ];
@@ -1225,21 +1230,35 @@ window.CyberAudioPlayer = (function () {
                 var el = document.getElementById('pl-top5-list');
                 if (el) el.innerHTML = top5Html();
             }
+            /* 唱片架的每一格 = 一张专辑/合集（二层 folders），而不是三个一级大区；
+               一级只有 3 个（ELECTRONIC / VOCAL / WORKS），铺成封面太粗，
+               点封面直接跳到那张专辑的位置 */
+            function shelfItems() {
+                var out = [];
+                playlists.forEach(function (g, gi) {
+                    if (g.folders) {
+                        g.folders.forEach(function (f, fi) { out.push({ gi: gi, fi: fi, name: f.name, n: f.tracks.length }); });
+                    } else {
+                        out.push({ gi: gi, fi: -1, name: g.name, n: groupTracks(g).length });
+                    }
+                });
+                return out;
+            }
             function shelfHtml() {
                 var zh = LZH();
-                var covers = playlists.map(function (g, gi) {
-                    var total = groupTracks(g).length;
-                    return '<button type="button" class="pl-cover" data-group="' + gi + '" aria-label="' + escP(g.name) + '">' +
-                        '<span class="pl-cover-art art-' + (gi % 5) + '">' +
-                          '<em class="pl-cover-cnt">' + total + '</em>' +
-                          '<b>' + ('0' + (gi + 1)).slice(-2) + '</b>' +
+                var items = shelfItems();
+                var covers = items.map(function (it, k) {
+                    return '<button type="button" class="pl-cover" data-group="' + it.gi + '" data-folder="' + it.fi + '" aria-label="' + escP(it.name) + '">' +
+                        '<span class="pl-cover-art art-' + (k % 5) + '">' +
+                          '<em class="pl-cover-cnt">' + it.n + '</em>' +
+                          '<b>' + ('0' + (k + 1)).slice(-2) + '</b>' +
                           '<i></i>' +
                         '</span>' +
-                        '<span class="pl-cover-name">' + escP(g.name) + '</span>' +
+                        '<span class="pl-cover-name">' + escP(it.name) + '</span>' +
                     '</button>';
                 }).join('');
                 return '<section class="pl-shelf-sec" aria-label="' + (zh ? '歌单' : 'Playlists') + '">' +
-                    '<div class="pl-sec-head"><span>' + (zh ? '唱片架' : 'RECORD SHELF') + '</span><em>' + playlists.length + ' ' + (zh ? '张' : 'LISTS') + '</em></div>' +
+                    '<div class="pl-sec-head"><span>' + (zh ? '唱片架' : 'RECORD SHELF') + '</span><em>' + items.length + ' ' + (zh ? '张' : 'LISTS') + '</em></div>' +
                     '<div class="pl-shelf">' + covers + '</div>' +
                   '</section>' +
                   '<section class="pl-recent-top" aria-label="' + (zh ? '最近常听' : 'Most played') + '">' +
@@ -1269,7 +1288,7 @@ window.CyberAudioPlayer = (function () {
             }
             function updateCounts() {
                 var nAll = document.getElementById('pt-n-all'), nR = document.getElementById('pt-n-recent'), nF = document.getElementById('pt-n-fav');
-                if (nAll) nAll.textContent = playlists.length;
+                if (nAll) nAll.textContent = shelfItems().length;
                 if (nR) nR.textContent = recentList.length;
                 if (nF) nF.textContent = favList.length;
             }
@@ -1667,9 +1686,18 @@ window.CyberAudioPlayer = (function () {
                         var box = document.getElementById('pl-search');
                         if (box && box.value.trim()) { box.value = ''; box.dispatchEvent(new Event('input')); }
                         var gTitle = playlistList.querySelector('.playlist-group-title[data-group="' + gi + '"]');
-                        if (gTitle) {
-                            if (!gTitle.classList.contains('open')) gTitle.click();
-                            var top = gTitle.getBoundingClientRect().top - playlistList.getBoundingClientRect().top + playlistList.scrollTop - 8;
+                        var fiNum = parseInt(cover.dataset.folder, 10);
+                        if (gTitle && !gTitle.classList.contains('open')) gTitle.click();
+                        var target = gTitle;
+                        if (fiNum >= 0) {
+                            var fTitle = playlistList.querySelector('.playlist-folder-title[data-folder="' + gi + '-' + fiNum + '"]');
+                            if (fTitle) {
+                                if (!fTitle.classList.contains('open')) fTitle.click();
+                                target = fTitle;
+                            }
+                        }
+                        if (target) {
+                            var top = target.getBoundingClientRect().top - playlistList.getBoundingClientRect().top + playlistList.scrollTop - 8;
                             playlistList.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
                         }
                         return;
@@ -1991,7 +2019,7 @@ window.CyberAudioPlayer = (function () {
             /* 上次的音量 / 随机 / 循环 / 曲目（localStorage lzx.player） */
             const prefs = (function () { try { return JSON.parse(localStorage.getItem('lzx.player') || '{}') || {}; } catch (e) { return {}; } })();
             function savePrefs() {
-                try { localStorage.setItem('lzx.player', JSON.stringify({ vol: audio.volume, shuffle: shuffleOn, repeat: repeatMode, idx: currentTrackIndex })); } catch (e) {}
+                try { localStorage.setItem('lzx.player', JSON.stringify({ vol: audio.volume, shuffle: shuffleOn, repeat: repeatMode, idx: currentTrackIndex, src: (allTracks[currentTrackIndex] || {}).src })); } catch (e) {}
             }
             const history = [];     // 随机播放时「上一首」要回到真正放过的那首
             function updateMediaSession() {
@@ -2010,6 +2038,7 @@ window.CyberAudioPlayer = (function () {
                 try {
                     sessionStorage.setItem(PLAY_KEY, JSON.stringify({
                         idx: currentTrackIndex,
+                        src: (allTracks[currentTrackIndex] || {}).src,
                         t: audio.currentTime || 0,
                         playing: wantPlay && !audio.paused,
                         at: Date.now()
@@ -2019,6 +2048,9 @@ window.CyberAudioPlayer = (function () {
             }
             function resumeFrom(saved) {
                 if (!saved || !Number.isInteger(saved.idx)) return;
+                /* 换过歌单顺序后索引会串曲：存的 src 和当前曲目不一致就放弃接力进度 */
+                var curSrc = (allTracks[currentTrackIndex] || {}).src;
+                if (saved.src && curSrc && saved.src !== curSrc) return;
                 const age = (Date.now() - (saved.at || 0)) / 1000;
                 if (!(age >= 0 && age < 6 * 3600)) return;
                 const t = (saved.t || 0) + (saved.playing ? age : 0);
@@ -2074,9 +2106,18 @@ window.CyberAudioPlayer = (function () {
 
             detectGeoCN();
             const savedPlay = (function () { try { return JSON.parse(sessionStorage.getItem(PLAY_KEY) || 'null'); } catch (e) { return null; } })();
-            const startIdx = (savedPlay && Number.isInteger(savedPlay.idx) && savedPlay.idx >= 0 && savedPlay.idx < allTracks.length)
-                ? savedPlay.idx
-                : (Number.isInteger(prefs.idx) && prefs.idx >= 0 && prefs.idx < allTracks.length ? prefs.idx : 0);
+            /* 起播曲目：一律按 src 认曲（歌单分组/顺序调整后索引会变，src 不变），
+               存里没有 src 的旧记录不再信任索引，退回第一首，宁可默认也不串曲 */
+            const startIdx = (function () {
+                const bySrc = function (o) {
+                    if (!o || !o.src) return -1;
+                    const i = idxBySrc(o.src);
+                    return i >= 0 ? i : -1;
+                };
+                let i = bySrc(savedPlay);
+                if (i < 0) i = bySrc(prefs);
+                return i < 0 ? 0 : i;
+            })();
             loadTrack(startIdx, false);
             resumeFrom(savedPlay);
 

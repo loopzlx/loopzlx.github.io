@@ -1,7 +1,14 @@
 {
-  "version": "26w53b",
+  "version": "26w53c",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53c",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "歌单改成三层：ELECTRONIC（PHONK & DARK 23 + SYNTHWAVE 8）/ VOCAL（ANIME / J-POP 5）/ WORKS（CELESTE 21、STRAWBERRY JAM 10、MINECRAFT 2、TOUHOU 3），专辑与同人合集整块不再拆开，游戏原声排到第三段不再打头；唱片架改成按专辑铺 7 张封面，点封面直接跳到那张专辑的位置；起播曲目改按 src 认曲，分组顺序变了也不会串歌",
+      "noteEn": "Playlist regrouped into three top-level blocks: ELECTRONIC (PHONK & DARK 23 + SYNTHWAVE 8), VOCAL (ANIME / J-POP 5), WORKS (CELESTE 21, STRAWBERRY JAM 10, MINECRAFT 2, TOUHOU 3). Albums and fan compilations stay intact, and game soundtracks now sit in the third block instead of leading. The record shelf lists one cover per album and jumps straight to it. The resume track is now matched by src, so reordering never lands on the wrong song."
+    },
     {
       "version": "26w53b",
       "line": "8.2",
@@ -164,12 +171,6 @@
       "date": "2026-12-26",
       "note": "全站 RSS 发现与页脚入口、?lang 分享链接、wiki 英文 hreflang、Vercel 安全与缓存头、uptime 缓存、博客 onerror 修复、PWA 安装提示",
       "noteEn": "Site-wide RSS discovery and footer link, ?lang share links, wiki English hreflang, Vercel security and cache headers, uptime cache, blog onerror fix, PWA install prompt"
-    },
-    {
-      "version": "8.0.0",
-      "date": "2026-12-26",
-      "note": "主壳 CSP 去 unsafe-inline、版本号改 semver 并归档日志、CI 复用构建产物、Pages 改 Actions 部署、wiki 源码外置懒加载、博客降 CLS、评论只读提示",
-      "noteEn": "Tighten main-shell CSP, semver with archived changelog, reuse CI build artifacts, deploy Pages via Actions, slim wiki, lower blog CLS, read-only comment hint"
     }
   ],
   "date": "2026-12-12",

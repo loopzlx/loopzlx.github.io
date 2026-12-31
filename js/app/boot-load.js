@@ -104,7 +104,7 @@ function showError(msg) {
     apply(pref);
 }
 
-fetch('html/home/home.html?v=26w53b', { cache: 'no-cache' })
+fetch('html/home/home.html?v=26w53c', { cache: 'no-cache' })
   .then(r => {
       if(!r.ok) throw new Error('html/home/home.html · HTTP ' + r.status);
       return r.text();
@@ -115,11 +115,11 @@ fetch('html/home/home.html?v=26w53b', { cache: 'no-cache' })
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=26w53b';
+      coreScript.src = 'js/bundles/core.js?v=26w53c';
       coreScript.onerror = () => showError('js/bundles/core.js · failed');
       coreScript.onload = () => {
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=26w53b';
+          loaderScript.src = 'js/bundles/loaders.js?v=26w53c';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {
               if (window.__lzxBoot) window.__lzxBoot.chain();
@@ -128,7 +128,7 @@ fetch('html/home/home.html?v=26w53b', { cache: 'no-cache' })
               var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
               idle(function () {
                   var extra = document.createElement('script');
-                  extra.src = 'js/bundles/deferred.js?v=26w53b';
+                  extra.src = 'js/bundles/deferred.js?v=26w53c';
                   extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
                   document.body.appendChild(extra);
               });

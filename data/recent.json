@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53b",
+    "version": "26w53c",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "页脚访问量的首屏初始值也改成 —：数字完全来自真实计数，读不到就明说读不到",
-    "noteEn": "The footer counters now start at — instead of a hardcoded baseline"
+    "note": "歌单改成三层：ELECTRONIC（PHONK & DARK 23 + SYNTHWAVE 8）/ VOCAL（ANIME / J-POP 5）/ WORKS（CELESTE 21、STRAWBERRY JAM 10、MINECRAFT 2、TOUHOU 3），专辑与同人合集整块不再拆开，游戏原声排到第三段不再打头；唱片架改成按专辑铺 7 张封面，点封面直接跳到那张专辑的位置；起播曲目改按 src 认曲，分组顺序变了也不会串歌",
+    "noteEn": "Playlist regrouped into three top-level blocks: ELECTRONIC (PHONK & DARK 23 + SYNTHWAVE 8), VOCAL (ANIME / J-POP 5), WORKS (CELESTE 21, STRAWBERRY JAM 10, MINECRAFT 2, TOUHOU 3). Albums and fan compilations stay intact, and game soundtracks now sit in the third block instead of leading. The record shelf lists one cover per album and jumps straight to it. The resume track is now matched by src, so reordering never lands on the wrong song."
   }
 }
