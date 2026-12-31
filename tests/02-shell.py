@@ -28,9 +28,9 @@ async def main():
         await pg.screenshot(path=os.path.join(OUT_DIR, "v5-wall.png"))
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(200)
         # 播放器
-        print("btns:", await pg.evaluate("()=>['prev-btn','next-btn','shuffle-btn','repeat-btn','vol-btn','vol-range'].filter(i=>!document.getElementById(i))"))
+        print("btns:", await pg.evaluate("()=>['prev-btn','next-btn','mode-btn','vol-btn','vol-range'].filter(i=>!document.getElementById(i))"))
         await pg.evaluate("()=>window.scrollTo(0, 900)"); await pg.wait_for_timeout(500)   # 播放器首屏不显示，下滑才淡入
-        await pg.click("#shuffle-btn"); await pg.click("#repeat-btn"); await pg.wait_for_timeout(200)
+        await pg.click("#mode-btn"); await pg.click("#mode-btn"); await pg.wait_for_timeout(200)
         print("state:", await pg.evaluate("()=>CyberAudioPlayer.state()"))
         # 切回深色
         await pg.evaluate("()=>CyberTheme.set('theme-cyber')"); await pg.wait_for_timeout(600)

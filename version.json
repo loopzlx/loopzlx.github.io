@@ -1,7 +1,14 @@
 {
-  "version": "26w53e",
+  "version": "26w53f",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53f",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "播放模式并成一个按钮：顺序 → 列表循环 → 单曲循环 → 随机，点一下换一种，单曲循环时图标右下角挂个 1；手机歌单面板的封面改 3:2、面板略微加高，7 张封面一屏放得下不再被裁；页脚数字在等接口时显示 ··· 而不是 —，确认失败才落 —",
+      "noteEn": "Playback modes collapsed into one button: in order → repeat all → repeat one → shuffle, with a small 1 on the icon for repeat-one. Mobile record shelf uses 3:2 covers in a slightly taller panel so all seven fit without cropping. The footer shows ··· while the counter is still in flight and only falls back to — on a real failure."
+    },
     {
       "version": "26w53e",
       "line": "8.2",
@@ -167,12 +174,6 @@
       "date": "2026-12-27",
       "note": "照片墙手机版重排：横向拖动松手自动吸附到列边界，不再停在半列露出三块不等宽残段；顶部加暗角渐隐，返回键移到左上角，底部收成一行筛选 + 右下计数",
       "noteEn": "Mobile photo wall: snap to column edges after a drag (no more half-column slivers), soft top fade, back button moved to the top-left, bottom HUD collapsed to one filter row plus a bottom-right counter"
-    },
-    {
-      "version": "8.2.0",
-      "date": "2026-12-26",
-      "note": "博客阅读量改用 abacus 按文章计数（修复 /api/views 404），站点访问量 gh 与 Vercel 分开统计",
-      "noteEn": "Blog views use abacus per slug (fix /api/views 404); site visits counted separately for GitHub Pages and Vercel"
     }
   ],
   "date": "2026-12-12",

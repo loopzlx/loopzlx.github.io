@@ -394,7 +394,10 @@ html.theme-paper #sleep-btn.on::after { border: 1px solid #0a0a0a; }
     .player-left .pl-mini { display: none; }
     .player-right .pl-mini { width: 22px; height: 22px; font-size: 10px; }
     .disc-anim { display: none; }
-    .playlist-panel { width: calc(100vw - 28px); max-width: 340px; }
+    .playlist-panel { width: calc(100vw - 28px); max-width: 340px; height: min(70vh, 500px); max-height: min(70vh, 500px); }
+    /* 封面改 4:3：7 张封面 3+3+1 三行才放得进面板，最后一行不再被裁掉半张
+       （选择器带 .playlist-panel 提高特异度，否则会被后面 .pl-cover-art 的 1:1 覆盖） */
+    .playlist-panel .pl-cover-art { aspect-ratio: 3 / 2; }
     #log-window { width: 130px; height: 90px; bottom: 14px; right: 14px; padding: 6px; }
     #log-window > div:first-child { font-size: 6px; margin-bottom: 4px; padding-bottom: 4px; }
     #log-content { font-size: 8px; }
@@ -758,6 +761,10 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; -moz-user
 }
 .pl-mini:hover { color: var(--primary-ink, var(--primary)); border-color: color-mix(in srgb, var(--primary) 40%, transparent); }
 .pl-mini.on { color: var(--primary-ink, var(--primary)); border-color: color-mix(in srgb, var(--primary) 55%, transparent); }
+/* 播放模式单按钮：单曲循环时在图标右下角挂个「1」 */
+.pl-mode-btn { position: relative; }
+.pl-mode-btn .mode-one { display: none; position: absolute; right: 1px; bottom: 0; font: 700 8px/1 'Share Tech Mono', ui-monospace, monospace; letter-spacing: 0; }
+.pl-mode-btn.is-one .mode-one { display: block; }
 .player-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
 .player-left .pl-mini { width: 22px; height: 22px; font-size: 10px; }
 #vol-pop {

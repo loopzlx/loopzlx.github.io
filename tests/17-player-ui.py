@@ -43,15 +43,16 @@ async def main():
         await pg.evaluate(f"{A}.currentTime=2"); await pg.focus("#progress-container"); await pg.keyboard.press("ArrowRight"); await pg.wait_for_timeout(200)
         t = await pg.evaluate(f"{A}.currentTime"); check("ArrowRight +5s (%.1f)" % t, 6.5 < t < 8.5)
         # 偏好持久化
-        await pg.click("#shuffle-btn"); await pg.click("#repeat-btn")
+        # 播放模式合并成一个按钮：顺序 → 列表循环 → 单曲循环 → 随机，点三下到随机
+        await pg.click("#mode-btn"); await pg.click("#mode-btn"); await pg.click("#mode-btn")
         await pg.evaluate("()=>{const r=document.getElementById('vol-range');r.value='0.3';r.dispatchEvent(new Event('input'))}")
         await pg.click("#next-btn"); await pg.wait_for_timeout(600)
         saved = await pg.evaluate("JSON.parse(localStorage.getItem('lzx.player')||'{}')")
-        check("prefs saved " + str(saved), saved.get("shuffle") is True and saved.get("repeat") == 1 and abs(saved.get("vol", 1) - 0.3) < .01 and "idx" in saved)
+        check("prefs saved " + str(saved), saved.get("shuffle") is True and saved.get("repeat") == 1 and saved.get("mode") == 3 and abs(saved.get("vol", 1) - 0.3) < .01 and "idx" in saved)
         idx_after = saved["idx"]
         await pg.reload(); await pg.wait_for_timeout(3500); await pg.evaluate("window.scrollTo(0, 600)"); await pg.wait_for_timeout(900)
-        st = await pg.evaluate(f"[{A}.volume, document.getElementById('shuffle-btn').classList.contains('on'), CyberAudioPlayer.state().index]")
-        check("prefs restored " + str(st), abs(st[0] - 0.3) < .01 and st[1] is True and st[2] == idx_after)
+        st = await pg.evaluate(f"[{A}.volume, document.getElementById('mode-btn').classList.contains('on'), CyberAudioPlayer.state().index, CyberAudioPlayer.state().mode]")
+        check("prefs restored " + str(st), abs(st[0] - 0.3) < .01 and st[1] is True and st[2] == idx_after and st[3] == 3)
         # 上一首：播放时间 <3s 时回到历史里的那首
         await pg.evaluate("CyberAudioPlayer.playIndex(5)"); await pg.wait_for_timeout(500)
         await pg.evaluate("CyberAudioPlayer.playIndex(9)"); await pg.wait_for_timeout(500)

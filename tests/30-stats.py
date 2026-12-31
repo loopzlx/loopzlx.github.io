@@ -112,14 +112,28 @@ async def main():
         check("边界：999 → 999", ii["uvText"] == "999", ii["uvText"])
         CURRENT.update({"pageviews": 501, "visitors": 41})
 
-        # 7) 手机宽度不溢出
+        # 7) 接口还在路上时显示「···」，明确失败才落到「—」
+        async def slow_counter(route):
+            await asyncio.sleep(4)
+            await fake_counter(route)
+        ctxp = await b.new_context(viewport={"width": 1280, "height": 900})
+        await ctxp.route("**abacus.jasoncameron.dev/**", slow_counter)
+        pgp = await ctxp.new_page()
+        await pgp.goto(BASE + "/load.html"); await pgp.wait_for_timeout(1400)
+        mid = await pgp.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
+        check("等待接口时显示 ··· 而不是 —", mid == "···", mid)
+        await pgp.wait_for_timeout(4500)
+        late = await pgp.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
+        check("接口回来后替换成数字", late == "501", late)
+
+        # 8) 手机宽度不溢出
         ctx3 = await b.new_context(viewport={"width": 390, "height": 844})
         await ctx3.route("**abacus.jasoncameron.dev/**", fake_counter)
         pg3 = await ctx3.new_page()
         ff = await read(pg3)
         check("手机宽度不溢出", ff["right"] <= ff["vw"], f'{ff["right"]}/{ff["vw"]}')
 
-        # 8) 不请求第三方统计脚本（不蒜子等）
+        # 9) 不请求第三方统计脚本（不蒜子等）
         ctx4 = await b.new_context()
         await ctx4.route("**abacus.jasoncameron.dev/**", fake_counter)
         allreq = []
@@ -130,7 +144,7 @@ async def main():
         check("不请求不蒜子等第三方统计脚本", not any("busuanzi" in u for u in allreq),
               [u for u in allreq if "busuanzi" in u][:2])
 
-        for c in (ctx, ctx2, ctx3, ctx5, ctx4):
+        for c in (ctx, ctx2, ctx3, ctx5, ctxp, ctx4):
             await c.close()
         await b.close()
 

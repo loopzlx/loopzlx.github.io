@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v26w53e — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v26w53f — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js */
 /* ==== js/app/stats.js ==== */
 /* 访问量：只显示真实计数，不写 cookie、不加载第三方统计脚本、不造数。
@@ -30,6 +30,10 @@
     var cached = last();
     if (typeof cached.pv === 'number') real.pv = cached.pv;
     if (typeof cached.uv === 'number') real.uv = cached.uv;
+    /* 还在等接口返回 → 显示「···」；接口明确失败或读不到 → 显示「—」。
+       两者分开是为了不把「还没回来」误报成「没有数据」。 */
+    var waiting = { pv: !offline && !API, uv: !offline && !API };
+    function settle(prop) { if (waiting[prop]) { waiting[prop] = false; paint(); } }
 
     /* 数字大了就缩写：999 原样、1000→1K、12345→12K、1234567→1.2M。
        四舍五入后若进位到 1000K（如 999999）就往上跳一级成 1M。
@@ -47,8 +51,8 @@
 
     function paint() {
         var a = document.getElementById('stat-pv'), b = document.getElementById('stat-uv');
-        var pv = real.pv === null ? '—' : compact(real.pv);
-        var uv = real.uv === null ? '—' : compact(real.uv);
+        var pv = real.pv !== null ? compact(real.pv) : (waiting.pv ? '···' : '—');
+        var uv = real.uv !== null ? compact(real.uv) : (waiting.uv ? '···' : '—');
         if (a) { a.textContent = pv; if (real.pv !== null) a.title = String(real.pv); }
         if (b) { b.textContent = uv; if (real.uv !== null) b.title = String(real.uv); }
         /* 属性里保留精确数字，给控制台 / 测试 / 外部读取用 */
@@ -81,18 +85,18 @@
     }
 
     if (!offline && !API) {
-        call('hit', KEYS.pv).then(function (v) { if (v !== null) absorb('pv', v); });
+        call('hit', KEYS.pv).then(function (v) { if (v !== null) absorb('pv', v); settle('pv'); });
         var today = dayKey();
         if (read(DAY) !== today) {
             write(DAY, today);
-            call('hit', KEYS.uv).then(function (v) { if (v !== null) absorb('uv', v); });
+            call('hit', KEYS.uv).then(function (v) { if (v !== null) absorb('uv', v); settle('uv'); });
         } else {
-            call('get', KEYS.uv).then(function (v) { if (v !== null) absorb('uv', v); });
+            call('get', KEYS.uv).then(function (v) { if (v !== null) absorb('uv', v); settle('uv'); });
         }
         /* 页面一直开着时数字也要跟上：切回标签页 / 从 bfcache 恢复时只读刷新（不重复计数） */
         var refresh = function () {
-            call('get', KEYS.pv).then(function (v) { if (v !== null) absorb('pv', v); });
-            call('get', KEYS.uv).then(function (v) { if (v !== null) absorb('uv', v); });
+            call('get', KEYS.pv).then(function (v) { if (v !== null) absorb('pv', v); settle('pv'); });
+            call('get', KEYS.uv).then(function (v) { if (v !== null) absorb('uv', v); settle('uv'); });
         };
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible') refresh();
@@ -106,11 +110,12 @@
             fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: dayKey() }), keepalive: true })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (j) {
-                    if (!j || typeof j.pv !== 'number') return;
+                    if (!j || typeof j.pv !== 'number') { settle('pv'); settle('uv'); return; }
                     absorb('pv', j.pv);
                     absorb('uv', j.uv);
+                    settle('pv'); settle('uv');
                 })
-                .catch(function () {});
+                .catch(function () { settle('pv'); settle('uv'); });
         } catch (e) {}
     }
 })();

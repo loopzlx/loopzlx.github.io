@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w53e — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w53f — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
@@ -1765,7 +1765,8 @@ window.CyberAudioPlayer = (function () {
                全部失败才标记「失效」并（在用户想播放时）自动顺延下一首。
                GitHub Pages 偶尔 503，多镜像兜底避免单曲/整张歌单单点失效。attempt 编号用来忽略过期回调。 */
             let shuffleOn = false;
-            let repeatMode = 0; // 0 off / 1 all / 2 one
+            let repeatMode = 0; // 0 off / 1 all / 2 one（由 mode 推导，见 applyMode）
+            let mode = 0;       // 0 顺序 / 1 列表循环 / 2 单曲循环 / 3 随机
             let attempt = 0;
             let srcIdx = 0;
             let wantPlay = false;      // 用户当前是否希望在播放（点了播放 / 选了曲目 / 自动连播）
@@ -2022,7 +2023,7 @@ window.CyberAudioPlayer = (function () {
             /* 上次的音量 / 随机 / 循环 / 曲目（localStorage lzx.player） */
             const prefs = (function () { try { return JSON.parse(localStorage.getItem('lzx.player') || '{}') || {}; } catch (e) { return {}; } })();
             function savePrefs() {
-                try { localStorage.setItem('lzx.player', JSON.stringify({ vol: audio.volume, shuffle: shuffleOn, repeat: repeatMode, idx: currentTrackIndex, src: (allTracks[currentTrackIndex] || {}).src })); } catch (e) {}
+                try { localStorage.setItem('lzx.player', JSON.stringify({ vol: audio.volume, shuffle: shuffleOn, repeat: repeatMode, mode: mode, idx: currentTrackIndex, src: (allTracks[currentTrackIndex] || {}).src })); } catch (e) {}
             }
             const history = [];     // 随机播放时「上一首」要回到真正放过的那首
             function updateMediaSession() {
@@ -2202,8 +2203,25 @@ window.CyberAudioPlayer = (function () {
 
             const prevBtn = document.getElementById('prev-btn');
             const nextBtn = document.getElementById('next-btn');
-            const shufBtn = document.getElementById('shuffle-btn');
-            const repBtn = document.getElementById('repeat-btn');
+            /* 播放模式合并成一个按钮：顺序 → 列表循环 → 单曲循环 → 随机，点一下换一种，
+               不再分别占用随机和循环两个位置（手机端本来就挤） */
+            const modeBtn = document.getElementById('mode-btn');
+            const modeIcon = document.getElementById('mode-icon');
+            const MODE_ICON = ['fa-arrow-right', 'fa-repeat', 'fa-repeat', 'fa-shuffle'];
+            const MODE_ZH = ['顺序播放：放完停', '列表循环', '单曲循环', '随机播放'];
+            const MODE_EN = ['Play in order', 'Repeat all', 'Repeat one', 'Shuffle'];
+            function applyMode(silent) {
+                shuffleOn = mode === 3;
+                repeatMode = mode === 2 ? 2 : (mode === 0 ? 0 : 1);
+                if (modeBtn) {
+                    modeBtn.classList.toggle('on', mode !== 0);
+                    modeBtn.classList.toggle('is-one', mode === 2);
+                    modeBtn.setAttribute('aria-pressed', mode !== 0 ? 'true' : 'false');
+                    modeBtn.title = (LZH() ? MODE_ZH : MODE_EN)[mode];
+                }
+                if (modeIcon) modeIcon.className = 'fas ' + MODE_ICON[mode];
+                if (!silent) savePrefs();
+            }
             const volBtn = document.getElementById('vol-btn');
             const volPop = document.getElementById('vol-pop');
             const volRange = document.getElementById('vol-range');
@@ -2214,17 +2232,10 @@ window.CyberAudioPlayer = (function () {
             };
             if (prevBtn) prevBtn.addEventListener('click', goPrev);
             if (nextBtn) nextBtn.addEventListener('click', () => loadTrack(stepIndex(1), true));
-            if (shufBtn) shufBtn.addEventListener('click', () => {
-                shuffleOn = !shuffleOn;
-                shufBtn.classList.toggle('on', shuffleOn); savePrefs();
-                logFunc('Playback: shuffle ' + (shuffleOn ? 'on' : 'off'));
-            });
-            if (repBtn) repBtn.addEventListener('click', () => {
-                repeatMode = (repeatMode + 1) % 3;
-                const names = ['off', 'all', 'one'];
-                repBtn.classList.toggle('on', repeatMode !== 0); savePrefs();
-                repBtn.title = (LZH() ? ['循环：关', '循环：全部', '循环：单曲'] : ['Repeat: off', 'Repeat: all', 'Repeat: one'])[repeatMode];
-                logFunc('Playback: repeat ' + names[repeatMode]);
+            if (modeBtn) modeBtn.addEventListener('click', () => {
+                mode = (mode + 1) % 4;
+                applyMode();
+                logFunc('Playback: mode ' + ['sequence', 'repeat-all', 'repeat-one', 'shuffle'][mode]);
             });
             if (volBtn && volPop) {
                 volBtn.addEventListener('click', (e) => {
@@ -2312,9 +2323,16 @@ window.CyberAudioPlayer = (function () {
                 if (closePlaylistBtn) closePlaylistBtn.addEventListener('click', function () { if (box.value) { box.value = ''; run(); } });
             })();
 
-            /* 恢复上次的随机 / 循环 / 音量 */
-            if (prefs.shuffle && shufBtn) { shuffleOn = true; shufBtn.classList.add('on'); }
-            if (prefs.repeat > 0 && repBtn) { repeatMode = prefs.repeat | 0; repBtn.classList.add('on'); repBtn.title = (LZH() ? ['循环：关', '循环：全部', '循环：单曲'] : ['Repeat: off', 'Repeat: all', 'Repeat: one'])[repeatMode]; }
+            /* 恢复上次的播放模式 / 音量。老存档只有 shuffle + repeat，按等价模式认：
+               随机 → 3、单曲 → 2、列表循环 → 1、都没有 → 0 */
+            mode = (function () {
+                if (Number.isInteger(prefs.mode) && prefs.mode >= 0 && prefs.mode <= 3) return prefs.mode;
+                if (prefs.shuffle) return 3;
+                if (prefs.repeat === 2) return 2;
+                if (prefs.repeat === 1) return 1;
+                return 0;
+            })();
+            applyMode(true);
             if (typeof prefs.vol === 'number' && volRange) {
                 audio.volume = Math.max(0, Math.min(1, prefs.vol)); volRange.value = String(audio.volume);
                 const ic = volBtn && volBtn.querySelector('i');
@@ -2477,8 +2495,9 @@ window.CyberAudioPlayer = (function () {
             const api = this;
             api.next = () => loadTrack(stepIndex(1), true);
             api.prev = goPrev;
-            api.toggleShuffle = () => { if (shufBtn) shufBtn.click(); return shuffleOn; };
-            api.cycleRepeat = () => { if (repBtn) repBtn.click(); return repeatMode; };
+            api.toggleShuffle = () => { mode = mode === 3 ? 0 : 3; applyMode(); return shuffleOn; };
+            api.cycleRepeat = () => { mode = (mode + 1) % 3; applyMode(); return repeatMode; };
+            api.cycleMode = () => { if (modeBtn) modeBtn.click(); return mode; };
             api.setVolume = (v) => {
                 audio.volume = Math.max(0, Math.min(1, typeof v === 'number' ? v : 0));
                 if (volRange) volRange.value = String(audio.volume);
@@ -2490,7 +2509,8 @@ window.CyberAudioPlayer = (function () {
                 title: (allTracks[currentTrackIndex] || {}).title,
                 paused: audio.paused,
                 shuffle: shuffleOn,
-                repeat: repeatMode
+                repeat: repeatMode,
+                mode: mode
             });
             api.tracks = () => allTracks.map((t) => t.title);
 
