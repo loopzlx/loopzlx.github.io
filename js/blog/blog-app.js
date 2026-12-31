@@ -363,6 +363,19 @@
     window.addEventListener('storage', function (e) { if (e.key === 'theme' && e.newValue) { document.documentElement.className = document.documentElement.className.replace(/\btheme-[a-z-]+/g, '').trim() + ' ' + e.newValue; themeSel.value = e.newValue; } });
     $('#bl-lang').onclick = function () { I.set(I.lang === 'en' ? 'zh' : 'en'); route(); };
     $('#bl-totop').onclick = function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    /* 悬浮回顶：过一屏才出现，点一下平滑回顶 */
+    (function () {
+        var fb = $('#bl-float-top'); if (!fb) return;
+        var on = false;
+        fb.onclick = function () { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+        function upd() {
+            var want = scrollY > innerHeight * 1.1;
+            if (want === on) return;
+            on = want; fb.classList.toggle('is-on', on);
+        }
+        window.addEventListener('scroll', upd, { passive: true });
+        upd();
+    })();
     var bar = $('#bl-progress');
     window.addEventListener('scroll', function () { var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')'; }, { passive: true });
 

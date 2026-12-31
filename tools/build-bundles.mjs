@@ -38,6 +38,7 @@ const BUNDLES = {
     'js/loaders/celeste.js',
     'js/loaders/tools.js',
     'js/loaders/blog.js',
+    'js/loaders/projects.js',
     'js/loaders/frames.js',
   ],
 };

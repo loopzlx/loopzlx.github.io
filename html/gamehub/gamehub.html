@@ -168,19 +168,6 @@ console.log('[LZX] toy unlocked');})();</pre>
           </div>
 
           <div class="gh-wasm-sec">
-            <i data-i18n="wasm.presets">内置预设</i>
-            <button type="button" class="gh-wasm-preset" data-wasm-preset="pvz">
-              <span class="gh-wasm-preset-art" aria-hidden="true">PVZ</span>
-              <span class="gh-wasm-preset-txt">
-                <b>PvZ PORTABLE</b>
-                <i data-i18n="wasm.presetMeta">社区引擎 · 自备 main.pak</i>
-              </span>
-              <span class="gh-wasm-preset-go" aria-hidden="true">▶</span>
-            </button>
-            <p class="gh-wasm-note" data-i18n="wasm.pvzNote">PvZ 用的是社区 WASM 重写引擎（PvZ-Portable），引擎本身不含游戏资源：需要你自己从正版《植物大战僵尸 年度版》里拿出 main.pak 和 properties/ 目录，在加载后的页面里导入。存档存在你浏览器本地。</p>
-          </div>
-
-          <div class="gh-wasm-sec">
             <i data-i18n="wasm.own">载入自己的游戏</i>
             <div class="gh-wasm-urlrow">
               <input type="url" id="gh-wasm-url" placeholder="https://example.com/game/index.html" spellcheck="false" autocomplete="off">
@@ -221,7 +208,7 @@ console.log('[LZX] toy unlocked');})();</pre>
           <div class="gh-wasm-over is-on" id="gh-wasm-over">
             <span class="gh-toy-ring"><i></i></span>
             <b id="gh-wasm-over-title">挑一个游戏开始</b>
-            <i id="gh-wasm-over-tip">左边选预设，或把 zip 拖进来</i>
+            <i id="gh-wasm-over-tip">把 zip / 文件夹拖进来，或填一个游戏地址</i>
             <a class="gh-btn" id="gh-wasm-ext" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="wasm.openTab">↗ 新标签打开</a>
           </div>
         </div>

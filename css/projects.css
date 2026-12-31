@@ -331,3 +331,6 @@ html.theme-brutal .pr-openmode button.is-on { background: #111; color: #ffd60a; 
   .pr-openmode button { flex: 1; padding: 0 8px; font-size: 9.5px; letter-spacing: .03em; }
   .pr-win-ext { order: 5; flex: none; height: 32px; min-height: 32px; padding: 0 10px; border-radius: 4px; font-size: 9.5px; letter-spacing: .05em; }
 }
+
+/* 被主页以 iframe 内嵌打开时：外层已有导航，这里只留内容 */
+body.is-embedded .bl-top { display: none; }

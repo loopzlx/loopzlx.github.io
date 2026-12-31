@@ -8,6 +8,17 @@
     var lang = 'en';
     try { lang = localStorage.getItem('lzx.lang') === 'zh' ? 'zh' : 'en'; } catch (e) {}
 
+    /* 被主页以 iframe 内嵌（Projects 覆盖层）时：去掉自身顶栏，页面里的「← 主页」改为关闭覆盖层 */
+    if (window.top !== window.self) {
+        document.body.classList.add('is-embedded');
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href$="load.html"], a[data-pr-i="home"]');
+            if (!a) return;
+            e.preventDefault();
+            try { parent.postMessage({ type: 'lzx-overlay-close' }, location.origin); } catch (x) {}
+        });
+    }
+
     var S = {
         index: {
             zh: {

@@ -1,7 +1,14 @@
 {
-  "version": "26w53u",
+  "version": "26w53v",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53v",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "作品页改成站内内嵌打开：More 菜单的 All Projects、终端 /projects、首页作品卡都在当前窗口里展开（同源 iframe，重复顶栏自动隐藏），右下角留「New tab ↗」给想新开标签的；贪吃蛇棋盘按 dvh 计算并给工具栏抬高层级，手机地址栏伸缩时棋盘不再被裁，暂停 / 重开 / PLAY AGAIN 都点得动；WASM 街机删掉自带 PvZ 预设和全部渐变装饰，只剩贴 URL 与拖 zip 两件事；Blog 手机顶栏压回单行、后台入口收起，新增常驻悬浮回顶，文章首屏间距收紧",
+      "noteEn": "Projects now open in-page: the More menu entry, the terminal /projects command and the home card all mount a same-origin iframe overlay whose own top bar hides itself, with a New tab shortcut kept in the corner. The snake board sizes off dvh and the toolbar got its own stacking layer, so the board is no longer clipped when mobile browser chrome resizes and pause / restart / PLAY AGAIN all respond. The WASM loader drops the bundled PvZ preset and every gradient decoration, leaving just URL and zip. On phones the blog header fits one row again, a persistent back-to-top button appears while reading, and the article header is tightened"
+    },
     {
       "version": "26w53u",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "修图标不可见：首页内联的关键 CSS 只是采集到的规则子集，切模式后才出现的 repeat/shuffle 和上一首按钮只剩 transparent 背景，图标整片空白；补高特异性兜底并写进 critical 生成器。顺序播放的箭头换成实心（原来 24px 描边缩到 10px 几乎看不见），单曲循环角标加重",
       "noteEn": "Fix invisible icons: the inlined landing-page CSS is only the subset of rules collected at build time, so icons that appear later (repeat / shuffle, the previous-track button) were left with a transparent background and rendered blank. Added a high-specificity fallback and baked it into the critical-CSS generator; the in-order arrow is now solid instead of a 24px stroked glyph shrunk to 10px, and the repeat-one badge got weight"
-    },
-    {
-      "version": "26w53s",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "首屏再提速：首页片段用 preload as=fetch 提前下载（原先要等 body 末尾脚本），启动脚本同步 preload，index 里的 script 补上 ?v= 避免与 preload 成两个 URL 白下一份；60KB/s 模拟下首屏 4.6s→2.9s",
-      "noteEn": "Second pass on the landing-page critical path: the home fragment is now fetched via preload as=fetch (it used to wait for the bottom-of-body script), the boot scripts are preloaded too, and the script tags finally carry ?v= so they stop duplicating the preload. Under a 60KB/s simulation, time to visible content drops from 4.6s to 2.9s"
     }
   ]
 }

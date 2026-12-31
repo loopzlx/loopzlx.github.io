@@ -1,7 +1,7 @@
 /* game-wasm.js —— GameHub 里的 WASM 加载器
  *
  * 两种玩法：
- *   1) 预设 / 任意 URL：直接把对方的游戏页塞进 iframe（PvZ-Portable 这类自带资源导入的 WASM 移植）。
+ *   1) 任意 URL：直接把对方的游戏页塞进 iframe。
  *   2) 自己的 zip：本地解压 → 交给 html/gamehub/wasm/host.html → 由同目录 sw.js 起虚拟文件服务，
  *      游戏按原相对路径取 .wasm / .data / 贴图，不用改包。
  * 文件不上传，zip 存在本机 IndexedDB（最近玩过）。
@@ -16,14 +16,6 @@
     var STORE = 'packs';
     var VER = '?v=7.39.0';
 
-    /* 只是页面地址，不是镜像：游戏与资源都由对方托管 */
-    var PRESETS = {
-        pvz: {
-            name: 'PvZ PORTABLE',
-            url: 'https://wszqkzqk.github.io/PvZ-Portable/pvz-portable.html',
-            note: 'PvZ-Portable'
-        }
-    };
 
     var els = null;
     var pending = null;        /* 等 host-ready 再发的 zip 文件表 */
@@ -417,7 +409,7 @@
             var preset = t.closest('[data-wasm-preset]');
             if (preset) {
                 var id = preset.getAttribute('data-wasm-preset');
-                var p = PRESETS[id];
+                var p = null;
                 if (p) playUrl(p.url, p.name, true);
                 return;
             }
@@ -466,11 +458,11 @@
 
     GH.Wasm = {
         boot: boot,
-        preset: function (id) { var p = PRESETS[id]; if (p) playUrl(p.url, p.name, true); },
+        preset: function () {},
         open: function (url, name) { playUrl(url, name || 'URL'); },
         stop: stop,
         reload: reload,
         fullscreen: fullscreen,
-        presets: PRESETS
+        presets: {}
     };
 })();

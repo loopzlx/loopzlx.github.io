@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w53u — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w53v — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
@@ -440,7 +440,7 @@
     };
 
     var NAV = [
-        { group: 'lab',  icon: 'fa-folder-open', en: 'All Projects',   zh: '作品详情',       href: 'html/projects/projects.html' },
+        { group: 'lab',  icon: 'fa-folder-open', en: 'All Projects',   zh: '作品详情',       href: 'html/projects/projects.html', attrs: { 'data-projects-open': '' } },
         { group: 'lab',  icon: 'fa-dice',    en: 'GameHub · osu!',      zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
         { group: 'lab',  icon: 'fa-toolbox', en: 'Tools',               zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
         { group: 'lab',  icon: 'fa-terminal',en: 'Glyph Engine',        zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
@@ -3394,7 +3394,7 @@ window.CyberAudioPlayer = (function () {
         about: () => !!(window.AboutWarp && window.AboutWarp.open) && (window.AboutWarp.open(), true),
         achievements: () => !!(window.LZXAchWall && window.LZXAchWall.open) && (window.LZXAchWall.open(), true),
         save: () => !!(window.LZXTool && window.LZXTool.open) && (window.LZXTool.open('save'), true),
-        projects: () => { location.href = 'html/projects/projects.html'; return true; }
+        projects: () => { const el = document.querySelector('[data-projects-open]'); if (el) { el.click(); return true; } if (window.ProjectsWarp) { window.ProjectsWarp.open(); return true; } location.href = 'html/projects/projects.html'; return true; }
     };
 
     const commands = {
@@ -3422,7 +3422,7 @@ window.CyberAudioPlayer = (function () {
             try { localStorage.setItem('lzx.backup.remind', JSON.stringify(r)); } catch (e) {}
             addLog(TL('提醒：' + (r.on ? '每 ' + (r.days || 30) + ' 天提醒导出存档' : '关闭'), 'Reminder: ' + (r.on ? 'every ' + (r.days || 30) + ' days' : 'off')));
         },
-        '/projects': () => { addLog('Opening projects…'); location.href = 'html/projects/projects.html'; },
+        '/projects': () => { addLog('Opening projects…'); const el = document.querySelector('[data-projects-open]'); if (el) el.click(); else if (window.ProjectsWarp) window.ProjectsWarp.open(); else location.href = 'html/projects/projects.html'; },
         /* /root 已移除：强制切 hacker 主题会破坏当前主题观感 */
         '/matrix': () => { startMatrix(); if (mCanvas) { mCanvas.style.opacity = '1'; } refreshMatrixColor(); addLog('System: Matrix stream engaged'); },
         '/echo': () => {

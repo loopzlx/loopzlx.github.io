@@ -851,7 +851,7 @@
         about: () => !!(window.AboutWarp && window.AboutWarp.open) && (window.AboutWarp.open(), true),
         achievements: () => !!(window.LZXAchWall && window.LZXAchWall.open) && (window.LZXAchWall.open(), true),
         save: () => !!(window.LZXTool && window.LZXTool.open) && (window.LZXTool.open('save'), true),
-        projects: () => { location.href = 'html/projects/projects.html'; return true; }
+        projects: () => { const el = document.querySelector('[data-projects-open]'); if (el) { el.click(); return true; } if (window.ProjectsWarp) { window.ProjectsWarp.open(); return true; } location.href = 'html/projects/projects.html'; return true; }
     };
 
     const commands = {
@@ -879,7 +879,7 @@
             try { localStorage.setItem('lzx.backup.remind', JSON.stringify(r)); } catch (e) {}
             addLog(TL('提醒：' + (r.on ? '每 ' + (r.days || 30) + ' 天提醒导出存档' : '关闭'), 'Reminder: ' + (r.on ? 'every ' + (r.days || 30) + ' days' : 'off')));
         },
-        '/projects': () => { addLog('Opening projects…'); location.href = 'html/projects/projects.html'; },
+        '/projects': () => { addLog('Opening projects…'); const el = document.querySelector('[data-projects-open]'); if (el) el.click(); else if (window.ProjectsWarp) window.ProjectsWarp.open(); else location.href = 'html/projects/projects.html'; },
         /* /root 已移除：强制切 hacker 主题会破坏当前主题观感 */
         '/matrix': () => { startMatrix(); if (mCanvas) { mCanvas.style.opacity = '1'; } refreshMatrixColor(); addLog('System: Matrix stream engaged'); },
         '/echo': () => {

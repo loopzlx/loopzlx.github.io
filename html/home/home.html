@@ -332,6 +332,13 @@
     <button type="button" class="lzx-layer-close" data-blog-close aria-label="关闭博客">✕</button>
 </div>
 
+<!-- Projects 覆盖层（同源 iframe 内嵌 html/projects/projects.html，不跳转） -->
+<div id="projects-layer" class="lzx-layer" aria-hidden="true" aria-label="Projects">
+    <div id="projects-slot"></div>
+    <a class="lzx-layer-ext" href="html/projects/projects.html" target="_blank" rel="noopener"><span data-i18n="new_tab">New tab ↗</span></a>
+    <button type="button" class="lzx-layer-close" data-projects-close aria-label="关闭作品">✕</button>
+</div>
+
 <!-- 字符引擎覆盖层（同源 iframe 内嵌 html/glyph/index.html，不跳转） -->
 <div id="glyph-layer" class="lzx-layer" aria-hidden="true" aria-label="Glyph Engine" role="dialog" tabindex="-1">
     <div id="glyph-slot"></div>
@@ -393,7 +400,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V26w53u_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V26w53v_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

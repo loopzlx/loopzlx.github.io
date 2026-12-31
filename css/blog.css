@@ -389,3 +389,33 @@ body.is-embedded .bl-foot { padding-bottom: calc(72px + env(safe-area-inset-bott
 
 /* 评论 honeypot：对真实用户和读屏器都隐藏，位置移出视口 */
 .bl-hp { position: absolute !important; left: -9999px !important; top: auto; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* 悬浮回顶：页脚那个按钮要滚到底才看得见，阅读中给一个常驻入口 */
+#bl-float-top {
+  position: fixed; right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+  width: 38px; height: 38px; border-radius: 999px; cursor: pointer;
+  display: grid; place-items: center;
+  font: 600 14px/1 'Share Tech Mono', ui-monospace, monospace;
+  color: var(--text-main); background: var(--bg-base, #050208);
+  border: 1px solid var(--glass-border);
+  opacity: 0; visibility: hidden; transform: translateY(6px);
+  transition: opacity .2s ease, visibility .2s ease, transform .2s ease, border-color .2s ease;
+}
+#bl-float-top.is-on { opacity: 1; visibility: visible; transform: none; }
+#bl-float-top:hover { border-color: var(--primary); color: var(--primary); }
+body.is-embedded #bl-float-top { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+
+@media (max-width: 640px) {
+  /* 手机上顶栏压成一行：后台入口收起（覆盖层里从主页进），按钮收紧，不再顶到屏幕边缘 */
+  .bl-top { gap: 4px; }
+  .bl-tools { gap: 4px; margin-left: auto; }
+  .bl-tools .bl-btn, .bl-tools .bl-select { padding: 0 7px; }
+  .bl-tools a[href="../admin.html"] { display: none; }
+  #bl-back { padding: 0 8px; }
+  /* 文章首屏收紧：返回链接 / chips / 标题之间的空隙在窄屏太占地方 */
+  .bl-layout-post .bl-link { margin-bottom: 6px; }
+  .bl-ahead .bl-chips { margin-bottom: 6px; }
+  .bl-ahead h1 { margin: 4px 0 8px; font-size: clamp(24px, 7.2vw, 30px); line-height: 1.18; letter-spacing: -.01em; }
+  .bl-main { padding-left: 16px; padding-right: 16px; }
+}

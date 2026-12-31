@@ -1716,14 +1716,15 @@ html.theme-paper .gh-log, html.theme-paper .tools-log { background: #fff; border
 .gh-stack-name { text-align: left; }
 
 /* ---- Blog 页内覆盖层（不跳转，同源 iframe） ---- */
-#blog-layer, #glyph-layer, #about-layer, #photos-layer {
+#blog-layer, #projects-layer, #glyph-layer, #about-layer, #photos-layer {
   position: fixed; inset: 0; z-index: 68;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .26s ease, visibility .26s ease;
   background: var(--bg-base, #050208);
 }
-#blog-layer.is-open, #glyph-layer.is-open, #about-layer.is-open, #photos-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
-#blog-slot, #glyph-slot, #about-slot { position: absolute; inset: 0; }
+#blog-layer.is-open, #projects-layer.is-open, #glyph-layer.is-open, #about-layer.is-open, #photos-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+#blog-slot, #projects-slot, #glyph-slot, #about-slot { position: absolute; inset: 0; }
+#projects-slot iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg-base, #050208); }
 #photos-slot { position: absolute; inset: 0; }
 #photos-slot iframe { display: block; width: 100%; height: 100%; border: 0; background: #141414; }
 #glyph-slot iframe, #about-slot iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -1742,10 +1743,11 @@ html.theme-paper .gh-log, html.theme-paper .tools-log { background: #fff; border
 .lzx-layer-close:hover { border-color: var(--primary, #8a2be2); }
 /* 覆盖层打开时把背景内容挂起：省掉后面那些装饰动画的重排重绘 */
 body.blog-open #app > :not(#blog-layer),
+body.projects-open #app > :not(#projects-layer),
 body.glyph-open #app > :not(#glyph-layer),
 body.about-open #app > :not(#about-layer),
 body.photos-open #app > :not(#photos-layer) { content-visibility: hidden; }
-body.blog-open, body.glyph-open, body.about-open, body.photos-open { overflow: hidden; }
+body.blog-open, body.projects-open, body.glyph-open, body.about-open, body.photos-open { overflow: hidden; }
 
 /* 覆盖层里的「新标签页」：与 ✕ 同一套胶囊；glyph / about 在右上，blog 在右下挨着 ✕ */
 .lzx-layer-ext {
@@ -1755,7 +1757,7 @@ body.blog-open, body.glyph-open, body.about-open, body.photos-open { overflow: h
   transition: border-color .2s ease, color .2s ease;
 }
 .lzx-layer-ext:hover { border-color: var(--primary, #8a2be2); color: var(--primary, #8a2be2); }
-#blog-layer .lzx-layer-ext { right: 98px; bottom: 16px; }
+#blog-layer .lzx-layer-ext, #projects-layer .lzx-layer-ext { right: 98px; bottom: 16px; }
 #about-layer .lzx-layer-ext { top: 11px; right: 92px; bottom: auto; }
 /* 字符引擎顶栏自带一排控件（PNG / 刷新率 / 暂停），新标签页按钮改放画布右下角空白处，不压控件 */
 #glyph-layer .lzx-layer-ext { top: auto; bottom: 42px; right: 16px; }
@@ -3678,7 +3680,7 @@ html.theme-paper .lzx-lc-box, html.theme-brutal .lzx-lc-box { background: transp
 html.theme-paper :is(.lzx-lc-main.is-line, .lzx-lc-main.is-state, .lzx-lc-main.is-instr b, .lzx-lc-main.is-instr span, .lzx-lc-prev, .lzx-lc-next),
 html.theme-brutal :is(.lzx-lc-main.is-line, .lzx-lc-main.is-state, .lzx-lc-main.is-instr b, .lzx-lc-main.is-instr span, .lzx-lc-prev, .lzx-lc-next) { text-shadow: none; color: #0a0a0a; }
 body.blog-open #lzx-lyr-center, body.glyph-open #lzx-lyr-center, body.about-open #lzx-lyr-center,
-body.photos-open #lzx-lyr-center, body.wiki-open #lzx-lyr-center, body.gamehub-open #lzx-lyr-center,
+body.projects-open #lzx-lyr-center, body.photos-open #lzx-lyr-center, body.wiki-open #lzx-lyr-center, body.gamehub-open #lzx-lyr-center,
 body.tools-open #lzx-lyr-center, body.osu-open #lzx-lyr-center, body.celeste-open #lzx-lyr-center,
 body.cmdk-open #lzx-lyr-center, body.lzx-modal #lzx-lyr-center, body.nav-open #lzx-lyr-center {
   opacity: 0 !important; visibility: hidden !important;
@@ -4085,8 +4087,8 @@ html.theme-brutal .lzx-pk-mini { border-radius: 0; border-color: #111; }
 .lzx-layer-ext { top: 10px; right: 54px; bottom: auto; padding: 0 11px; }
 #about-layer .lzx-layer-close { top: 10px; right: 12px; bottom: auto; }
 #about-layer .lzx-layer-ext { top: 10px; right: 54px; bottom: auto; }
-#blog-layer .lzx-layer-close { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 12px; }
-#blog-layer .lzx-layer-ext { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 54px; }
+#blog-layer .lzx-layer-close, #projects-layer .lzx-layer-close { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 12px; }
+#blog-layer .lzx-layer-ext, #projects-layer .lzx-layer-ext { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 54px; }
 
 /* Wiki 覆盖层顶栏 */
 .lzx-wiki-bar {
@@ -4121,7 +4123,7 @@ html.theme-brutal .lzx-wiki-ext, html.theme-brutal .lzx-wiki-x { border-radius: 
   .lzx-layer-close { width: 36px; height: 36px; }
   .lzx-layer-ext { height: 36px; right: 56px; padding: 0 10px; font-size: 10px; }
   #about-layer .lzx-layer-ext { right: 56px; }
-  #blog-layer .lzx-layer-ext { right: 56px; }
+  #blog-layer .lzx-layer-ext, #projects-layer .lzx-layer-ext { right: 56px; }
   .lzx-wiki-bar { gap: 6px; padding-left: 12px; }
   .lzx-wiki-ext { height: 32px; padding: 0 8px; font-size: 9.5px; }
   .lzx-wiki-x { width: 32px; height: 32px; }
