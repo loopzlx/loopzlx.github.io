@@ -56,15 +56,15 @@ async def main():
         if not on:
             fails += 1
 
-        await pg.click('[data-wasm-preset="pvz"]')
-        await pg.wait_for_timeout(300)
-        src = await pg.evaluate("()=>document.getElementById('gh-wasm-frame').getAttribute('src')")
-        good = src and "PvZ-Portable" in src
-        print("ok preset pvz" if good else "FAIL preset %s" % src)
-        if not good:
+        # 内置预设已下线：面板只留「贴 URL / 拖 zip」两个入口，不许再长回来
+        presets = await pg.evaluate("()=>document.querySelectorAll('[data-wasm-preset]').length")
+        print("ok no-preset" if presets == 0 else "FAIL preset cards came back (%d)" % presets)
+        if presets:
             fails += 1
-        await pg.click('#gh-wasm-stop')
-        await pg.wait_for_timeout(300)
+        gradients = await pg.evaluate("()=>Array.from(document.querySelectorAll('#gh-wasm *')).filter(el=>/gradient/.test(getComputedStyle(el).backgroundImage)).length")
+        print("ok no-gradient" if gradients == 0 else "FAIL gradients in wasm view (%d)" % gradients)
+        if gradients:
+            fails += 1
 
         await pg.set_input_files('#gh-wasm-zip', zip_path)
         text = ""
