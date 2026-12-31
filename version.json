@@ -1,7 +1,14 @@
 {
-  "version": "27w53a",
+  "version": "27w53b",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53b",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "三个工具页引用的共享样式脚本（主题皮肤 / 双语层）之前停在 26w53w，改版后浏览器一直吃旧缓存，现在纳入发版统一换串",
+      "noteEn": "The shared script behind the three Tools pages (theme skin + bilingual layer) was stuck at 26w53w, so browsers kept serving a stale cached copy; it is now versioned by the release itself."
+    },
     {
       "version": "27w53a",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "页脚访问量的首屏初始值也改成 —：数字完全来自真实计数，读不到就明说读不到",
       "noteEn": "The footer counters now start at — instead of a hardcoded baseline"
-    },
-    {
-      "version": "26w53a",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "GameHub/Celeste 的 BOOTING 改成并行加载（8 个模块一次发），移动端空闲预取样式；访问量只显示真实计数不再造数；音乐刷新/切页后接着播，锁屏可控制",
-      "noteEn": "Overlay boot now loads modules in parallel with idle CSS prefetch; hit counter shows real values only; the player resumes after reload and reports to the lock screen"
     }
   ],
   "date": "2026-12-12",

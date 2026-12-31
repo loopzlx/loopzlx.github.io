@@ -58,6 +58,10 @@ patch('js/app/boot-load.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 patch('js/loaders/osu.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 patch('js/loaders/gamehub.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 patch('js/loaders/tools.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+/* 三个单文件工具页里引用的共享脚本（双语层 + 主题皮肤）也要跟着换串，否则一直吃旧缓存 */
+for (const f of ['html/tools/math.html', 'html/tools/ca.html', 'html/tools/decompiler.html']) {
+  if (fs.existsSync(f)) patch(f, (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+}
 patch('js/loaders/celeste.js', (s) => s.replace(/var VER = '\?v=[\w.-]+'/, "var VER = '?v=" + VERSION + "'"));
 patch('html/home/home.html', (s) => s.replace(/KERNEL_V[\w.-]+_OS/, 'KERNEL_V' + VERSION + '_OS'));
 /* package.json 必须是合法 semver（CI 要跑 npm ci），所以写里程碑线的 x.y.0，不写快照号 */

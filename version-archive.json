@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53a",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "GameHub/Celeste 的 BOOTING 改成并行加载（8 个模块一次发），移动端空闲预取样式；访问量只显示真实计数不再造数；音乐刷新/切页后接着播，锁屏可控制",
+      "noteEn": "Overlay boot now loads modules in parallel with idle CSS prefetch; hit counter shows real values only; the player resumes after reload and reports to the lock screen"
+    },
+    {
       "version": "26w52q",
       "line": "8.2",
       "date": "2026-12-27",
