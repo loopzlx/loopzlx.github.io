@@ -1,7 +1,14 @@
 {
-  "version": "26w53j",
+  "version": "26w53k",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53k",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "首屏提速：进站这一秒不再白等——启动动画期间就把主包 core.js、style.css、icons.css、loaders.js 预取下来；load.html 直接 preload core.js/loaders.js 与正文字体，照片墙全部改懒加载低优先级；home.html 的取数策略从每次校验改成走缓存",
+      "noteEn": "Faster first paint: the boot animation now prefetches the main bundle, style.css, icons.css and loaders so load.html hits cache; load.html preloads core.js, loaders.js and the UI font; gallery images are lazy/low-priority; home.html fetches from cache instead of revalidating every time"
+    },
     {
       "version": "26w53j",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-27",
       "note": "清掉首页残留死代码：打字机与技能雷达对应的 DOM 早已从页面移除，相关脚本和数据一并删除（首屏包 78.0→76.4KB），并新增 npm run build:site 供部署流程只出产物、不重复跑检查",
       "noteEn": "Dropped dead homepage code: the typing effect and skills radar have no DOM on the page any more, so their scripts and data are gone (core bundle 78.0→76.4KB); added npm run build:site so the deploy job only builds artefacts instead of repeating the checks"
-    },
-    {
-      "version": "26w52c",
-      "line": "8.2",
-      "date": "2026-12-27",
-      "note": "四项收口：CI 把无障碍与性能审计合并成一个 job、Playwright 只装 headless shell，省掉重复安装；首页预加载两款关键字体、启动动画 700→560ms、进站字体最多等 0.7s；仓库区代码从 main.js 拆到 js/app/main-repos.js（window.LZXRepos 注入依赖），行为不变",
-      "noteEn": "Four items: CI merges the a11y and perf audits into one job and installs only the Playwright headless shell, cutting duplicate setup; the homepage preloads its two key fonts, boot animation 700→560ms, and the loader waits at most 0.7s for fonts; the repos block moved out of main.js into js/app/main-repos.js (window.LZXRepos with injected deps), same behaviour"
     }
   ],
   "date": "2026-12-12",

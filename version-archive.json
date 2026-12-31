@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w52c",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "四项收口：CI 把无障碍与性能审计合并成一个 job、Playwright 只装 headless shell，省掉重复安装；首页预加载两款关键字体、启动动画 700→560ms、进站字体最多等 0.7s；仓库区代码从 main.js 拆到 js/app/main-repos.js（window.LZXRepos 注入依赖），行为不变",
+      "noteEn": "Four items: CI merges the a11y and perf audits into one job and installs only the Playwright headless shell, cutting duplicate setup; the homepage preloads its two key fonts, boot animation 700→560ms, and the loader waits at most 0.7s for fonts; the repos block moved out of main.js into js/app/main-repos.js (window.LZXRepos with injected deps), same behaviour"
+    },
+    {
       "version": "26w52b",
       "line": "8.2",
       "date": "2026-12-27",

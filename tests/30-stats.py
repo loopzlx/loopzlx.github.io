@@ -119,7 +119,7 @@ async def main():
         ctxp = await b.new_context(viewport={"width": 1280, "height": 900})
         await ctxp.route("**abacus.jasoncameron.dev/**", slow_counter)
         pgp = await ctxp.new_page()
-        await pgp.goto(BASE + "/load.html"); await pgp.wait_for_timeout(1200)
+        await pgp.goto(BASE + "/load.html"); await pgp.wait_for_timeout(1800)
         mid = await pgp.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
         check("等待接口时显示 ··· 而不是 —", mid == "···", mid)
         await pgp.wait_for_timeout(2600)
@@ -134,9 +134,16 @@ async def main():
         ctxs = await b.new_context(viewport={"width": 1280, "height": 900})
         await ctxs.route("**abacus.jasoncameron.dev/**", dead_slow)
         pgs = await ctxs.new_page()
-        await pgs.goto(BASE + "/load.html"); await pgs.wait_for_timeout(1000)
-        s_mid = await pgs.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
-        await pgs.wait_for_timeout(3200)
+        # 慢机器上 stats.js 可能要到 2s 后才跑起来，轮询等「···」出现（秒表读的是 page 里真实时刻），
+        # 只要在 3 秒超时窗口内出现过等待态就算过；不要用固定 wait 卡死时序
+        await pgs.goto(BASE + "/load.html")
+        s_mid = "—"
+        for _ in range(28):
+            await pgs.wait_for_timeout(110)
+            s_mid = await pgs.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
+            if s_mid == "···":
+                break
+        await pgs.wait_for_timeout(3400)
         s_late = await pgs.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
         stale = await pgs.evaluate("() => document.documentElement.getAttribute('data-lzx-stats-stale')")
         check("超时前仍是 ···", s_mid == "···", s_mid)

@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w53j — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w53k — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
@@ -4872,7 +4872,9 @@ window.CyberAudioPlayer = (function () {
         var a = document.createElement('a');
         a.className = 'gal-shot g-' + item.slot;
         a.href = HREF;
-        a.innerHTML = '<img alt="" width="720" height="960" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async">' +
+        /* 全部懒加载：这面墙在首屏之下，以前第一张 eager 会在进站时就和 core.js 抢带宽，
+           还让加载器多等一张图才退场。原生 lazy 自带预加载距离，往下滚时不会迟。 */
+        a.innerHTML = '<img alt="" width="720" height="960" loading="lazy" decoding="async" fetchpriority="low">' +
             '<span class="gal-cap"><i></i><span></span></span>' +
             '<span class="gal-go"></span>';
         var img = a.querySelector('img');

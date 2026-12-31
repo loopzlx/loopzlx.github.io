@@ -27,7 +27,9 @@
         var a = document.createElement('a');
         a.className = 'gal-shot g-' + item.slot;
         a.href = HREF;
-        a.innerHTML = '<img alt="" width="720" height="960" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async">' +
+        /* 全部懒加载：这面墙在首屏之下，以前第一张 eager 会在进站时就和 core.js 抢带宽，
+           还让加载器多等一张图才退场。原生 lazy 自带预加载距离，往下滚时不会迟。 */
+        a.innerHTML = '<img alt="" width="720" height="960" loading="lazy" decoding="async" fetchpriority="low">' +
             '<span class="gal-cap"><i></i><span></span></span>' +
             '<span class="gal-go"></span>';
         var img = a.querySelector('img');
