@@ -1,7 +1,14 @@
 {
-  "version": "26w53v",
+  "version": "26w53w",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53w",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "WASM 街机的左栏面板改成高度随内容：原来被拉满整列，下面拖着一大片空白，现在贴住自己的内容，右侧舞台独占整列高度",
+      "noteEn": "The WASM loader's left panel now hugs its content instead of stretching to the full column height, so the empty block under the notes is gone and the stage owns the full column"
+    },
     {
       "version": "26w53v",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-27",
       "note": "假按钮现在会真的说话：你被骗了",
       "noteEn": "The decoy now actually speaks: you have been deceived"
-    },
-    {
-      "version": "26w52o",
-      "line": "8.2",
-      "date": "2026-12-27",
-      "note": "彩蛋里塞了个假按钮：点它只会听到一段合成出来的失望",
-      "noteEn": "A decoy in the easter egg: one button that only plays a synthesized sigh"
     }
   ],
   "date": "2026-12-12",

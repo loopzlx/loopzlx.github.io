@@ -1,7 +1,14 @@
 {
-  "version": "26w53v",
+  "version": "26w53w",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53w",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "WASM 街机的左栏面板改成高度随内容：原来被拉满整列，下面拖着一大片空白，现在贴住自己的内容，右侧舞台独占整列高度",
+      "noteEn": "The WASM loader's left panel now hugs its content instead of stretching to the full column height, so the empty block under the notes is gone and the stage owns the full column"
+    },
     {
       "version": "26w53v",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "歌单补全歌手（Eric Enyou / SØRIXEN / Kendrick Lamar），PHONK & DARK 前三首改成 Next to You → Fallen Down (Øneheart Remix) → nightexpress；贪吃蛇与 2048 的 HUD 跟棋盘同宽居中（宽屏下分数不再贴屏幕两端）；横屏矮屏时脑力/反应/扫雷改顶对齐，顶部内容不再被挤出屏幕；新增 npm run check:responsive 多分辨率体检",
       "noteEn": "Filled in the three missing artists, reordered the PHONK & DARK shelf to open with Next to You → Fallen Down (Øneheart Remix) → nightexpress, aligned the snake and 2048 HUD to the board width so scores stop hugging the screen edges on wide displays, switched brain/reflex/mines to top-aligned on short landscape viewports so their header no longer scrolls out of reach, and added npm run check:responsive for multi-resolution audits"
-    },
-    {
-      "version": "26w53t",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "修图标不可见：首页内联的关键 CSS 只是采集到的规则子集，切模式后才出现的 repeat/shuffle 和上一首按钮只剩 transparent 背景，图标整片空白；补高特异性兜底并写进 critical 生成器。顺序播放的箭头换成实心（原来 24px 描边缩到 10px 几乎看不见），单曲循环角标加重",
-      "noteEn": "Fix invisible icons: the inlined landing-page CSS is only the subset of rules collected at build time, so icons that appear later (repeat / shuffle, the previous-track button) were left with a transparent background and rendered blank. Added a high-specificity fallback and baked it into the critical-CSS generator; the in-order arrow is now solid instead of a 24px stroked glyph shrunk to 10px, and the repeat-one badge got weight"
     }
   ]
 }

@@ -613,7 +613,7 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 .gh-wasm-wrap {
   flex: 1 1 auto; min-height: 0;
   display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 12px;
-  align-items: stretch;
+  align-items: start;
 }
 .gh-wasm-wrap.is-playing { grid-template-columns: minmax(0, 1fr); }
 .gh-wasm-wrap.is-playing .gh-wasm-panel { display: none; }
@@ -622,7 +622,7 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   display: flex; flex-direction: column; gap: 16px;
   padding: 16px 16px 14px; border-radius: 12px;
   border: 1px solid var(--glass-border); background: var(--glass-bg);
-  min-height: 0; overflow: auto; scrollbar-width: thin;
+  min-height: 0; max-height: 100%; overflow: auto; scrollbar-width: thin;
   transition: border-color .16s ease, background .16s ease;
 }
 .gh-wasm-panel[hidden] { display: none; }

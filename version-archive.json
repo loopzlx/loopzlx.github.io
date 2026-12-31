@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w52o",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "彩蛋里塞了个假按钮：点它只会听到一段合成出来的失望",
+      "noteEn": "A decoy in the easter egg: one button that only plays a synthesized sigh"
+    },
+    {
       "version": "26w52n",
       "line": "8.2",
       "date": "2026-12-27",
