@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53i",
+    "version": "26w53j",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "轻提示条位置往上挪一点，别压住页脚那行运行状态；手机端同步收紧字号",
-    "noteEn": "Move the toast up so it no longer sits on the footer status line; smaller type on phones."
+    "note": "轻提示条贴回播放条上方（上一版挪太高，飘到社交链接那排上了）",
+    "noteEn": "Toast sits right above the player bar again; last version had it floating over the social links row."
   }
 }
