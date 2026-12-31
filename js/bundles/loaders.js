@@ -16,7 +16,7 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
-    var VER = '?v=26w52q';
+    var VER = '?v=26w53a';
 
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
@@ -35,7 +35,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=26w52q';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=26w53a';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -50,7 +50,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=26w52q';
+        l.href = CSS_PATH + '?v=26w53a';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -262,7 +262,7 @@
             if (!left) return resolve();
             list.forEach(function (f) {
                 var s = document.createElement('script');
-                s.src = JS_PATH + f + '?v=26w52q';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+                s.src = JS_PATH + f + '?v=26w53a';  /* 版本号：避免浏览器拿旧的缓存脚本 */
                 s.async = false;
                 function step(ok) {
                     if (failed) return;
@@ -444,7 +444,7 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=26w52q';
+    var VER = '?v=26w53a';
 
     var loaded = false;
     var isOpen = false;
@@ -613,7 +613,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tool-shared.css?v=26w52q';
+    var CSS_HREF = 'css/tool-shared.css?v=26w53a';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');

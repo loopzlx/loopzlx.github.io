@@ -428,11 +428,11 @@
         </nav>
     </div>
     <div class="footer-copy">© 2026 LOOPZLX <span>//</span> <span data-i18n="all_systems_online">ALL SYSTEMS ONLINE</span></div>
-    <!-- 访问量：页脚右下角。数字由 js/app/stats.js 在本地累加（不联网、不写 cookie），下面是首屏兜底值 -->
+    <!-- 访问量：页脚右下角。数字由 js/app/stats.js 从公共计数器读真实值（不写 cookie），读不到就显示 — -->
     <div class="footer-stats" id="footer-stats">
-        <span><b id="stat-pv">7678</b><em data-i18n="stat_site_pv">site views</em></span>
+        <span><b id="stat-pv">—</b><em data-i18n="stat_site_pv">site views</em></span>
         <i aria-hidden="true">·</i>
-        <span><b id="stat-uv">73</b><em data-i18n="stat_site_uv">visitors</em></span>
+        <span><b id="stat-uv">—</b><em data-i18n="stat_site_uv">visitors</em></span>
     </div>
 </footer>
 
