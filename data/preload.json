@@ -1,5 +1,5 @@
 {
- "generated": "26w53w",
+ "generated": "26w53x",
  "modules": {
   "osu": {
    "files": [
@@ -80,10 +80,13 @@
     "css/tools/type.css",
     "css/tools/unicode.css",
     "html/tools/ascii.html",
+    "html/tools/ca.html",
     "html/tools/convert.html",
+    "html/tools/decompiler.html",
     "html/tools/desk.html",
     "html/tools/keymon.html",
     "html/tools/lan-share.html",
+    "html/tools/math.html",
     "html/tools/media.html",
     "html/tools/songid.html",
     "html/tools/speed.html",
@@ -99,13 +102,14 @@
     "js/tools/songid.js",
     "js/tools/speed.js",
     "js/tools/tool-i18n.js",
+    "js/tools/tool-page-i18n.js",
     "js/tools/tool-shared.js",
     "js/tools/type.js",
     "js/tools/unicode.js",
     "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 821062
+   "bytes": 1515384
   },
   "glyph": {
    "files": [

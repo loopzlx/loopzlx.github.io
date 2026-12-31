@@ -40,6 +40,9 @@ const TOOLS = [
     ['unicode', 'Unicode', '字符查询', '码位 · 名称 · 易混字符', 'Code points, names, lookalikes'],
     ['keymon', 'Key Monitor', '按键监测', '键盘按住 · 触屏时长（毫秒）', 'Key hold and touch duration in ms'],
     ['utils', 'Desk Tools', '桌面小工具', '打字测速 · 节拍器 · 帧率', 'Typing speed, metronome, FPS'],
+    ['math', 'Math Lab', '数学工具', '计算器 · 函数图像 · 3D · 代数', 'Calculator, plots, 3D, algebra'],
+    ['ca', 'CA Certs', 'CA 证书生成器', '根 CA · 中间 CA · 终端证书', 'Root, intermediate, leaf certificates'],
+    ['decomp', 'Decompiler', '反编译工作台', 'JS · Vue · React · Java class', 'JS, Vue, React, Java class'],
 ];
 for (const [view, en, zh, zhDesc, enDesc] of TOOLS) {
     items.push({ t: en, tz: zh, d: zhDesc, de: enDesc, k: 'tool', a: { type: 'tool', v: view } });
@@ -92,7 +95,7 @@ const PROJECTS = [
     ['gamehub', 'GameHub', '游戏中心', '2048 / 贪吃蛇 / 扫雷 · WASM 加载器', '2048, Snake, Minesweeper · WASM loader'],
     ['celeste', 'Celeste Layer', '蔚蓝复刻', '320×180 固定 60 fps 平台跳跃 + 关卡编辑器', '320×180 60 fps platformer + level editor'],
     ['wiki', 'Celeste Wiki', '蔚蓝百科', '77 项技巧 · 帧数 · 源码佐证', '77 techniques · frame data · source evidence'],
-    ['tools', 'Tools Suite', '工具箱', '11 个本地小工具 · 网络 / 媒体 / 文字', '11 local utilities · network, media, text'],
+    ['tools', 'Tools Suite', '工具箱', '本地小工具 · 网络 / 媒体 / 文字 / 数学', 'Local utilities · network, media, text, math'],
     ['blog', 'Blog & Notes', '博客与笔记', 'Markdown 博客 · Swiss 版式 · GitHub Issues 评论', 'Markdown blog · Swiss layout · GitHub Issues comments'],
     ['glyph', 'Glyph Engine', '字符引擎', '24 个实时 ASCII 演示 · 视频 / 摄像头转字符', '24 live ASCII demos · video and camera to glyphs'],
     ['save', 'Save Code', '存档码', '本地进度打包 · AES-GCM 加密 · 合并', 'Portable progress · AES-GCM · merge'],

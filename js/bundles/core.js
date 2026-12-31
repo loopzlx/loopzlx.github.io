@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w53w — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w53x — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
@@ -2712,6 +2712,12 @@ window.CyberAudioPlayer = (function () {
         unicode: ['字符查询', 'UNICODE'],
         look_up_any_character_block: ['查任意字符、区块与码位', 'Look up any character, block or code point'],
         keymon: ['按键监测', 'KEY MONITOR'],
+        math_lab: ['数学工具', 'MATH LAB'],
+        calc_plots_3d_algebra: ['计算器 · 函数图像 · 3D · 代数 · 变换', 'Calculator · plots · 3D · algebra · transforms'],
+        ca_cert_gen: ['CA 证书生成器', 'CA CERT GENERATOR'],
+        root_intermediate_leaf_certs: ['根 CA · 中间 CA · 终端证书 · 本地解析', 'Root · intermediate · leaf certs, parsed locally'],
+        decompiler: ['反编译工作台', 'DECOMPILER'],
+        js_vue_react_java_map: ['JS · Vue · React · Java class · sourcemap', 'JS · Vue · React · Java class · sourcemap'],
         key_hold_touch_ms: ['键盘按住 · 触屏时长（毫秒）', 'Keyboard hold · touch duration (ms)'],
         '3_utilities_available_runs_locally': ['3 项工具可用 · 在浏览器本地运行', '3 utilities available · Runs locally in your browser'],
         i_o_interface: ['信号接口', 'I/O Interface'],

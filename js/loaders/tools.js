@@ -15,7 +15,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tool-shared.css?v=26w53w';
+    var CSS_HREF = 'css/tool-shared.css?v=26w53x';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -67,6 +67,22 @@
         frames().forEach(sync);
     }
     layer.querySelectorAll('iframe').forEach(function (f) { f.addEventListener('load', function () { sync(f); }); });
+
+
+    /* 底栏那行「N utilities available」之前写死成 3，跟卡片数早就对不上了 —— 按实际卡片数写 */
+    (function () {
+        var log = document.querySelector('.tools-log span[data-i18n="3_utilities_available_runs_locally"]');
+        if (!log) return;
+        var n = document.querySelectorAll('#tools-home .tools-card').length;
+        function paint() {
+            var zh = document.documentElement.lang === 'zh' || document.body.dataset.lang === 'zh';
+            log.textContent = (zh ? n + ' 个本地工具 · 全部在浏览器里跑' : n + ' utilities available · Runs locally in your browser');
+        }
+        paint();
+        document.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('.lang-btn, #tools-lang')) setTimeout(paint, 60);
+        });
+    })();
 
     /* ── 视图切换 ── */
     function stopScan() {

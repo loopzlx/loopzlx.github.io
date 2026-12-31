@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:loaders v26w53w — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:loaders v26w53x — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/celeste.js、js/loaders/tools.js、js/loaders/blog.js、js/loaders/projects.js、js/loaders/frames.js */
 /* ==== js/loaders/osu.js ==== */
 /* js/loaders/osu.js —— 把 html/osu/osu.html 片段以覆盖层方式注入主页，不跳转页面
@@ -16,7 +16,7 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
-    var VER = '?v=26w53v';
+    var VER = '?v=26w53w';
 
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
@@ -35,7 +35,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=26w53v';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=26w53w';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -50,7 +50,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=26w53v';
+        l.href = CSS_PATH + '?v=26w53w';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -262,7 +262,7 @@
             if (!left) return resolve();
             list.forEach(function (f) {
                 var s = document.createElement('script');
-                s.src = JS_PATH + f + '?v=26w53v';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+                s.src = JS_PATH + f + '?v=26w53w';  /* 版本号：避免浏览器拿旧的缓存脚本 */
                 s.async = false;
                 function step(ok) {
                     if (failed) return;
@@ -444,7 +444,7 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=26w53v';
+    var VER = '?v=26w53w';
 
     var loaded = false;
     var isOpen = false;
@@ -613,7 +613,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tool-shared.css?v=26w53v';
+    var CSS_HREF = 'css/tool-shared.css?v=26w53w';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -665,6 +665,22 @@
         frames().forEach(sync);
     }
     layer.querySelectorAll('iframe').forEach(function (f) { f.addEventListener('load', function () { sync(f); }); });
+
+
+    /* 底栏那行「N utilities available」之前写死成 3，跟卡片数早就对不上了 —— 按实际卡片数写 */
+    (function () {
+        var log = document.querySelector('.tools-log span[data-i18n="3_utilities_available_runs_locally"]');
+        if (!log) return;
+        var n = document.querySelectorAll('#tools-home .tools-card').length;
+        function paint() {
+            var zh = document.documentElement.lang === 'zh' || document.body.dataset.lang === 'zh';
+            log.textContent = (zh ? n + ' 个本地工具 · 全部在浏览器里跑' : n + ' utilities available · Runs locally in your browser');
+        }
+        paint();
+        document.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('.lang-btn, #tools-lang')) setTimeout(paint, 60);
+        });
+    })();
 
     /* ── 视图切换 ── */
     function stopScan() {

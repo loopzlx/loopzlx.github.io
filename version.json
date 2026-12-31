@@ -1,7 +1,14 @@
 {
-  "version": "26w53w",
+  "version": "26w53x",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53x",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "projects 关闭键/新标签移到右上（手机收成图标）；数学工具、CA 证书、反编译工作台三页补齐中英双语，跟随站点语言与主题",
+      "noteEn": "Projects close/new-tab moved to top right (icons on mobile); Math, CA and Decompiler tool pages now fully bilingual and follow site language and theme"
+    },
     {
       "version": "26w53w",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-27",
       "note": "107 的彩蛋改成音乐仓库里那首曲子：中国 IP 走镜像，非中国 IP 直连，四个源自动兜底，页面里不再留音频文件",
       "noteEn": "The 107 decoy now streams from the music repo with the same China-IP mirror rule as the player; no audio file ships with the site"
-    },
-    {
-      "version": "26w52p",
-      "line": "8.2",
-      "date": "2026-12-27",
-      "note": "假按钮现在会真的说话：你被骗了",
-      "noteEn": "The decoy now actually speaks: you have been deceived"
     }
   ],
   "date": "2026-12-12",

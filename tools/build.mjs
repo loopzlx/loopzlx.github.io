@@ -112,6 +112,9 @@ const SEO_PAGES = [
   ['html/tools/desk.html', 'html/tools/desk.html', 'desk'],
   ['html/tools/lan-share.html', 'html/tools/lan-share.html', 'lan-share'],
   ['html/tools/vpn-node-manager.html', 'html/tools/vpn-node-manager.html', 'vpn'],
+  ['html/tools/math.html', 'html/tools/math.html', 'math'],
+  ['html/tools/ca.html', 'html/tools/ca.html', 'ca'],
+  ['html/tools/decompiler.html', 'html/tools/decompiler.html', 'decomp'],
 ];
 function seoHead(s, absUrl, img) {
   const title = (s.match(/<title>([^<]*)<\/title>/) || [, ''])[1];
@@ -179,6 +182,9 @@ const PAGES = [
   ['html/tools/desk.html', 'monthly', '0.3'],
   ['html/tools/lan-share.html', 'monthly', '0.3'],
   ['html/tools/vpn-node-manager.html', 'monthly', '0.3'],
+  ['html/tools/math.html', 'monthly', '0.4'],
+  ['html/tools/ca.html', 'monthly', '0.3'],
+  ['html/tools/decompiler.html', 'monthly', '0.3'],
 ];
 /* 8 个作品详情静态页（由 tools/build-projects.mjs 生成清单） */
 try {

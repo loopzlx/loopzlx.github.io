@@ -1740,7 +1740,7 @@ body.blog-open, body.projects-open, body.glyph-open, body.about-open, body.photo
   transition: border-color .2s ease, color .2s ease;
 }
 .lzx-layer-ext:hover { border-color: var(--primary, #8a2be2); color: var(--primary, #8a2be2); }
-#blog-layer .lzx-layer-ext, #projects-layer .lzx-layer-ext { right: 98px; bottom: 16px; }
+#blog-layer .lzx-layer-ext { right: 98px; bottom: 16px; }
 #about-layer .lzx-layer-ext { top: 11px; right: 92px; bottom: auto; }
 /* 字符引擎顶栏自带一排控件（PNG / 刷新率 / 暂停），新标签页按钮改放画布右下角空白处，不压控件 */
 #glyph-layer .lzx-layer-ext { top: auto; bottom: 42px; right: 16px; }
@@ -4070,8 +4070,11 @@ html.theme-brutal .lzx-pk-mini { border-radius: 0; border-color: #111; }
 .lzx-layer-ext { top: 10px; right: 54px; bottom: auto; padding: 0 11px; }
 #about-layer .lzx-layer-close { top: 10px; right: 12px; bottom: auto; }
 #about-layer .lzx-layer-ext { top: 10px; right: 54px; bottom: auto; }
-#blog-layer .lzx-layer-close, #projects-layer .lzx-layer-close { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 12px; }
-#blog-layer .lzx-layer-ext, #projects-layer .lzx-layer-ext { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 54px; }
+#blog-layer .lzx-layer-close { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 12px; }
+/* projects 照 gamehub 的做法：关闭键固定在右上角 */
+#projects-layer .lzx-layer-close { top: calc(11px + env(safe-area-inset-top, 0px)); right: 12px; bottom: auto; }
+#blog-layer .lzx-layer-ext { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 54px; }
+#projects-layer .lzx-layer-ext { top: calc(11px + env(safe-area-inset-top, 0px)); right: 96px; bottom: auto; }
 
 /* Wiki 覆盖层顶栏 */
 .lzx-wiki-bar {
@@ -4106,7 +4109,10 @@ html.theme-brutal .lzx-wiki-ext, html.theme-brutal .lzx-wiki-x { border-radius: 
   .lzx-layer-close { width: 36px; height: 36px; }
   .lzx-layer-ext { height: 36px; right: 56px; padding: 0 10px; font-size: 10px; }
   #about-layer .lzx-layer-ext { right: 56px; }
-  #blog-layer .lzx-layer-ext, #projects-layer .lzx-layer-ext { right: 56px; }
+  #blog-layer .lzx-layer-ext { right: 56px; }
+  #projects-layer .lzx-layer-ext { right: calc(52px + env(safe-area-inset-right, 0px)); width: 34px; padding: 0; justify-content: center; font-size: 0; }
+  #projects-layer .lzx-layer-ext::before { content: '↗'; font-size: 13px; }
+  #projects-layer .lzx-layer-close { right: calc(10px + env(safe-area-inset-right, 0px)); }
   .lzx-wiki-bar { gap: 6px; padding-left: 12px; }
   .lzx-wiki-ext { height: 32px; padding: 0 8px; font-size: 9.5px; }
   .lzx-wiki-x { width: 32px; height: 32px; }

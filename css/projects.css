@@ -334,3 +334,6 @@ html.theme-brutal .pr-openmode button.is-on { background: #111; color: #ffd60a; 
 
 /* 被主页以 iframe 内嵌打开时：外层已有导航，这里只留内容 */
 body.is-embedded .bl-top { display: none; }
+
+/* 关闭键挪到右上后，给内嵌内容让出顶部空间，别压住第一行标题 */
+body.is-embedded .bl-main { padding-top: max(44px, calc(env(safe-area-inset-top, 0px) + 44px)); }

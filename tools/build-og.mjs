@@ -32,6 +32,9 @@ const PAGES = [
   ['desk', 'TOOLS', 'Desk Tools', 'Everyday small utilities', 'html/tools/desk.html'],
   ['lan-share', 'TOOLS', 'LAN Share', 'Browser-to-browser file transfer', 'html/tools/lan-share.html'],
   ['vpn', 'TOOLS', 'VPN Nodes', 'Subscription parser', 'html/tools/vpn-node-manager.html'],
+  ['math', 'TOOLS', 'Math Lab', 'Calculator, plots and 3D surfaces', 'html/tools/math.html'],
+  ['ca', 'TOOLS', 'CA Certs', 'Root, intermediate and leaf certificates', 'html/tools/ca.html'],
+  ['decomp', 'TOOLS', 'Decompiler', 'JS, Vue, React and Java class', 'html/tools/decompiler.html'],
 ];
 /* 8 个作品详情页各来一张：标题用英文项目名，副题用 kicker + 一句简介 */
 const projSrc = fs.readFileSync(path.join(ROOT, 'js/pages/projects-data.js'), 'utf8');
