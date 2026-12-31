@@ -1,7 +1,14 @@
 {
-  "version": "27w53b",
+  "version": "27w53c",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53c",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "蔚蓝换成 up主 madeline 复刻那套机制：待机招式库（原版 IdleMoves 17 种 · 导演按地形挑，闲着自己耍、一碰键交还）+ 新的合成音效引擎（振荡器与噪声现场合成，跳/墙跳/冲刺/落地/死亡/重生/抓墙/爬跳/羽毛/梦境/入水/草莓/水晶/弹簧/通关全覆盖，音量与开关进设置）；冲刺方向与移动拆成两条线，蹲冲与斜冲按招式走；顺手修掉落地与冲刺双响、死亡无声",
+      "noteEn": "Celeste now runs on the madeline-replica mechanics: the original 17 IdleMoves with a terrain-aware director (it goofs around when you idle and hands control back on any key), plus a new synthesised sound engine (oscillators and noise, covering jump / wall jump / dash / land / death / respawn / grab / climb hop / feather / dream / water / berry / crystal / spring / clear, with volume and toggle in settings). Dash aim is now separate from movement so crouch-dash and diagonals follow the move script; landing and dash no longer double-fire and death is audible again."
+    },
     {
       "version": "27w53b",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "歌单改成三层：ELECTRONIC（PHONK & DARK 23 + SYNTHWAVE 8）/ VOCAL（ANIME / J-POP 5）/ WORKS（CELESTE 21、STRAWBERRY JAM 10、MINECRAFT 2、TOUHOU 3），专辑与同人合集整块不再拆开，游戏原声排到第三段不再打头；唱片架改成按专辑铺 7 张封面，点封面直接跳到那张专辑的位置；起播曲目改按 src 认曲，分组顺序变了也不会串歌",
       "noteEn": "Playlist regrouped into three top-level blocks: ELECTRONIC (PHONK & DARK 23 + SYNTHWAVE 8), VOCAL (ANIME / J-POP 5), WORKS (CELESTE 21, STRAWBERRY JAM 10, MINECRAFT 2, TOUHOU 3). Albums and fan compilations stay intact, and game soundtracks now sit in the third block instead of leading. The record shelf lists one cover per album and jumps straight to it. The resume track is now matched by src, so reordering never lands on the wrong song."
-    },
-    {
-      "version": "26w53b",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "页脚访问量的首屏初始值也改成 —：数字完全来自真实计数，读不到就明说读不到",
-      "noteEn": "The footer counters now start at — instead of a hardcoded baseline"
     }
   ],
   "date": "2026-12-12",

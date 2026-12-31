@@ -57,7 +57,12 @@
         keys: (raw && raw.keys) ? merge(DEFAULT_KEYS, raw.keys) : clone(DEFAULT_KEYS),
         pad: (raw && raw.pad && raw.pad.buttons && raw.pad.buttons.length) ? normPad(raw.pad) : clone(DEFAULT_PAD),
         mods: (raw && raw.mods) ? merge(DEFAULT_MODS, raw.mods) : clone(DEFAULT_MODS),
-        padOn: (raw && raw.padOn !== undefined) ? raw.padOn : null   /* null = 自动判定 */,
+        padOn: (raw && raw.padOn !== undefined) ? raw.padOn : null,   /* null = 自动判定 */
+        /* 声音：开关 + 音量（WebAudio 合成音效，见 celeste-sfx.js） */
+        sfx: (raw && raw.sfx === false) ? false : true,
+        sfxVol: (raw && typeof raw.sfxVol === 'number') ? Math.max(0, Math.min(1, raw.sfxVol)) : 0.6,
+        /* 待机招式：闲着自动演示（IdleMoves），一碰键就交还 */
+        auto: (raw && raw.auto === false) ? false : true,
         label: ACTION_LABEL
     };
 
@@ -100,7 +105,10 @@
 
     S.save = function () {
         try {
-            localStorage.setItem(KEY, JSON.stringify({ keys: S.keys, pad: S.pad, mods: S.mods, padOn: S.padOn }));
+            localStorage.setItem(KEY, JSON.stringify({
+                keys: S.keys, pad: S.pad, mods: S.mods, padOn: S.padOn,
+                sfx: S.sfx, sfxVol: S.sfxVol, auto: S.auto
+            }));
         } catch (e) {}
     };
     /* 回归虚拟摇杆：检测此前默认方向十字布局并迁移回摇杆+动作键。

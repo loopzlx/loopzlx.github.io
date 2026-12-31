@@ -33,7 +33,8 @@
         this.overPB = document.getElementById('cl-over-pb');
         this.overSplits = document.getElementById('cl-over-splits');
         this.sheet = document.getElementById('cl-sheet');
-        this.last = { t: -1, d: -1, b: -1, dash: -1 };
+        this.last = { t: -1, d: -1, b: -1, dash: -1, idle: null };
+        this.idleEl = document.getElementById('cl-idle');
         this.held = {};
         this.editing = false;
         this.bind();
@@ -843,6 +844,35 @@
         bindRange('cl-mod-gravity', 'gravity', 'cl-mod-gravity-v');
         bindRange('cl-mod-runMult', 'runMult', 'cl-mod-run-v');
 
+        /* 声音 / 待机（存在 settings 顶层，不进 mods —— 异变全关时音效也不该被一起关掉） */
+        var sfxOn = document.getElementById('cl-sfx-on');
+        if (sfxOn) {
+            sfxOn.checked = S.sfx !== false;
+            sfxOn.addEventListener('change', function () {
+                S.sfx = sfxOn.checked; S.save();
+                if (self.app.sfx && self.app.sfx.syncSettings) self.app.sfx.syncSettings();
+                self.app.log('CELESTE · 音效 ' + (S.sfx ? '开' : '关'));
+            });
+        }
+        var sfxVol = document.getElementById('cl-sfx-vol'), sfxVolOut = document.getElementById('cl-sfx-vol-v');
+        if (sfxVol) {
+            sfxVol.value = S.sfxVol == null ? 0.6 : S.sfxVol;
+            if (sfxVolOut) sfxVolOut.textContent = Math.round((+sfxVol.value) * 100) + '%';
+            sfxVol.addEventListener('input', function () {
+                S.sfxVol = +sfxVol.value; S.save();
+                if (sfxVolOut) sfxVolOut.textContent = Math.round((+sfxVol.value) * 100) + '%';
+                if (self.app.sfx && self.app.sfx.syncSettings) self.app.sfx.syncSettings();
+            });
+        }
+        var autoOn = document.getElementById('cl-auto');
+        if (autoOn) {
+            autoOn.checked = S.auto !== false;
+            autoOn.addEventListener('change', function () {
+                S.auto = autoOn.checked; S.save();
+                if (!S.auto && Celeste.idle) Celeste.idle.stop();
+            });
+        }
+
         var resetMods = document.getElementById('cl-mod-reset');
         if (resetMods) resetMods.addEventListener('click', function () {
             S.resetMods();
@@ -941,6 +971,16 @@
             this.last.dash = dash;
         }
 
+        /* 待机招式：导演接过方向盘时在左下角报当前招式名 */
+        if (this.idleEl) {
+            var idleName = (Celeste.idle && Celeste.idle.on) ? Celeste.idle.name() : '';
+            if (idleName !== this.last.idle) {
+                this.idleEl.hidden = !idleName;
+                if (idleName) this.idleEl.querySelector('b').textContent = idleName;
+                this.last.idle = idleName;
+            }
+        }
+
         /* 按键显示叠层（速通用，设置里开） */
         if (this.keyEl) {
             var mods = (Celeste.settings && Celeste.settings.mods) || {};
@@ -995,45 +1035,6 @@
         this.overEl.hidden = false;
     };
 
-    /* ---------------- 迷你音效（WebAudio 合成，无外部资源） ---------------- */
-    function Sfx() {
-        this.ctx = null;
-        this.on = true;
-    }
-    Sfx.prototype.ensure = function () {
-        if (!this.ctx) {
-            try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.on = false; }
-        }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-        return this.ctx;
-    };
-    Sfx.prototype.blip = function (freq, dur, type, gain) {
-        if (!this.on) return;
-        var ctx = this.ensure();
-        if (!ctx) return;
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = type || 'square';
-        o.frequency.value = freq;
-        g.gain.value = gain == null ? 0.06 : gain;
-        o.connect(g); g.connect(ctx.destination);
-        var t0 = ctx.currentTime;
-        g.gain.setValueAtTime(g.gain.value, t0);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        o.start(t0); o.stop(t0 + dur);
-    };
-    Sfx.prototype.play = function (name) {
-        switch (name) {
-            case 'jump': this.blip(420, 0.09, 'triangle', 0.05); break;
-            case 'doublejump': this.blip(520, 0.1, 'triangle', 0.05); break;
-            case 'walljump': this.blip(300, 0.1, 'square', 0.05); break;
-            case 'dash': this.blip(700, 0.14, 'sawtooth', 0.04); break;
-            case 'land': this.blip(120, 0.06, 'sine', 0.05); break;
-            case 'death': this.blip(180, 0.25, 'sawtooth', 0.05); break;
-            case 'crystal': this.blip(880, 0.12, 'triangle', 0.05); break;
-            case 'berry': this.blip(1100, 0.16, 'sine', 0.06); break;
-            case 'finish': this.blip(760, 0.4, 'triangle', 0.05); break;
-        }
-    };
-    Celeste.Sfx = Sfx;
+    /* 音效引擎挪到 js/celeste/celeste-sfx.js（振荡器 + 噪声 + 包络合成，音量跟设置） */
     Celeste.UI = UI;
 })();

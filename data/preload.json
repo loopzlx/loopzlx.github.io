@@ -1,5 +1,5 @@
 {
- "generated": "27w53b",
+ "generated": "27w53c",
  "modules": {
   "osu": {
    "files": [
@@ -58,14 +58,16 @@
     "js/celeste/celeste-editor.js",
     "js/celeste/celeste-entities.js",
     "js/celeste/celeste-i18n.js",
+    "js/celeste/celeste-idlemoves.js",
     "js/celeste/celeste-level-1a.js",
     "js/celeste/celeste-level.js",
     "js/celeste/celeste-player.js",
     "js/celeste/celeste-render.js",
     "js/celeste/celeste-settings.js",
+    "js/celeste/celeste-sfx.js",
     "js/celeste/celeste-ui.js"
    ],
-   "bytes": 246486
+   "bytes": 281068
   },
   "tools": {
    "files": [

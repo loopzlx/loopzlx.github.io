@@ -31,6 +31,7 @@
       <div class="cl-frame">
         <canvas id="cl-canvas" width="320" height="180"></canvas>
         <div class="cl-vignette"></div>
+        <div class="cl-idle" id="cl-idle" hidden><i>IDLE</i><b>—</b></div>
 
         <div class="cl-keys" id="cl-keys-hint">
           <span><b>← →</b> 移动</span>
@@ -74,6 +75,7 @@
                 <button type="button" data-tab="keys" class="on">按键</button>
                 <button type="button" data-tab="pad">触屏布局</button>
                 <button type="button" data-tab="mods">MOD</button>
+                <button type="button" data-tab="sound">声音</button>
                 <button type="button" data-tab="level">关卡</button>
               </div>
               <button type="button" class="cl-btn" id="cl-sheet-close">✕</button>
@@ -139,6 +141,14 @@
                   <div class="cl-row"><span>全部关闭即回到原版手感</span>
                     <button type="button" class="cl-btn" id="cl-mod-reset">重置 MOD</button></div>
                 </div>
+              </div>
+
+              <div class="cl-pane" data-pane="sound" hidden>
+                <label class="cl-row"><span>音效（WebAudio 现场合成，不含任何原版音频文件）</span><input type="checkbox" id="cl-sfx-on"></label>
+                <label class="cl-row"><span>音量 <b id="cl-sfx-vol-v">60%</b></span>
+                  <input type="range" id="cl-sfx-vol" min="0" max="1" step="0.05" value="0.6"></label>
+                <label class="cl-row"><span>待机招式（闲着自己耍，一碰键就交还）</span><input type="checkbox" id="cl-auto"></label>
+                <p class="cl-note">音效全部由振荡器 + 噪声现场合成：跳跃是三角波上滑，冲刺是宽带噪声扫频，落地是低频噪声，草莓是三个音的上行。待机招式来自原版 IdleMoves 的 17 种动作（NeutralHop / ChimneyKick / UpDashGrab / Wallbounce / Super / Hyper / Wavedash / WallLadder…），导演按脚下地形挑一个，做完再挑下一个。</p>
               </div>
 
               <div class="cl-pane" data-pane="level" hidden>

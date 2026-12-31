@@ -10,7 +10,13 @@
         '移动': 'Move', '跳': 'Jump', '冲刺': 'Dash', '抓墙': 'Grab', '蹲冲': 'Demo dash',
         '按 PAUSE 或 ESC 继续': 'Press PAUSE or ESC to resume',
         '通关了': 'Level clear', '再来一次': 'Play again', '回到主页': 'Back home',
-        '按键': 'Keys', '触屏布局': 'Touch layout', '关卡': 'Level',
+        '按键': 'Keys', '触屏布局': 'Touch layout', '关卡': 'Level', '声音': 'Sound',
+        '音效（WebAudio 现场合成，不含任何原版音频文件）': 'Sound FX (synthesised live with WebAudio, no original audio files)',
+        '音量': 'Volume',
+        '待机招式（闲着自己耍，一碰键就交还）': 'Idle moves (goofs around when idle, hands control back on any key)',
+        '音效全部由振荡器 + 噪声现场合成：跳跃是三角波上滑，冲刺是宽带噪声扫频，落地是低频噪声，草莓是三个音的上行。待机招式来自原版 IdleMoves 的 17 种动作（NeutralHop / ChimneyKick / UpDashGrab / Wallbounce / Super / Hyper / Wavedash / WallLadder…），导演按脚下地形挑一个，做完再挑下一个。':
+            'Every sound is synthesised from oscillators and noise: a triangle sweep for jumps, a wide-band noise sweep for dashes, a low thump for landings, a three-note rise for strawberries. The idle moves are the 17 routines from the original IdleMoves (NeutralHop / ChimneyKick / UpDashGrab / Wallbounce / Super / Hyper / Wavedash / WallLadder…); the director picks one that fits the terrain, then picks the next.',
+        '异变 · 重力倍率': 'Variant · gravity scale',
         '点「绑定」后按任意键即改键；主键与副键都生效。异变模式不影响原版运动常量。':
             'Click a binding, then press any key. Primary and secondary keys both work. Variants never touch the vanilla motion constants.',
         '左移': 'Left', '右移': 'Right', '上': 'Up', '下 / 蹲': 'Down / crouch', '跳跃': 'Jump',

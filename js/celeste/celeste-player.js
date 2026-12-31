@@ -389,6 +389,11 @@
             this.moveX = inp.x;
         }
         var moveX = this.moveX;
+        /* 冲刺瞄准：默认跟方向键同源，待机招式（或将来别的驱动器）可以单独给 aimX/aimY，
+           原版 Player.Update 里 Aim 与 MoveX 本来就是两条线 */
+        var aimX = (typeof inp.aimX === 'number') ? inp.aimX : moveX;
+        var aimY = (typeof inp.aimY === 'number') ? inp.aimY : moveY;
+        this.aimX = aimX; this.aimY = aimY;      /* ClimbUpdate / swimUpdate 里的冲刺也读这两个 */
 
         /* 地面判定：原版在状态机之前用「脚下 1px 有实心 && Speed.Y>=0」 */
         this.onGround = (this.Speed.y >= 0) && (this.solid(this.x, this.y + this.h, this.w, 1) || this.onewayGround());
@@ -563,7 +568,7 @@
         /* 冲刺 */
         if (this.Dashes > 0 && this.dashCooldownTimer <= 0 && inp.dashPressed) {
             this.dashAttackTimer = 0;
-            this.StartDash(moveX, moveY);
+            this.StartDash(this.aimX, this.aimY);
             return;
         }
 
@@ -916,7 +921,7 @@
         /* 冲刺 */
         if (this.Dashes > 0 && this.dashCooldownTimer <= 0 && inp.dashPressed) {
             this.dashAttackTimer = 0;
-            this.StartDash(moveX, moveY);
+            this.StartDash(this.aimX, this.aimY);
             return;
         }
 
@@ -1103,7 +1108,7 @@
 
         /* 水里也能冲刺 / 抓墙 */
         if (this.Dashes > 0 && this.dashCooldownTimer <= 0 && this.input.dashPressed) {
-            this.StartDash(moveX, moveY);
+            this.StartDash(this.aimX, this.aimY);
             return;
         }
         if (jumpPressed && this.jumpGraceTimer > 0) this.Jump();

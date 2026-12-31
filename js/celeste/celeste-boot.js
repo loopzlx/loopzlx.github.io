@@ -218,6 +218,14 @@
                 touch.jumpPressed = false; touch.dashPressed = false; touch.demoPressed = false;
             }
 
+            /* 待机招式（IdleMoves）：玩家 2 秒没碰任何键，导演接过方向盘自己耍；
+               一有真实按键就交还，所以这里备份一份「用户原始输入」用来判断 */
+            var userInp = {
+                x: frameInput.x, y: frameInput.y, jump: frameInput.jump, grab: frameInput.grab,
+                jumpPressed: frameInput.jumpPressed, dashPressed: frameInput.dashPressed
+            };
+            var idle = window.Celeste && Celeste.idle;
+
             /* 固定步长：一帧里跑 0–4 个 1/60 步，按下类事件只在第一步生效 */
             this.acc += dt;
             var steps = 0;
@@ -230,6 +238,17 @@
                 frameInput.jumpPressed = steps === 0 && presses.jump;
                 frameInput.dashPressed = steps === 0 && presses.dash;
                 frameInput.demoPressed = steps === 0 && presses.demo;
+                if (idle) {
+                    var ia = idle.tick(this.player, this.step, userInp);
+                    if (ia) {
+                        frameInput.x = ia.moveX; frameInput.y = ia.moveY;
+                        frameInput.jump = ia.jumpHeld; frameInput.grab = ia.grabHeld;
+                        frameInput.jumpPressed = ia.jumpPressed; frameInput.dashPressed = ia.dashPressed;
+                        frameInput.aimX = ia.aimX; frameInput.aimY = ia.aimY;
+                    } else {
+                        delete frameInput.aimX; delete frameInput.aimY;
+                    }
+                }
                 this.update(this.step, frameInput);
                 this.acc -= this.step;
                 steps++;
@@ -245,9 +264,16 @@
         var pl = this.player;
 
         if (pl.dead) {
+            if (!this.deathSfxDone) {                 /* 这一条命只响一次 */
+                this.deathSfxDone = true;
+                this.deadHold = 0.55;
+                this.sfx.play('death');
+            }
             this.deadHold -= dt;
             this.particles.update(dt);
             if (this.deadHold <= 0) {
+                this.deathSfxDone = false;
+                this.sfx.play('respawn');
                 this.level.deaths++;
                 this.player.respawn();
                 this.flash = 1;
@@ -296,29 +322,31 @@
             return;
         }
 
-        var wasGround = pl.onGround;
-        var wasDashing = pl.state === 'dash';
         this.level.time += dt;
         pl.update(dt, input);
-        if (pl.state === 'dash' && !wasDashing) this.sfx.play('dash');
+        /* 事件 → 音效：玩家侧事件名见 celeste-player.js 的 events.push */
+        var SFX_OF = {
+            jump: 'jump', super: 'super', superwall: 'superwall', walljump: 'walljump', climbjump: 'climbjump',
+            demodash: 'demodash', dash: 'dash', land: 'land', grab: 'grab', letgo: 'letgo',
+            climbhop: 'climbhop', tired: 'tired', bounce: 'bounce', death: 'death',
+            dreamstart: 'dreamstart', dreamend: 'dreamend', water: 'water',
+            fly: 'fly', flyend: 'flyend', pickup: 'pickup', throw: 'throw'
+        };
         for (var ei = 0; ei < pl.events.length; ei++) {
             var e = pl.events[ei];
-            if (e === 'jump') this.sfx.play('jump');
-            else if (e === 'walljump' || e === 'climbjump') this.sfx.play('walljump');
-            else if (e === 'super' || e === 'superwall') this.sfx.play('doublejump');
+            if (SFX_OF[e]) this.sfx.play(SFX_OF[e]);
         }
         if (pl.dead) {
             this.deadHold = 0.55;
             this.sfx.play('death');
             return;
         }
-        if (pl.onGround && !wasGround && Math.abs(pl.vy) < 1) this.sfx.play('land');
 
         var ev = this.level.update(dt, pl, this.particles);
         for (var i = 0; i < ev.length; i++) {
             if (ev[i] === 'crystal') this.sfx.play('crystal');
             if (ev[i] === 'berry') this.sfx.play('berry');
-            if (ev[i] === 'spring') this.sfx.play('walljump');
+            if (ev[i] === 'spring') this.sfx.play('spring');
             if (ev[i] === 'checkpoint') {
                 this.splits.push({ t: this.level.time, d: this.level.deaths });
                 this.sfx.play('spring');

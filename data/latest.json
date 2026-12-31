@@ -1,7 +1,14 @@
 {
-  "version": "27w53b",
+  "version": "27w53c",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53c",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "蔚蓝换成 up主 madeline 复刻那套机制：待机招式库（原版 IdleMoves 17 种 · 导演按地形挑，闲着自己耍、一碰键交还）+ 新的合成音效引擎（振荡器与噪声现场合成，跳/墙跳/冲刺/落地/死亡/重生/抓墙/爬跳/羽毛/梦境/入水/草莓/水晶/弹簧/通关全覆盖，音量与开关进设置）；冲刺方向与移动拆成两条线，蹲冲与斜冲按招式走；顺手修掉落地与冲刺双响、死亡无声",
+      "noteEn": "Celeste now runs on the madeline-replica mechanics: the original 17 IdleMoves with a terrain-aware director (it goofs around when you idle and hands control back on any key), plus a new synthesised sound engine (oscillators and noise, covering jump / wall jump / dash / land / death / respawn / grab / climb hop / feather / dream / water / berry / crystal / spring / clear, with volume and toggle in settings). Dash aim is now separate from movement so crouch-dash and diagonals follow the move script; landing and dash no longer double-fire and death is audible again."
+    },
     {
       "version": "27w53b",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "Tools 三页工具跟随全站全部 6 套主题：Swiss 纯白、Brutal 米白硬边（零圆角粗黑边）各有专属配色，四套深色主题的底色与面板各自跟随；页面自带的深浅切换按钮与「豆包 AI 生成」下载水印一并删除，站点切主题会联动重绘画布与图表",
       "noteEn": "The three Tools pages now follow all six site themes — Swiss white and Brutal off-white with hard edges get their own palette, and each dark theme supplies its own base and panel colours. Their built-in light/dark toggles and the download watermark are gone, and switching the site theme re-renders canvases and charts."
-    },
-    {
-      "version": "26w53x",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "projects 关闭键/新标签移到右上（手机收成图标）；数学工具、CA 证书、反编译工作台三页补齐中英双语，跟随站点语言与主题",
-      "noteEn": "Projects close/new-tab moved to top right (icons on mobile); Math, CA and Decompiler tool pages now fully bilingual and follow site language and theme"
     }
   ]
 }

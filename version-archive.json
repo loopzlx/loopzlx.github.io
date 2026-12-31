@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53b",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "页脚访问量的首屏初始值也改成 —：数字完全来自真实计数，读不到就明说读不到",
+      "noteEn": "The footer counters now start at — instead of a hardcoded baseline"
+    },
+    {
       "version": "26w53a",
       "line": "8.2",
       "date": "2026-12-31",
