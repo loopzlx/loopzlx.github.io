@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w52d",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "清掉首页残留死代码：打字机与技能雷达对应的 DOM 早已从页面移除，相关脚本和数据一并删除（首屏包 78.0→76.4KB），并新增 npm run build:site 供部署流程只出产物、不重复跑检查",
+      "noteEn": "Dropped dead homepage code: the typing effect and skills radar have no DOM on the page any more, so their scripts and data are gone (core bundle 78.0→76.4KB); added npm run build:site so the deploy job only builds artefacts instead of repeating the checks"
+    },
+    {
       "version": "26w52c",
       "line": "8.2",
       "date": "2026-12-27",

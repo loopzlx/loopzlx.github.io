@@ -1,12 +1,21 @@
-/* index.html 启动动画（原内联脚本，外置以配合 CSP script-src 'self'） */
+/* index.html 启动动画（原内联脚本，外置以配合 CSP script-src 'self'）
+   与 load.html 合并后：这一层只是盖在加载器上的一块门帘，底下的 boot-load.js 早就在并行取字体、
+   core.js 和首页片段了。所以这里不再跳转，动画放完就把自己淡出摘掉。 */
 (function () {
-    /* 同一个标签页里已经看过一次启动动画：直接进站（回访不用再等 1.4s） */
+    var boot = document.getElementById('boot');
+    if (!boot) return;
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* 同一个标签页里已经看过一次：直接不播，把这一层摘掉 */
     try {
-        if (sessionStorage.getItem('lzx.boot.seen') === '1') { location.replace('load.html'); return; }
+        if (sessionStorage.getItem('lzx.boot.seen') === '1') {
+            if (boot.parentNode) boot.parentNode.removeChild(boot);
+            return;
+        }
         sessionStorage.setItem('lzx.boot.seen', '1');
     } catch (e) {}
 
-    var boot = document.getElementById('boot');
     var fill = document.getElementById('boot-fill');
     var pct = document.getElementById('boot-pct');
     var step = document.getElementById('boot-step');
@@ -16,7 +25,7 @@
     function tick() {
         var d = new Date();
         var p = function (n) { return (n < 10 ? '0' : '') + n; };
-        clock.textContent = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + ' UTC';
+        if (clock) clock.textContent = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + ' UTC';
     }
     tick(); setInterval(tick, 1000);
 
@@ -32,35 +41,42 @@
     setText('sp-time', new Date().toLocaleTimeString('en-GB', { hour12: false }));
     setText('sp-mods', String(document.scripts.length) + ' js / 1 css');
 
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var STEPS = [[0, 'initializing'], [26, 'loading fonts'], [54, 'mounting modules'],
                  [78, 'preparing interface'], [99, 'ready']];
-    var t0 = performance.now(), DUR = reduce ? 300 : 560, done = false;
+    var t0 = performance.now(), DUR = reduce ? 200 : 340, done = false;
 
     function go() {
         var p = Math.min(100, (performance.now() - t0) / DUR * 100);
         /* 前段跑得快、尾段收住，读起来像真在加载 */
         var eased = p < 100 ? 100 * (1 - Math.pow(1 - p / 100, 1.7)) : 100;
-        fill.style.width = eased.toFixed(1) + '%';
-        pct.textContent = Math.round(eased) + '%';
-        for (var i = STEPS.length - 1; i >= 0; i--) if (eased >= STEPS[i][0]) { step.textContent = STEPS[i][1]; break; }
+        if (fill) fill.style.width = eased.toFixed(1) + '%';
+        if (pct) pct.textContent = Math.round(eased) + '%';
+        var st = 'ready';
+        for (var i = STEPS.length - 1; i >= 0; i--) if (eased >= STEPS[i][0]) { st = STEPS[i][1]; break; }
+        if (step) step.textContent = st;
         if (p >= 100) { finish(); return; }
         requestAnimationFrame(go);
+    }
+
+    function drop() {
+        if (boot.parentNode) boot.parentNode.removeChild(boot);
     }
 
     function finish() {
         if (done) return; done = true;
         boot.classList.add('done');
-        fill.style.width = '100%';
-        pct.textContent = '100%';
-        step.textContent = 'enter';
+        if (fill) fill.style.width = '100%';
+        if (pct) pct.textContent = '100%';
+        if (step) step.textContent = 'enter';
         setTimeout(function () {
             boot.classList.add('out');
-            setTimeout(function () { window.location.replace('load.html'); }, reduce ? 0 : 260);
-        }, reduce ? 0 : 220);
+            /* 淡出到位就别再拦事件了 */
+            boot.style.pointerEvents = 'none';
+            setTimeout(drop, reduce ? 0 : 180);
+        }, reduce ? 0 : 120);
     }
 
     requestAnimationFrame(go);
-    /* 兜底：任何情况下 4s 必须走 */
-    setTimeout(finish, 4000);
+    /* 兜底：任何情况下 3s 必须走 */
+    setTimeout(finish, 3000);
 })();

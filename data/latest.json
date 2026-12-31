@@ -1,7 +1,14 @@
 {
-  "version": "26w53k",
+  "version": "26w53l",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53l",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "首访少走一段路：原来先进 index 看完 1 秒启动动画、再跳 load.html 才到站，两次导航各付一遍握手；现在 index 本身就是完整入口，动画只是盖在加载器上的一块门帘，底下的首页片段同期在取，动画放完直接透出内容。启动动画 560→340ms，加 preload adaptive.css（它由脚本运行时插入，之前要等首帧后才开下载，实测拖 400ms），照片墙改懒加载低优先级，home.html 取数走缓存。index 改为由 load.html 生成，两页不再各写一份",
+      "noteEn": "One less hop on first visit: index used to play a 1s boot animation then jump to load.html, paying the handshake twice. index is now the full entry itself — the animation is just a curtain over the loader while the home fragment downloads, then it fades out. Boot animation 560→340ms, adaptive.css preloaded (it is injected at runtime, so it previously waited for first layout, costing 400ms), gallery images lazy/low-priority, home.html fetched from cache. index is now generated from load.html so the two never drift"
+    },
     {
       "version": "26w53k",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "轻提示条贴回播放条上方（上一版挪太高，飘到社交链接那排上了）",
       "noteEn": "Toast sits right above the player bar again; last version had it floating over the social links row."
-    },
-    {
-      "version": "26w53i",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "轻提示条位置往上挪一点，别压住页脚那行运行状态；手机端同步收紧字号",
-      "noteEn": "Move the toast up so it no longer sits on the footer status line; smaller type on phones."
     }
   ]
 }

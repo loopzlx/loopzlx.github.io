@@ -8,7 +8,7 @@
 
 | 路径 | 作用 |
 |---|---|
-| `load.html` / `index.html` / `404.html` | 壳页面。`load.html` 取 `html/home/home.html` 片段注入；`index.html` 是入口跳转 |
+| `load.html` / `index.html` / `404.html` | 壳页面。`load.html` 取 `html/home/home.html` 片段注入；`index.html` **是生成物**（= load.html + 启动动画层），由 `node tools/build-index.mjs` 产出，构建时自动跑，别手改 |
 | `html/<模块>/` | 各模块 HTML 片段：`home` 主页 + Tools 覆盖层结构、`gamehub`、`osu`、`celeste`、`tools/*`（三个独立 iframe 小工具）、`wiki/`（中英文独立整页） |
 | `js/app/` | 主站逻辑：`main.js`（主页/命令面板/主题/`UI_TEXT` 字典）、`effects.js`（滚动、播放器显隐、低功耗）、`achievements.js`、`audio-player.js`（歌单在文件顶部 `playlists`：一级三块 `ELECTRONIC` / `VOCAL` / `WORKS`，下面用 `folders` 挂专辑；**单张专辑/同人合集必须整块保留，不要拆到不同区块里，游戏原声不排第一块**；组标题的 `active-group` 只在真的开播后标到当前曲目所属组，渲染时不要给第一组预置高亮）、`savecode.js`（存档码 `LZXTool`）、`qr.js`、`adaptive.js`（自适应层，见 §14） |
 | `js/tools/tool-i18n.js` | 工具页双语层（见 §15）：按文件名选字典 + `TP()` / `TP.set()` |
@@ -175,3 +175,11 @@ npm run release -- --note "中文说明" --noteEn "English note"   # 默认快�
 - 图标是自建 SVG 子集（`tools/icons/src/*.svg` → `css/icons.css`）：JS 里动态换图标名之前，先确认该文件存在，否则按钮会渲染成空白。
 - 播放器的键位（Space / ← → / ↑ ↓ / M / R / S）只属于播放器；`R`、`S` 在 `GameHubWarp.isOpen()` 为真时一律让路给游戏。新增键位要同步 `window.LZX_KEYS_PLAYER`，`?` 面板会自动带上。
 - 页脚计数只显示真实值：接口 3 秒拿不到就退回上一次读到的真实数字，title 加 `· cached` 说明不是本次实时；不要给「没数据」和「还没回来」用同一个符号。
+
+## 首屏链路约定（2026-12-31）
+- `index.html` 由 `tools/build-index.mjs` 从 `load.html` + `tools/index-boot.{css,html}` 生成，是单一真源：改 head、preload、加载器结构一律改 `load.html`，构建会自动重生成 index；手改 `index.html` 下次构建就被覆盖。
+- 首访不再两次导航：`index.html` 里启动动画（`boot-index.js`，约 0.34s 播完 + 0.12s 收起）只是盖在加载器上的一层门帘，底下的 `boot-load.js` 同时就在取首页片段，动画结束自己淡出摘掉；`sessionStorage['lzx.boot.seen']` 为 1 时这一层直接不播。
+- `load.html` 仍是完整入口（旧链接、本地测试、perf-audit 都走它），两页内容必须一致 —— 这正是改成生成的原因。
+- 首屏资源按这个顺序加：字体 / `core.js` / `loaders.js` 走 `preload`/`prefetch`；`adaptive.css` 由 JS 运行时插入，所以必须单独 `preload`，否则要等首次布局才开下载（实测拖 400ms）。照片墙一律 `loading="lazy" decoding="async" fetchpriority="low"`。
+- `tools/perf-audit.py` 的 home 用例测的是 `index.html`（真入口），不是 `load.html`。
+

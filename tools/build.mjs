@@ -6,6 +6,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/* 0) index.html 是生成物（= load.html + 启动层），先重生成，后面的 ?v / canonical 补丁再统一拍上去 */
+{
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(process.execPath, [path.join(ROOT, 'tools/build-index.mjs')], { stdio: 'inherit' });
+}
+
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
 const VERSION = CFG.version;
 

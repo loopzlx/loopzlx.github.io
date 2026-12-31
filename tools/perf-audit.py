@@ -22,7 +22,7 @@ LCP_MOBILE = float(os.environ.get("PERF_LCP_MOBILE", "2000"))
 CLS_MAX = float(os.environ.get("PERF_CLS", "0.10"))
 
 PAGES = [
-    ("home", "load.html", 2300),
+    ("home", "index.html", 2300),
     ("blog", "blog/index.html", 1700),
     ("photos", "html/photos/index.html", 1800),
     ("wiki", "html/wiki/wiki.html", 1600),
