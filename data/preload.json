@@ -1,5 +1,5 @@
 {
- "generated": "26w53x",
+ "generated": "27w53a",
  "modules": {
   "osu": {
    "files": [
@@ -109,7 +109,7 @@
     "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 1515384
+   "bytes": 1288965
   },
   "glyph": {
    "files": [

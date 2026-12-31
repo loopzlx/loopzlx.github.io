@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53x",
+    "version": "27w53a",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "projects 关闭键/新标签移到右上（手机收成图标）；数学工具、CA 证书、反编译工作台三页补齐中英双语，跟随站点语言与主题",
-    "noteEn": "Projects close/new-tab moved to top right (icons on mobile); Math, CA and Decompiler tool pages now fully bilingual and follow site language and theme"
+    "note": "Tools 三页工具跟随全站全部 6 套主题：Swiss 纯白、Brutal 米白硬边（零圆角粗黑边）各有专属配色，四套深色主题的底色与面板各自跟随；页面自带的深浅切换按钮与「豆包 AI 生成」下载水印一并删除，站点切主题会联动重绘画布与图表",
+    "noteEn": "The three Tools pages now follow all six site themes — Swiss white and Brutal off-white with hard edges get their own palette, and each dark theme supplies its own base and panel colours. Their built-in light/dark toggles and the download watermark are gone, and switching the site theme re-renders canvases and charts."
   }
 }

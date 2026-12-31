@@ -14,8 +14,8 @@
     var layer = document.getElementById('tools-layer');
     if (!layer) return;
 
-    var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tool-shared.css?v=26w53x';
+    var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper', 'theme-brutal', 'theme-sneaker'];
+    var CSS_HREF = 'css/tool-shared.css?v=27w53a';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -39,9 +39,10 @@
         return cssReady;
     }
     function lang() { try { return localStorage.getItem('lzx.lang') === 'zh' ? 'zh' : 'en'; } catch (e) { return 'en'; } }
+    /* 只认 html 上真实存在的 theme-* 类：以后再加主题也不会漏映射 */
     function theme() {
-        for (var i = 0; i < THEMES.length; i++) if (document.documentElement.classList.contains(THEMES[i])) return THEMES[i];
-        return 'theme-cyber';
+        var m = /theme-[a-z-]+/.exec(document.documentElement.className || '');
+        return m ? m[0] : 'theme-cyber';
     }
 
     /* ── 向 iframe 同步主题 / 语言 ── */

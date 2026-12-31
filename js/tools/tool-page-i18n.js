@@ -435,11 +435,30 @@
 
     window.addEventListener('message', function (e) {
         var d = e.data || {};
+        if (d.type === 'lzx-vpn-site-palette') document.documentElement.setAttribute('data-lzx-theme', d.theme || '');
         if (d.type === 'lzx-vpn-lang') setLang(d.lang);
         if (d.type === 'lzx-tool-lang') setLang(d.lang);
     });
     window.addEventListener('storage', function (e) { if (e.key === KEY) setLang(e.newValue); });
     window.addEventListener('lzx-language-change', function () { try { setLang(localStorage.getItem(KEY)); } catch (err) {} });
+
+
+    /* ---------- 站点主题皮肤 ----------
+       三个工具页各自带 light / dark 两套配色（由页内 bridge 按站点主题切），
+       这里补上主题之间的差异：Swiss（纯白硬边）与 Brutal（米白 + 粗黑边 + 零圆角）。
+       —— 只写各页已有的变量名，不碰结构，独立打开时不生效。 */
+    var SKIN = [
+        'html[data-lzx-theme="theme-paper"]{--bg:#fff;--panel:#fff;--card:#fff;--field:#f6f7f9;--bg2:#f6f7f9;--line:rgba(10,10,10,.14)}',
+        'html[data-lzx-theme="theme-brutal"]{--bg:#f5f3ee;--panel:#fffdf7;--card:#fffdf7;--field:#f1eee6;--bg2:#efece4;--panel2:#fffdf7;--panel3:#ece8df;--sel:#ece8df;--line:#111}',
+        'html[data-lzx-theme="theme-brutal"] :is(body,.card,.panel,[class*="card"],[class*="panel"],pre,code,button,input,select,textarea){border-radius:0!important}',
+        'html[data-lzx-theme="theme-brutal"] :is(body,.card,.panel,[class*="card"],[class*="panel"],button,input,select,textarea){border-color:#111!important}'
+    ].join('\n');
+    (function injectSkin() {
+        var st = document.createElement('style');
+        st.id = 'lzx-tool-skin';
+        st.textContent = SKIN;
+        (document.head || document.documentElement).appendChild(st);
+    })();
 
     window.ToolPageI18n = { apply: apply, setLang: setLang, dict: TABLE };
 })();

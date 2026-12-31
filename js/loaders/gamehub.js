@@ -28,7 +28,7 @@
             if (!left) return resolve();
             list.forEach(function (f) {
                 var s = document.createElement('script');
-                s.src = JS_PATH + f + '?v=26w53x';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+                s.src = JS_PATH + f + '?v=27w53a';  /* 版本号：避免浏览器拿旧的缓存脚本 */
                 s.async = false;
                 function step(ok) {
                     if (failed) return;

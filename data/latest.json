@@ -1,7 +1,14 @@
 {
-  "version": "26w53x",
+  "version": "27w53a",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53a",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "Tools 三页工具跟随全站全部 6 套主题：Swiss 纯白、Brutal 米白硬边（零圆角粗黑边）各有专属配色，四套深色主题的底色与面板各自跟随；页面自带的深浅切换按钮与「豆包 AI 生成」下载水印一并删除，站点切主题会联动重绘画布与图表",
+      "noteEn": "The three Tools pages now follow all six site themes — Swiss white and Brutal off-white with hard edges get their own palette, and each dark theme supplies its own base and panel colours. Their built-in light/dark toggles and the download watermark are gone, and switching the site theme re-renders canvases and charts."
+    },
     {
       "version": "26w53x",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "WASM 街机的左栏面板改成高度随内容：原来被拉满整列，下面拖着一大片空白，现在贴住自己的内容，右侧舞台独占整列高度",
       "noteEn": "The WASM loader's left panel now hugs its content instead of stretching to the full column height, so the empty block under the notes is gone and the stage owns the full column"
-    },
-    {
-      "version": "26w53v",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "作品页改成站内内嵌打开：More 菜单的 All Projects、终端 /projects、首页作品卡都在当前窗口里展开（同源 iframe，重复顶栏自动隐藏），右下角留「New tab ↗」给想新开标签的；贪吃蛇棋盘按 dvh 计算并给工具栏抬高层级，手机地址栏伸缩时棋盘不再被裁，暂停 / 重开 / PLAY AGAIN 都点得动；WASM 街机删掉自带 PvZ 预设和全部渐变装饰，只剩贴 URL 与拖 zip 两件事；Blog 手机顶栏压回单行、后台入口收起，新增常驻悬浮回顶，文章首屏间距收紧",
-      "noteEn": "Projects now open in-page: the More menu entry, the terminal /projects command and the home card all mount a same-origin iframe overlay whose own top bar hides itself, with a New tab shortcut kept in the corner. The snake board sizes off dvh and the toolbar got its own stacking layer, so the board is no longer clipped when mobile browser chrome resizes and pause / restart / PLAY AGAIN all respond. The WASM loader drops the bundled PvZ preset and every gradient decoration, leaving just URL and zip. On phones the blog header fits one row again, a persistent back-to-top button appears while reading, and the article header is tightened"
     }
   ]
 }

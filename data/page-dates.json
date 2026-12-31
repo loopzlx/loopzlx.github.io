@@ -1,7 +1,7 @@
 {
   "": {
     "d": "2026-12-31",
-    "h": "9b3d1c05e6dde6dd-5cc0c4fe82e5b553"
+    "h": "9ef083d027ff0d3f-219c1f2e7dfee309"
   },
   "blog/": {
     "d": "2026-12-31",
@@ -101,14 +101,14 @@
   },
   "html/tools/math.html": {
     "d": "2026-12-31",
-    "h": "e562ba91aeb420f9"
+    "h": "6f8ab331f5e4c912"
   },
   "html/tools/ca.html": {
     "d": "2026-12-31",
-    "h": "785fda707cd58ab2"
+    "h": "103bc0c5ed1645e2"
   },
   "html/tools/decompiler.html": {
     "d": "2026-12-31",
-    "h": "6113664006a76da3"
+    "h": "8f153f1cbc5ac993"
   }
 }
