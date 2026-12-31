@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53n",
+    "version": "26w53o",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "首屏主包再瘦 11KB：⌘K 命令面板和 GitHub 登录中心从 core.js 挪到首帧之后空闲时加载的 deferred 包（core 86.8→75.7KB gzip，实测 ⌘K、/play、存档码登录都照常）。顺带把首屏包预算收紧到 80KB，防止以后又悄悄塞回来；博客回归里那条等缓存的断言放宽到 9 秒，免得 CI 慢机器上偶发红",
-    "noteEn": "First-screen bundle 11KB lighter: the ⌘K command palette and the GitHub sign-in center moved from core.js into the deferred bundle that loads when the browser is idle (core 86.8→75.7KB gzip), with ⌘K, /play and sign-in still working. The core budget is now capped at 80KB so it cannot quietly grow back, and one cache-wait assertion in the blog suite got a longer timeout to stop false reds on slow CI machines"
+    "note": "把九条 preload/prefetch 全部提到主题脚本之前：link 不阻塞解析，浏览器一解析到就开始下载，不用等 theme-load.js 那 1KB 往返回来才轮到 CSS（实测这一等就是 400ms）。主题脚本自己、主包、四份 CSS、三份字体现在同时起跑",
+    "noteEn": "All nine preload/prefetch hints moved ahead of the theme script: links do not block parsing, so CSS and bundles start downloading immediately instead of waiting for theme-load.js round trip (measured 400ms). The theme script itself, core bundle, the four CSS files and three fonts now start together"
   }
 }

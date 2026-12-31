@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w52g",
+      "line": "8.2",
+      "date": "2026-12-27",
+      "note": "控制台命令数文案对齐实际值（39 条，含新增的 /vitals）",
+      "noteEn": "Console command count now matches reality (39, including the new /vitals)"
+    },
+    {
       "version": "26w52f",
       "line": "8.2",
       "date": "2026-12-27",
