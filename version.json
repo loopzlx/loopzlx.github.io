@@ -1,7 +1,14 @@
 {
-  "version": "26w53r",
+  "version": "26w53s",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53s",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "首屏再提速：首页片段用 preload as=fetch 提前下载（原先要等 body 末尾脚本），启动脚本同步 preload，index 里的 script 补上 ?v= 避免与 preload 成两个 URL 白下一份；60KB/s 模拟下首屏 4.6s→2.9s",
+      "noteEn": "Second pass on the landing-page critical path: the home fragment is now fetched via preload as=fetch (it used to wait for the bottom-of-body script), the boot scripts are preloaded too, and the script tags finally carry ?v= so they stop duplicating the preload. Under a 60KB/s simulation, time to visible content drops from 4.6s to 2.9s"
+    },
     {
       "version": "26w53r",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-27",
       "note": "修两个入口 sw.js 哈希不一致：构建清单会跳过所有点开头目录，Vercel 构建机多出来的 .vercel/project.json 不再混进预缓存，镜像站与主站的 sw.js 恢复一致",
       "noteEn": "Fix the sw.js hash mismatch between entries: the manifest now skips every dot-directory, so Vercel's extra .vercel/project.json no longer enters the precache list"
-    },
-    {
-      "version": "26w52k",
-      "line": "8.2",
-      "date": "2026-12-27",
-      "note": "发布包加自检门禁：必备文件缺失或开发目录（tools/content/docs/tests/blog/worker）混入就直接构建失败；线上巡检新增「发布剪枝」小节，任一入口误暴露源码自动开 Issue；控制台 /status 探测加 3 秒超时，镜像站连不上不再卡住；AGENTS.md 与 SITE.md 不再随站点发布",
-      "noteEn": "Release artefact now self-checks (required files + no dev dirs, fails the build otherwise); uptime check gained a pruning section for both entries; /status probes time out after 3s; AGENTS.md and SITE.md are no longer published"
     }
   ],
   "date": "2026-12-12",

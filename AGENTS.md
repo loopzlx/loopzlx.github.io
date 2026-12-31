@@ -182,6 +182,9 @@ npm run release -- --note "中文说明" --noteEn "English note"   # 默认快�
 - `load.html` 仍是完整入口（旧链接、本地测试、perf-audit 都走它），两页内容必须一致 —— 这正是改成生成的原因。
 - 首屏资源按这个顺序加：字体 / `core.js` / `loaders.js` 走 `preload`/`prefetch`；`adaptive.css` 由 JS 运行时插入，所以必须单独 `preload`，否则要等首次布局才开下载（实测拖 400ms）。照片墙一律 `loading="lazy" decoding="async" fetchpriority="low"`。
 - `tools/perf-audit.py` 的 home 用例测的是 `index.html`（真入口），不是 `load.html`。
+- 首屏有三样东西必须用 `preload` 抢在解析到它们之前开下，否则慢网下白等：① 首页片段 `html/home/home.html` 用 `as="fetch" crossorigin="anonymous"`（`boot-load.js` 在 body 末尾，等解析到它才发 fetch，实测 60KB/s 下白等 700ms+，preload 后同样的 fetch 直接吃这份）；② `js/app/boot-load.js`、`js/app/boot-index.js` 用 `as="script"`；③ `js/bundles/core.js` 用 `as="script" fetchpriority="high"`。
+- **`index.html` 里的 `<script src>` 必须带 `?v=`**（build-index 写 `?v=0.0.0` 占位，`build.mjs` 随后统一替换）。不带就和 head 里的 preload 是两个 URL，浏览器会白下载一份 —— 这个坑实测在 60KB/s 下多花 600ms。
+- 首屏关键路径的口径（60KB/s + 300ms RTT 模拟）：26w53q 约 4.88s → 内联 critical 后 4.61s → 加片段 preload 3.14s → 再把启动脚本 preload 与 `?v=` 对齐后 **2.93s**。要复测就用 `_site/index.html`（旧版）当 baseline 对比，别拿缓存后的第二次导航当样本。
 
 ## 样式加载约定（2026-12-31）
 - 首屏样式只有一份：`css/fonts.css` + `css/style.css` + `css/icons.css` 按此顺序由 `tools/build-css.mjs` 拼成 `css/app.css`（`npm run build` 第 0 步自动跑）。**改样式改这三份源文件，不要直接改 `app.css`**，下次构建就覆盖。

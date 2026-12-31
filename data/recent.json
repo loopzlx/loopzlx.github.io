@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53r",
+    "version": "26w53s",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "首屏关键 CSS 内联：首页只内联实际用到的规则子集（css/critical.css，8 主题+4 种面板交互态采集），app.css/tailwind 退成 preload 在首帧后补齐，首屏不用等那 71KB 往返；critical 由 npm run build:critical 本地生成",
-    "noteEn": "Inline critical CSS on the landing page: only the rules the home page actually uses are inlined (css/critical.css, sampled across 8 themes and 4 open-overlay states); app.css and tailwind become preloads applied right after first paint, so the landing page no longer waits on that 71KB round-trip. Regenerate with npm run build:critical"
+    "note": "首屏再提速：首页片段用 preload as=fetch 提前下载（原先要等 body 末尾脚本），启动脚本同步 preload，index 里的 script 补上 ?v= 避免与 preload 成两个 URL 白下一份；60KB/s 模拟下首屏 4.6s→2.9s",
+    "noteEn": "Second pass on the landing-page critical path: the home fragment is now fetched via preload as=fetch (it used to wait for the bottom-of-body script), the boot scripts are preloaded too, and the script tags finally carry ?v= so they stop duplicating the preload. Under a 60KB/s simulation, time to visible content drops from 4.6s to 2.9s"
   }
 }

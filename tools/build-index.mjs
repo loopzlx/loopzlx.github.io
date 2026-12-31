@@ -36,9 +36,10 @@ if (critical && critical.trim()) {
     head = head.replace(new RegExp('<link rel="preload" as="style" href="css/tailwind\\.local\\.css[^"]*">', 'g'),
       (m) => m.replace('<link ', '<link data-lzx-defer-css '));
   }
-  // 内联块放在原 app.css 的位置（层叠顺序：critical 在前，全量 app.css 到位后覆盖）
-  head = head.replace('<link rel="preload" as="style" href="css/adaptive.css',
-    '<style id="lzx-critical">\n' + critical.trim() + '\n</style>\n<link rel="preload" as="style" href="css/adaptive.css');
+  /* 内联块放 head 末尾：head 里所有 preload 先被解析到（浏览器一看到就开下载），
+     样式表顺序也不受影响——app.css 之后由 JS 激活时插在自己的 preload 位置，仍排在 critical 之前，
+     而 critical 是它的子集、声明相同，覆盖方向不影响结果。 */
+  head = head.replace('</head>', '<style id="lzx-critical">\n' + critical.trim() + '\n</style>\n</head>');
 }
 
 const styleM = load.match(/<\/head>\s*<style>\n([\s\S]*?)<\/style>\s*<body>/);
@@ -63,8 +64,10 @@ const out = [
   '  <span class="lzx-skel-sr">Loading</span>',
   '</div>',
   bootDom,
-  '<script src="js/app/boot-load.js"></script>',
-  '<script src="js/app/boot-index.js"></script>',
+  /* 带 ?v= 占位（build.mjs 随后统一替换成真实版本）：不带的话和 head 里的 preload 是两个 URL，
+     浏览器会白下载一份（实测慢网多花 600ms 以上）。 */
+  '<script src="js/app/boot-load.js?v=0.0.0"></script>',
+  '<script src="js/app/boot-index.js?v=0.0.0"></script>',
   '</body>',
   '</html>',
   '',
