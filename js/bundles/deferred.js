@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v26w53a — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v26w53b — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js */
 /* ==== js/app/stats.js ==== */
 /* 访问量：只显示真实计数，不写 cookie、不加载第三方统计脚本、不造数。

@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53a",
+    "version": "26w53b",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "GameHub/Celeste 的 BOOTING 改成并行加载（8 个模块一次发），移动端空闲预取样式；访问量只显示真实计数不再造数；音乐刷新/切页后接着播，锁屏可控制",
-    "noteEn": "Overlay boot now loads modules in parallel with idle CSS prefetch; hit counter shows real values only; the player resumes after reload and reports to the lock screen"
+    "note": "页脚访问量的首屏初始值也改成 —：数字完全来自真实计数，读不到就明说读不到",
+    "noteEn": "The footer counters now start at — instead of a hardcoded baseline"
   }
 }

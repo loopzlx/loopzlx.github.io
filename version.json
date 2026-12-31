@@ -1,7 +1,14 @@
 {
-  "version": "26w53a",
+  "version": "26w53b",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53b",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "页脚访问量的首屏初始值也改成 —：数字完全来自真实计数，读不到就明说读不到",
+      "noteEn": "The footer counters now start at — instead of a hardcoded baseline"
+    },
     {
       "version": "26w53a",
       "line": "8.2",
@@ -163,12 +170,6 @@
       "date": "2026-12-26",
       "note": "主壳 CSP 去 unsafe-inline、版本号改 semver 并归档日志、CI 复用构建产物、Pages 改 Actions 部署、wiki 源码外置懒加载、博客降 CLS、评论只读提示",
       "noteEn": "Tighten main-shell CSP, semver with archived changelog, reuse CI build artifacts, deploy Pages via Actions, slim wiki, lower blog CLS, read-only comment hint"
-    },
-    {
-      "version": "7.93.95",
-      "date": "2026-12-26",
-      "note": "主壳页补齐 CSP、Actions 升级到 v7 与 Node 22、新增 MIT LICENSE、统一主站文档",
-      "noteEn": "Add CSP to main shell pages, upgrade Actions to v7 and Node 22, add MIT LICENSE, unify primary-site docs"
     }
   ],
   "date": "2026-12-12",
