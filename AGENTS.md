@@ -184,6 +184,7 @@ npm run release -- --note "中文说明" --noteEn "English note"   # 默认快�
 - `tools/perf-audit.py` 的 home 用例测的是 `index.html`（真入口），不是 `load.html`。
 - 首屏有三样东西必须用 `preload` 抢在解析到它们之前开下，否则慢网下白等：① 首页片段 `html/home/home.html` 用 `as="fetch" crossorigin="anonymous"`（`boot-load.js` 在 body 末尾，等解析到它才发 fetch，实测 60KB/s 下白等 700ms+，preload 后同样的 fetch 直接吃这份）；② `js/app/boot-load.js`、`js/app/boot-index.js` 用 `as="script"`；③ `js/bundles/core.js` 用 `as="script" fetchpriority="high"`。
 - **`index.html` 里的 `<script src>` 必须带 `?v=`**（build-index 写 `?v=0.0.0` 占位，`build.mjs` 随后统一替换）。不带就和 head 里的 preload 是两个 URL，浏览器会白下载一份 —— 这个坑实测在 60KB/s 下多花 600ms。
+- **critical 只是「首页采集时用到的」规则子集**：运行时才出现的样式（切模式后的 repeat / shuffle、滚动才出现的播放器控件图标等）内联态会丢掉，只剩 icons 基础规则的 `background: transparent` → 图标整片空白。`tools/build-critical.py` 会在末尾补一条 `i.fas…{background-color:currentColor}` 兜底，`css/style.css` 里也有同款高特异性规则，别再删。图标写法统一是 mask + `background-color: currentColor`，新增图标不要改成 `background-image`，否则又会被兜底规则染色。
 - 首屏关键路径的口径（60KB/s + 300ms RTT 模拟）：26w53q 约 4.88s → 内联 critical 后 4.61s → 加片段 preload 3.14s → 再把启动脚本 preload 与 `?v=` 对齐后 **2.93s**。要复测就用 `_site/index.html`（旧版）当 baseline 对比，别拿缓存后的第二次导航当样本。
 
 ## 样式加载约定（2026-12-31）

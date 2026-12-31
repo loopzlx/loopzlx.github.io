@@ -1,7 +1,14 @@
 {
-  "version": "26w53s",
+  "version": "26w53t",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53t",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "修图标不可见：首页内联的关键 CSS 只是采集到的规则子集，切模式后才出现的 repeat/shuffle 和上一首按钮只剩 transparent 背景，图标整片空白；补高特异性兜底并写进 critical 生成器。顺序播放的箭头换成实心（原来 24px 描边缩到 10px 几乎看不见），单曲循环角标加重",
+      "noteEn": "Fix invisible icons: the inlined landing-page CSS is only the subset of rules collected at build time, so icons that appear later (repeat / shuffle, the previous-track button) were left with a transparent background and rendered blank. Added a high-specificity fallback and baked it into the critical-CSS generator; the in-order arrow is now solid instead of a 24px stroked glyph shrunk to 10px, and the repeat-one badge got weight"
+    },
     {
       "version": "26w53s",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "首屏关键 CSS 内联：首页只内联实际用到的规则子集（css/critical.css，8 主题+4 种面板交互态采集），app.css/tailwind 退成 preload 在首帧后补齐，首屏不用等那 71KB 往返；critical 由 npm run build:critical 本地生成",
       "noteEn": "Inline critical CSS on the landing page: only the rules the home page actually uses are inlined (css/critical.css, sampled across 8 themes and 4 open-overlay states); app.css and tailwind become preloads applied right after first paint, so the landing page no longer waits on that 71KB round-trip. Regenerate with npm run build:critical"
-    },
-    {
-      "version": "26w53q",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "首屏样式合并成单文件 css/app.css（fonts+style+icons），全站 43 个页面改用一条带内容哈希的链接：首屏少 2 个往返、样式改一处全站生效、内容不变就不换缓存串；预缓存同步排除合并源",
-      "noteEn": "Merged first-paint CSS into a single css/app.css (fonts + style + icons), referenced site-wide by one content-hashed link: two fewer round-trips on first paint, one place to edit for site-wide styles, and a cache string that only changes when the content does; merged sources dropped from the precache"
     }
   ]
 }

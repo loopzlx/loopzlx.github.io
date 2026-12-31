@@ -211,8 +211,15 @@ def main():
         % (sha10(os.path.join(ROOT, "css/app.css")), sha10(os.path.join(ROOT, "css/tailwind.local.css")))
     )
     path = os.path.join(ROOT, "css/critical.css")
+    # critical 只是「首页采集时用到的规则」子集：动态切换后才出现的图标（repeat / shuffle / backward-step 等）
+    # 在这里只剩 icons 基础规则的 background: transparent，图标会整片空白（模式按钮就是这么"没图标"的）。
+    # 末尾补一条高特异性兜底，保证内联状态下所有图标都有颜色，不依赖单条图标规则是否被采集。
+    safe_tail = (
+        "\n/* 图标兜底：见 tools/build-critical.py 注释 */\n"
+        "i.fas, i.fa, i.fab, i.fa-solid, i.fa-brands { background-color: currentColor; }\n"
+    )
     with open(path, "w") as f:
-        f.write(header + out["css"] + "\n")
+        f.write(header + out["css"] + safe_tail)
     raw = os.path.getsize(path)
     gz = len(gzip.compress(open(path, "rb").read(), 9))
     print("→ css/critical.css %.1fKB raw · %.1fKB gz · 保留 %d/%d 条 · v=%s"
