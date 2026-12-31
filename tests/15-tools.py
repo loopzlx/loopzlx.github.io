@@ -15,7 +15,13 @@ async def main():
         check("closed layer is invisible", await pg.evaluate("getComputedStyle(document.getElementById('tools-layer')).visibility") == "hidden")
         await pg.click("#more-btn"); await pg.click("#more-panel [data-tools-open]"); await pg.wait_for_timeout(600)
         check("hub opens", await pg.evaluate("document.body.classList.contains('tools-open')"))
-        check("12 cards", await pg.locator(".tools-card").count() == 12)
+        n = await pg.locator(".tools-card").count()
+        check("cards >= 12", n >= 12)
+        # 数学 / CA 证书 / 反编译三个单文件工具必须都露在面板上（26w53x 起）
+        present = []
+        for t in ("math", "ca", "decomp"):
+            present.append(await pg.locator('.tools-card[data-tool=' + t + ']').count() == 1)
+        check("math+ca+decomp cards", all(present))
         await pg.click(".tools-card[data-tool=share]"); await pg.wait_for_timeout(800)
         check("iframe loaded lazily", "lan-share.html" in await pg.evaluate("document.getElementById('share-frame').src"))
         check("vpn iframe still blank", await pg.evaluate("document.getElementById('vpn-frame').getAttribute('src')") == "about:blank")
