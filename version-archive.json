@@ -1,6 +1,12 @@
 {
   "changelog": [
     {
+      "version": "7.93.94",
+      "date": "2026-12-26",
+      "note": "新增四篇博客：⌘K 拼音搜索与打分、osu 判定单测、SW 三档缓存与更新提示、工具页双语字典",
+      "noteEn": "Four new posts: cmdk pinyin search, osu judgement tests, SW caches, tool i18n dict"
+    },
+    {
       "version": "7.93.93",
       "date": "2026-12-26",
       "note": "用例不再硬编码文章篇数（改为读 posts.json 现算），首页双语用例跟随 PORT",

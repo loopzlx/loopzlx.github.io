@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w52q — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w53a — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。

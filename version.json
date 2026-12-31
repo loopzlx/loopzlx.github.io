@@ -1,7 +1,14 @@
 {
-  "version": "26w52q",
+  "version": "26w53a",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53a",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "GameHub/Celeste 的 BOOTING 改成并行加载（8 个模块一次发），移动端空闲预取样式；访问量只显示真实计数不再造数；音乐刷新/切页后接着播，锁屏可控制",
+      "noteEn": "Overlay boot now loads modules in parallel with idle CSS prefetch; hit counter shows real values only; the player resumes after reload and reports to the lock screen"
+    },
     {
       "version": "26w52q",
       "line": "8.2",
@@ -162,12 +169,6 @@
       "date": "2026-12-26",
       "note": "主壳页补齐 CSP、Actions 升级到 v7 与 Node 22、新增 MIT LICENSE、统一主站文档",
       "noteEn": "Add CSP to main shell pages, upgrade Actions to v7 and Node 22, add MIT LICENSE, unify primary-site docs"
-    },
-    {
-      "version": "7.93.94",
-      "date": "2026-12-26",
-      "note": "新增四篇博客：⌘K 拼音搜索与打分、osu 判定单测、SW 三档缓存与更新提示、工具页双语字典",
-      "noteEn": "Four new posts: cmdk pinyin search, osu judgement tests, SW caches, tool i18n dict"
     }
   ],
   "date": "2026-12-12",

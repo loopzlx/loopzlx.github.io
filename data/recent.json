@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w52q",
+    "version": "26w53a",
     "line": "8.2",
-    "date": "2026-12-27",
-    "note": "107 的彩蛋改成音乐仓库里那首曲子：中国 IP 走镜像，非中国 IP 直连，四个源自动兜底，页面里不再留音频文件",
-    "noteEn": "The 107 decoy now streams from the music repo with the same China-IP mirror rule as the player; no audio file ships with the site"
+    "date": "2026-12-31",
+    "note": "GameHub/Celeste 的 BOOTING 改成并行加载（8 个模块一次发），移动端空闲预取样式；访问量只显示真实计数不再造数；音乐刷新/切页后接着播，锁屏可控制",
+    "noteEn": "Overlay boot now loads modules in parallel with idle CSS prefetch; hit counter shows real values only; the player resumes after reload and reports to the lock screen"
   }
 }
