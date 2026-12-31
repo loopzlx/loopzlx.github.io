@@ -1,6 +1,12 @@
 {
   "changelog": [
     {
+      "version": "8.2.1",
+      "date": "2026-12-27",
+      "note": "照片墙手机版重排：横向拖动松手自动吸附到列边界，不再停在半列露出三块不等宽残段；顶部加暗角渐隐，返回键移到左上角，底部收成一行筛选 + 右下计数",
+      "noteEn": "Mobile photo wall: snap to column edges after a drag (no more half-column slivers), soft top fade, back button moved to the top-left, bottom HUD collapsed to one filter row plus a bottom-right counter"
+    },
+    {
       "version": "8.2.0",
       "date": "2026-12-26",
       "note": "博客阅读量改用 abacus 按文章计数（修复 /api/views 404），站点访问量 gh 与 Vercel 分开统计",

@@ -1,7 +1,14 @@
 {
-  "version": "26w53f",
+  "version": "26w53g",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53g",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "补一个右箭头图标：上一版顺序播放模式没有对应字形，按钮是空的；现在顺序态显示 →，列表循环是环形箭头，单曲循环在旁边挂 1，随机是交叉箭头，四种状态都能看出来了",
+      "noteEn": "Added the missing right-arrow glyph. The order-play mode had no icon available in the built-in set, so the button rendered blank; it now shows an arrow, with loop, loop-one (with a 1 badge) and shuffle all legible."
+    },
     {
       "version": "26w53f",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "访问次数上万后缩写成 K / M：1000 → 1K、12345 → 12K、1234567 → 1.2M，鼠标停在数字上仍能看到精确值，不再拉出一长串",
       "noteEn": "Visitor counters now shorten past a thousand: 1000 → 1K, 12345 → 12K, 1234567 → 1.2M, with the exact figure kept in the tooltip and in the data attribute."
-    },
-    {
-      "version": "26w53d",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "Minecraft 歌单补 3 首：Far / Strad（C418）、Watcher（Aaron Cherof），192k AAC 托管在音乐仓库；MINECRAFT 变 5 首，全站 75 首",
-      "noteEn": "Three Minecraft tracks added: Far / Strad by C418 and Watcher by Aaron Cherof, 192k AAC in the music repo. MINECRAFT now holds 5, 75 tracks total."
     }
   ]
 }
