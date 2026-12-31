@@ -15,20 +15,22 @@ const BUNDLES = {
     'js/app/rum.js',
     'js/app/ui/achievements.js',
     'js/app/ui/site-nav.js',
-    'js/app/oauth.js',
     'js/app/ui/audio-player.js',
     'js/app/main-repos.js',
     'js/app/main.js',
     'js/app/ui/gallery.js',
-    'js/app/ui/cmdk.js',
   ],
-  /* 首帧用不到：频谱/主题挑submenu/离线小标（effects）+ 存档码面板与自检（savecode） */
+  /* 首帧用不到：登录中心（oauth，只有存档码/评论面板会用）+ 频谱/主题挑 submenu/离线小标（effects）
+     + 存档码面板与自检（savecode）+ ⌘K 命令面板（cmdk，只有按 ⌘K 或 / 时才需要）。
+     oauth 必须排在 savecode 之前：savecode 一执行就会读 window.LZXOAuth。 */
   deferred: [
+    'js/app/oauth.js',
     'js/app/stats.js',
     'js/app/ui/effects.js',
     'js/app/preload.js',
     'js/app/savecode.js',
     'js/app/qch.js',
+    'js/app/ui/cmdk.js',
   ],
   loaders: [
     'js/loaders/osu.js',

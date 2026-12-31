@@ -1,7 +1,14 @@
 {
-  "version": "26w53m",
+  "version": "26w53n",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53n",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "首屏主包再瘦 11KB：⌘K 命令面板和 GitHub 登录中心从 core.js 挪到首帧之后空闲时加载的 deferred 包（core 86.8→75.7KB gzip，实测 ⌘K、/play、存档码登录都照常）。顺带把首屏包预算收紧到 80KB，防止以后又悄悄塞回来；博客回归里那条等缓存的断言放宽到 9 秒，免得 CI 慢机器上偶发红",
+      "noteEn": "First-screen bundle 11KB lighter: the ⌘K command palette and the GitHub sign-in center moved from core.js into the deferred bundle that loads when the browser is idle (core 86.8→75.7KB gzip), with ⌘K, /play and sign-in still working. The core budget is now capped at 80KB so it cannot quietly grow back, and one cache-wait assertion in the blog suite got a longer timeout to stop false reds on slow CI machines"
+    },
     {
       "version": "26w53m",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-27",
       "note": "控制台命令数文案对齐实际值（39 条，含新增的 /vitals）",
       "noteEn": "Console command count now matches reality (39, including the new /vitals)"
-    },
-    {
-      "version": "26w52f",
-      "line": "8.2",
-      "date": "2026-12-27",
-      "note": "新增真实用户性能上报（RUM）：把 LCP / CLS / INP 分桶后计数，只记「落在哪个区间」，不带 URL、UA、Cookie 或任何标识，每会话最多 3 次请求；数据落在站点原有的免注册计数器里，控制台 /vitals 可看本次会话数值 + 全站近似分位数（GH 与 Vercel 分开统计）",
-      "noteEn": "Add real-user monitoring: LCP / CLS / INP are bucketed and counted — only which range they fell into is recorded, with no URL, UA, cookie or identifier, at most three requests per session; the numbers live in the site's existing signup-free counter, and /vitals in the console shows this session plus site-wide approximate percentiles (GitHub Pages and Vercel counted separately)"
     }
   ],
   "date": "2026-12-12",

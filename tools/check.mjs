@@ -40,8 +40,10 @@ for (const [k, v] of [['site', cfg.site], ['comments.oauth.origin', cfg.comments
 
 /* ---- 性能预算：包体积 gzip / Service Worker 预缓存总量（超了直接失败，防止悄悄变胖） ---- */
 const BUDGETS = [
-  ['js/bundles/core.js', 96 * 1024],
-  ['js/bundles/deferred.js', 64 * 1024],
+  /* core 是首屏门禁，卡得比原来紧（96→80）：cmdk / oauth 已经挪到 deferred，别再把首帧用不到的东西塞回来。
+     deferred 只在首帧之后空闲时加载，放宽到 78 换 core 瘦 11KB —— 首屏少这 11KB 才是真收益。 */
+  ['js/bundles/core.js', 80 * 1024],
+  ['js/bundles/deferred.js', 78 * 1024],
   ['js/bundles/loaders.js', 20 * 1024],
 ];
 for (const [f, limit] of BUDGETS) {

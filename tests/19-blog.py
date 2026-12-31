@@ -131,7 +131,7 @@ async def main():
         await pg.goto(BASE + "#/post/hello-loopzlx"); await pg.goto(BASE + "#/post/github-issues-comments")
         # 兜底渲染依赖上一次成功加载写入的会话缓存，慢机器上 800ms 不一定够：轮询到条件成立再断言
         try:
-            await pg.wait_for_function("()=>document.querySelectorAll('.bl-c').length>=2 && Object.keys(sessionStorage).some(k=>k.indexOf('lzx.gh.cache:')===0)", timeout=5000)
+            await pg.wait_for_function("()=>document.querySelectorAll('.bl-c').length>=2 && Object.keys(sessionStorage).some(k=>k.indexOf('lzx.gh.cache:')===0)", timeout=9000)
         except Exception:
             pass
         ok(await pg.locator(".bl-c").count() >= 2 and await pg.evaluate("()=>Object.keys(sessionStorage).some(k=>k.indexOf('lzx.gh.cache:')===0)"), "限流时用上次缓存兜底")

@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "26w53m",
+    "version": "26w53n",
     "line": "8.2",
     "date": "2026-12-31",
-    "note": "首屏门禁松一格：以前要等 loaders.js（音游/游戏中心/蔚蓝/工具的模块包）也回来才算加载完成，慢网下这 11KB 排在队尾，实测把首屏从 2.2s 拖到 3.7s；现在以主页主包 core.js 为准，loaders 退到后台继续下。频谱/存档码/计数那个增强包也从 loaders 之后挪到 core 之后空闲时加载，不再被它拖住",
-    "noteEn": "The first screen no longer waits for the loaders bundle (osu / gamehub / celeste / tools modules): on slow links those 11KB queued last and pushed first paint from 2.2s to 3.7s. core.js is now the gate, loaders keeps downloading in the background, and the deferred bundle (stats, spectrum, save codes) is scheduled off core instead of loaders"
+    "note": "首屏主包再瘦 11KB：⌘K 命令面板和 GitHub 登录中心从 core.js 挪到首帧之后空闲时加载的 deferred 包（core 86.8→75.7KB gzip，实测 ⌘K、/play、存档码登录都照常）。顺带把首屏包预算收紧到 80KB，防止以后又悄悄塞回来；博客回归里那条等缓存的断言放宽到 9 秒，免得 CI 慢机器上偶发红",
+    "noteEn": "First-screen bundle 11KB lighter: the ⌘K command palette and the GitHub sign-in center moved from core.js into the deferred bundle that loads when the browser is idle (core 86.8→75.7KB gzip), with ⌘K, /play and sign-in still working. The core budget is now capped at 80KB so it cannot quietly grow back, and one cache-wait assertion in the blog suite got a longer timeout to stop false reds on slow CI machines"
   }
 }
