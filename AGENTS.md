@@ -10,7 +10,7 @@
 |---|---|
 | `load.html` / `index.html` / `404.html` | 壳页面。`load.html` 取 `html/home/home.html` 片段注入；`index.html` 是入口跳转 |
 | `html/<模块>/` | 各模块 HTML 片段：`home` 主页 + Tools 覆盖层结构、`gamehub`、`osu`、`celeste`、`tools/*`（三个独立 iframe 小工具）、`wiki/`（中英文独立整页） |
-| `js/app/` | 主站逻辑：`main.js`（主页/命令面板/主题/`UI_TEXT` 字典）、`effects.js`（滚动、播放器显隐、低功耗）、`achievements.js`、`audio-player.js`（歌单在文件顶部 `playlists`：一级三块 `ELECTRONIC` / `VOCAL` / `WORKS`，下面用 `folders` 挂专辑；**单张专辑/同人合集必须整块保留，不要拆到不同区块里，游戏原声不排第一块**）、`savecode.js`（存档码 `LZXTool`）、`qr.js`、`adaptive.js`（自适应层，见 §14） |
+| `js/app/` | 主站逻辑：`main.js`（主页/命令面板/主题/`UI_TEXT` 字典）、`effects.js`（滚动、播放器显隐、低功耗）、`achievements.js`、`audio-player.js`（歌单在文件顶部 `playlists`：一级三块 `ELECTRONIC` / `VOCAL` / `WORKS`，下面用 `folders` 挂专辑；**单张专辑/同人合集必须整块保留，不要拆到不同区块里，游戏原声不排第一块**；组标题的 `active-group` 只在真的开播后标到当前曲目所属组，渲染时不要给第一组预置高亮）、`savecode.js`（存档码 `LZXTool`）、`qr.js`、`adaptive.js`（自适应层，见 §14） |
 | `js/tools/tool-i18n.js` | 工具页双语层（见 §15）：按文件名选字典 + `TP()` / `TP.set()` |
 | `js/loaders/` | 四个懒加载器 `osu.js / gamehub.js / celeste.js / tools.js`：首次点击入口才加载对应 css/js/html |
 | `js/osu/` `js/celeste/` `js/gamehub/` | 各模块自己的脚本，按文件名前缀分工，**加载顺序写在对应 loader 里** |
@@ -170,3 +170,8 @@ npm run release -- --note "中文说明" --noteEn "English note"   # 默认快�
 
 各版本（v7.39 起）的模块实现细节、踩坑与验收记录已移到 [docs/AGENTS-history.md](docs/AGENTS-history.md)。
 日常改代码只需要读上面 §1–§13；要翻某个模块的历史实现或旧坑时，再按标题搜索那份文件，不要把整份历史读进上下文。
+
+## 播放器 / 计数约定（2026-12-31）
+- 图标是自建 SVG 子集（`tools/icons/src/*.svg` → `css/icons.css`）：JS 里动态换图标名之前，先确认该文件存在，否则按钮会渲染成空白。
+- 播放器的键位（Space / ← → / ↑ ↓ / M / R / S）只属于播放器；`R`、`S` 在 `GameHubWarp.isOpen()` 为真时一律让路给游戏。新增键位要同步 `window.LZX_KEYS_PLAYER`，`?` 面板会自动带上。
+- 页脚计数只显示真实值：接口 3 秒拿不到就退回上一次读到的真实数字，title 加 `· cached` 说明不是本次实时；不要给「没数据」和「还没回来」用同一个符号。

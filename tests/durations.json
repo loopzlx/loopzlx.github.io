@@ -29,7 +29,8 @@
   "27-wasm-loader.py": 10,
   "28-console.py": 4,
   "29-cn-mirror.py": 5,
-  "30-stats.py": 42,
+  "30-stats.py": 46,
   "31-theme-matrix.py": 23,
-  "32-qch.py": 36
+  "32-qch.py": 36,
+  "33-cmdk-player.py": 20
 }

@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v26w53g — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v26w53h — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/rum.js、js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/rum.js ==== */
 /* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
@@ -1128,6 +1128,17 @@ window.CyberAudioPlayer = (function () {
                 return parseClock(tr.duration) || 0;
             }
 
+            /* 当前曲目所在的一级组高亮。初始不标：刚打开面板时谁都没播过，
+               给第一组上色会被当成「默认选中」。真正按过播放才标，且跟着曲目走。 */
+            var groupMarked = false;
+            function paintGroupOf(idx) {
+                if (!playlistList) return;
+                var li = playlistList.querySelector('.playlist-item[data-index="' + idx + '"]');
+                var g = li ? (li.closest ? li.closest('.playlist-group') : null) : null;
+                Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-group-title'), function (n) { n.classList.remove('active-group'); });
+                if (g) { var t = g.querySelector('.playlist-group-title'); if (t) t.classList.add('active-group'); }
+            }
+
             // 渲染歌单（group → 可选 folders → tracks）
             if (trackCount) trackCount.textContent = allTracks.length;
             if (playlistList) {
@@ -1172,8 +1183,9 @@ window.CyberAudioPlayer = (function () {
                             '</ul>';
                     }
 
+                    /* 组标题默认不高亮：active-group 只在真的开始播放后，标到当前曲目所在的组上（paintGroupOf） */
                     return '<div class="playlist-group">' +
-                        '<div class="playlist-group-title ' + (isFirst ? 'open active-group' : '') + '" data-group="' + gi + '">' +
+                        '<div class="playlist-group-title ' + (isFirst ? 'open' : '') + '" data-group="' + gi + '">' +
                           '<span>' + group.name + '</span>' +
                           '<span class="group-badge">' + total + '</span>' +
                           '<i class="fas fa-chevron-right"></i>' +
@@ -2010,6 +2022,8 @@ window.CyberAudioPlayer = (function () {
                     }
                 });
 
+                if (groupMarked) paintGroupOf(index);
+
                 if (autoPlay) {
                     const at = attempt;
                     audio.play().then(() => {
@@ -2086,10 +2100,48 @@ window.CyberAudioPlayer = (function () {
                 };
                 if (audio.readyState >= 1) kick(); else audio.addEventListener('loadedmetadata', kick, { once: true });
             }
+            /* 屏幕阅读器播报 + 一行轻提示：切曲/换模式这类动作原来只有视觉变化，
+               键盘用户和读屏用户拿不到反馈。播报走 aria-live，提示条只是补一眼。 */
+            var liveEl = null;
+            function ensureLive() {
+                if (liveEl && document.body.contains(liveEl)) return liveEl;
+                liveEl = document.createElement('div');
+                liveEl.id = 'lzx-pl-live';
+                liveEl.className = 'lzx-sr';
+                liveEl.setAttribute('aria-live', 'polite');
+                liveEl.setAttribute('aria-atomic', 'true');
+                document.body.appendChild(liveEl);
+                return liveEl;
+            }
+            var announceT = 0;
+            function announce(msg) {
+                if (!msg) return;
+                clearTimeout(announceT);
+                announceT = setTimeout(function () { ensureLive().textContent = msg; }, 120);
+            }
+            var toastEl = null, toastT = 0;
+            function toast(msg, ms) {
+                if (!msg) return;
+                ensureLive().textContent = msg;
+                if (!toastEl || !document.body.contains(toastEl)) {
+                    toastEl = document.createElement('div');
+                    toastEl.className = 'lzx-pl-toast';
+                    toastEl.setAttribute('role', 'status');
+                    document.body.appendChild(toastEl);
+                }
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastT);
+                toastT = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 1600);
+            }
             function syncPlaybackState(state) {
                 try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = state; } catch (e) {}
             }
-            audio.addEventListener('play', function () { syncPlaybackState('playing'); snapPlay(); });
+            audio.addEventListener('play', function () {
+                syncPlaybackState('playing'); snapPlay();
+                if (!groupMarked) { groupMarked = true; paintGroupOf(currentTrackIndex); }
+                announce((allTracks[currentTrackIndex] || {}).title || '');
+            });
             audio.addEventListener('pause', function () { syncPlaybackState(audio.ended ? 'none' : 'paused'); snapPlay(); });
             audio.addEventListener('timeupdate', function () {
                 if (!audio.paused && Date.now() - lastSnap > 4000) snapPlay();
@@ -2235,6 +2287,7 @@ window.CyberAudioPlayer = (function () {
             if (modeBtn) modeBtn.addEventListener('click', () => {
                 mode = (mode + 1) % 4;
                 applyMode();
+                toast((LZH() ? MODE_ZH : MODE_EN)[mode]);
                 logFunc('Playback: mode ' + ['sequence', 'repeat-all', 'repeat-one', 'shuffle'][mode]);
             });
             if (volBtn && volPop) {
@@ -2415,6 +2468,9 @@ window.CyberAudioPlayer = (function () {
                     paint();
                     logFunc && logFunc('Sleep timer: ' + min + 'min, fading in last 20s');
                 }
+                /* 给命令面板 / 终端用：/sleep 30、/sleep off */
+                window.__lzxSleep = set;
+                window.__lzxSleepOff = function () { clear(true); };
                 btn.addEventListener('click', function (e) {
                     e.stopPropagation();
                     pop.classList.toggle('show');
@@ -2447,6 +2503,10 @@ window.CyberAudioPlayer = (function () {
                 if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
                 var t = e.target;
                 if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName) || t.closest && t.closest('[contenteditable="true"], #log-window, .cmdk, .playlist-search'))) return;
+                /* R / S 是给播放器的，游戏里让路：osu!、Celeste、GameHub 里的同类按键不能被抢 */
+                var inGame = function () {
+                    try { return !!(window.GameHubWarp && window.GameHubWarp.isOpen && window.GameHubWarp.isOpen()); } catch (x) { return false; }
+                };
                 var k = e.key;
                 if (k === ' ' || k === 'Spacebar') {
                     if (t && t.closest && t.closest('.audio-player')) return;  /* 按钮自己会处理 */
@@ -2466,6 +2526,15 @@ window.CyberAudioPlayer = (function () {
                 } else if (k === 'm' || k === 'M') {
                     audio.muted = !audio.muted;
                     logFunc && logFunc('Mute: ' + (audio.muted ? 'on' : 'off'));
+                } else if (k === 'r' || k === 'R') {
+                    if (!modeBtn || inGame()) return;
+                    e.preventDefault();
+                    modeBtn.click();
+                } else if (k === 's' || k === 'S') {
+                    var sb = document.getElementById('sleep-btn');
+                    if (!sb || inGame()) return;
+                    e.preventDefault();
+                    sb.click();
                 }
             });
 
@@ -2475,6 +2544,8 @@ window.CyberAudioPlayer = (function () {
                 ['← →', '后退 / 前进 5 秒', 'Seek ∓5s'],
                 ['↑ ↓', '音量 ±5%', 'Volume ±5%'],
                 ['M', '静音', 'Mute'],
+                ['R', '切换播放模式', 'Cycle play mode'],
+                ['S', '睡眠定时面板', 'Sleep timer'],
             ];
 
             /* 系统媒体键 / 锁屏控制 */
@@ -2503,6 +2574,30 @@ window.CyberAudioPlayer = (function () {
                 if (volRange) volRange.value = String(audio.volume);
             };
             api.playIndex = (i) => loadTrack(i, true);
+            /* 命令面板用：按歌名/歌手找一个最像的起播 */
+            api.playByQuery = (q) => {
+                const kw = String(q || '').trim().toLowerCase();
+                if (!kw) return null;
+                for (let i = 0; i < allTracks.length; i++) {
+                    const tr = allTracks[i];
+                    if (((tr.title || '') + ' ' + (tr.artist || '')).toLowerCase().indexOf(kw) >= 0) {
+                        loadTrack(i, true);
+                        groupMarked = true;
+                        paintGroupOf(i);
+                        return tr.title;
+                    }
+                }
+                return null;
+            };
+            api.findQuery = (q) => {
+                const kw = String(q || '').trim().toLowerCase();
+                if (!kw) return [];
+                return allTracks.filter((tr) => ((tr.title || '') + ' ' + (tr.artist || '')).toLowerCase().indexOf(kw) >= 0).slice(0, 6).map((tr) => ({ title: tr.title, artist: tr.artist }));
+            };
+            api.setMode = (m) => { m = Number(m); if (isNaN(m) || m < 0 || m > 3) return mode; mode = m | 0; applyMode(); return mode; };
+            api.pause = () => { if (wantPlay) playBtn.click(); return audio.paused; };
+            api.setSleep = (min) => (typeof window.__lzxSleep === 'function' ? window.__lzxSleep(Number(min)) : null);
+            api.sleepOff = () => { if (typeof window.__lzxSleepOff === 'function') { window.__lzxSleepOff(); return true; } return false; };
             api.getAudio = () => audio;
             api.state = () => ({
                 index: currentTrackIndex,
@@ -4898,10 +4993,66 @@ window.CyberAudioPlayer = (function () {
             en: 'Play a track', zh: '播放歌单里的歌',
             hintEn: '/play love', hintZh: '/play love',
             run: function (a) {
-                if (!window.__lzxRun) return 'terminal not ready';
-                window.__lzxRun('/play ' + (a || ''));
-                return 'console ← /play ' + (a || '');
+                var p = window.CyberAudioPlayer;
+                if (!p || !p.playByQuery) {
+                    if (!window.__lzxRun) return 'player not ready';
+                    window.__lzxRun('/play ' + (a || ''));
+                    return 'console ← /play ' + (a || '');
+                }
+                if (!a) { if (p.pause) p.pause(); return 'paused'; }
+                var hit = p.playByQuery(a);
+                return hit ? 'play → ' + hit : 'no match: ' + a;
             },
+        },
+        {
+            id: 'mode', arg: '<seq|all|one|shuffle>',
+            en: 'Set play mode', zh: '设置播放模式',
+            hintEn: 'seq · all · one · shuffle', hintZh: 'seq · all · one · shuffle',
+            run: function (a) {
+                var p = window.CyberAudioPlayer;
+                if (!p || !p.setMode) return 'player not ready';
+                var MAP = { seq: 0, sequence: 0, order: 0, all: 1, list: 1, repeat: 1, one: 2, single: 2, shuffle: 3, random: 3 };
+                var m = MAP[String(a || '').toLowerCase()];
+                if (m === undefined) return 'modes: seq · all · one · shuffle';
+                return 'mode → ' + ['seq', 'all', 'one', 'shuffle'][p.setMode(m)];
+            },
+        },
+        {
+            id: 'sleep', arg: '<min|off>',
+            en: 'Sleep timer', zh: '睡眠定时',
+            hintEn: '/sleep 30 · /sleep off', hintZh: '/sleep 30 · /sleep off',
+            run: function (a) {
+                var p = window.CyberAudioPlayer;
+                if (!p) return 'player not ready';
+                var v = String(a || '').toLowerCase();
+                if (v === 'off' || v === '0') { if (p.sleepOff) p.sleepOff(); return 'sleep → off'; }
+                var n = parseInt(v, 10);
+                if (!(n > 0)) {
+                    var b = document.getElementById('sleep-btn');
+                    if (b) b.click();
+                    return 'sleep panel';
+                }
+                if (p.setSleep) p.setSleep(n);
+                return 'sleep → ' + n + ' min';
+            },
+        },
+        {
+            id: 'next', arg: '',
+            en: 'Next track', zh: '下一首',
+            hintEn: '', hintZh: '',
+            run: function () { var p = window.CyberAudioPlayer; if (!p || !p.next) return 'player not ready'; p.next(); return 'next'; },
+        },
+        {
+            id: 'prev', arg: '',
+            en: 'Previous track', zh: '上一首',
+            hintEn: '', hintZh: '',
+            run: function () { var p = window.CyberAudioPlayer; if (!p || !p.prev) return 'player not ready'; p.prev(); return 'prev'; },
+        },
+        {
+            id: 'pause', arg: '',
+            en: 'Pause / resume', zh: '暂停 / 继续',
+            hintEn: '', hintZh: '',
+            run: function () { var p = window.CyberAudioPlayer; if (!p || !p.pause) return 'player not ready'; return p.pause() ? 'paused' : 'playing'; },
         },
         {
             id: 'lang', arg: '<en|zh>',

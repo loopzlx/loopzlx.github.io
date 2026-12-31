@@ -1,7 +1,14 @@
 {
-  "version": "26w53g",
+  "version": "26w53h",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "26w53h",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "歌单里 ELECTRONIC 之前是写死高亮（第一组默认带 active-group，看着像被选中）：改成开播后跟着当前曲目所在的组高亮，刚打开面板谁都不亮。R 键切播放模式、S 键开睡眠定时，切模式会弹一行轻提示并给读屏播报；命令面板的 /play 现在直接起播（不再转发到终端），另加 /mode、/sleep、/next、/prev、/pause。访问计数接口 3 秒拿不到就放弃，退回上次的真实值并在 title 注 cached，不再无限挂着 ···",
+      "noteEn": "The ELECTRONIC group was highlighted because the first group was hard-coded as active; the highlight now follows the playing track and nothing is marked before playback starts. R cycles play mode and S opens the sleep timer, with a one-line toast and a screen-reader announcement. In the command palette /play starts the track directly instead of forwarding to the terminal, joined by /mode, /sleep, /next, /prev and /pause. The view counter gives up after 3s and falls back to the last real value marked cached."
+    },
     {
       "version": "26w53g",
       "line": "8.2",
@@ -169,12 +176,6 @@
       "date": "2026-12-27",
       "note": "版本号改 Minecraft 式双通道：日常构建用快照号 26w52a（年+周+当日序号），里程碑用 8.3 这样的两位线号，patch 位数不再膨胀；历史版本原样保留，关于面板显示「8.2 · 26w52a」。顺带修掉访问量测试里写死的 +1（全局计数器与线上真实流量共享）",
       "noteEn": "Versioning moves to a Minecraft-style two-channel scheme: daily builds get snapshots like 26w52a (year + ISO week + day letter), milestones get a two-digit line like 8.3, so patch digits never inflate. History stays as-is; the about panel shows '8.2 · 26w52a'. Also relaxed a stats test that hard-coded +1."
-    },
-    {
-      "version": "8.2.2",
-      "date": "2026-12-27",
-      "note": "照片墙手机版改 3 列（一屏 6~9 张），计数跟着屏幕中心那张图，灯箱大图放到 68vh；首屏提速：同会话回访跳过启动动画直进站点（0.13s），首访动画 1.15s→0.7s，加载页字体最多等 1.2s、不再等全部非懒加载资源；GitHub 仓库卡取数失败后冷却 10 分钟",
-      "noteEn": "Photo wall: 3 columns on mobile, counter follows the centred photo, lightbox up to 68vh. Faster first paint: repeat visits in the same tab skip the boot animation (0.13s), first visit 1.15s→0.7s, boot screen caps font wait at 1.2s and no longer waits for every non-lazy asset. Repo cards cool down 10 min after a failed live fetch"
     }
   ],
   "date": "2026-12-12",

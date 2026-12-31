@@ -114,17 +114,34 @@ async def main():
 
         # 7) 接口还在路上时显示「···」，明确失败才落到「—」
         async def slow_counter(route):
-            await asyncio.sleep(4)
+            await asyncio.sleep(2)
             await fake_counter(route)
         ctxp = await b.new_context(viewport={"width": 1280, "height": 900})
         await ctxp.route("**abacus.jasoncameron.dev/**", slow_counter)
         pgp = await ctxp.new_page()
-        await pgp.goto(BASE + "/load.html"); await pgp.wait_for_timeout(1400)
+        await pgp.goto(BASE + "/load.html"); await pgp.wait_for_timeout(1200)
         mid = await pgp.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
         check("等待接口时显示 ··· 而不是 —", mid == "···", mid)
-        await pgp.wait_for_timeout(4500)
+        await pgp.wait_for_timeout(2600)
         late = await pgp.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
         check("接口回来后替换成数字", late == "501", late)
+
+        # 7b) 3 秒硬超时：再慢也不让页脚一直挂着「···」
+        async def dead_slow(route):
+            await asyncio.sleep(12)
+            try: await route.abort()
+            except Exception: pass
+        ctxs = await b.new_context(viewport={"width": 1280, "height": 900})
+        await ctxs.route("**abacus.jasoncameron.dev/**", dead_slow)
+        pgs = await ctxs.new_page()
+        await pgs.goto(BASE + "/load.html"); await pgs.wait_for_timeout(1000)
+        s_mid = await pgs.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
+        await pgs.wait_for_timeout(3200)
+        s_late = await pgs.evaluate("() => document.getElementById('stat-pv').textContent.trim()")
+        stale = await pgs.evaluate("() => document.documentElement.getAttribute('data-lzx-stats-stale')")
+        check("超时前仍是 ···", s_mid == "···", s_mid)
+        check("3 秒放弃，不无限等", s_late in ("—", "501"), s_late)
+        check("回退状态可读（stale 标记）", stale in ("0", "1"), stale)
 
         # 8) 手机宽度不溢出
         ctx3 = await b.new_context(viewport={"width": 390, "height": 844})
@@ -144,7 +161,7 @@ async def main():
         check("不请求不蒜子等第三方统计脚本", not any("busuanzi" in u for u in allreq),
               [u for u in allreq if "busuanzi" in u][:2])
 
-        for c in (ctx, ctx2, ctx3, ctx5, ctxp, ctx4):
+        for c in (ctx, ctx2, ctx3, ctx5, ctxp, ctxs, ctx4):
             await c.close()
         await b.close()
 

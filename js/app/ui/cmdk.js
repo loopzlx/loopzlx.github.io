@@ -76,10 +76,66 @@
             en: 'Play a track', zh: '播放歌单里的歌',
             hintEn: '/play love', hintZh: '/play love',
             run: function (a) {
-                if (!window.__lzxRun) return 'terminal not ready';
-                window.__lzxRun('/play ' + (a || ''));
-                return 'console ← /play ' + (a || '');
+                var p = window.CyberAudioPlayer;
+                if (!p || !p.playByQuery) {
+                    if (!window.__lzxRun) return 'player not ready';
+                    window.__lzxRun('/play ' + (a || ''));
+                    return 'console ← /play ' + (a || '');
+                }
+                if (!a) { if (p.pause) p.pause(); return 'paused'; }
+                var hit = p.playByQuery(a);
+                return hit ? 'play → ' + hit : 'no match: ' + a;
             },
+        },
+        {
+            id: 'mode', arg: '<seq|all|one|shuffle>',
+            en: 'Set play mode', zh: '设置播放模式',
+            hintEn: 'seq · all · one · shuffle', hintZh: 'seq · all · one · shuffle',
+            run: function (a) {
+                var p = window.CyberAudioPlayer;
+                if (!p || !p.setMode) return 'player not ready';
+                var MAP = { seq: 0, sequence: 0, order: 0, all: 1, list: 1, repeat: 1, one: 2, single: 2, shuffle: 3, random: 3 };
+                var m = MAP[String(a || '').toLowerCase()];
+                if (m === undefined) return 'modes: seq · all · one · shuffle';
+                return 'mode → ' + ['seq', 'all', 'one', 'shuffle'][p.setMode(m)];
+            },
+        },
+        {
+            id: 'sleep', arg: '<min|off>',
+            en: 'Sleep timer', zh: '睡眠定时',
+            hintEn: '/sleep 30 · /sleep off', hintZh: '/sleep 30 · /sleep off',
+            run: function (a) {
+                var p = window.CyberAudioPlayer;
+                if (!p) return 'player not ready';
+                var v = String(a || '').toLowerCase();
+                if (v === 'off' || v === '0') { if (p.sleepOff) p.sleepOff(); return 'sleep → off'; }
+                var n = parseInt(v, 10);
+                if (!(n > 0)) {
+                    var b = document.getElementById('sleep-btn');
+                    if (b) b.click();
+                    return 'sleep panel';
+                }
+                if (p.setSleep) p.setSleep(n);
+                return 'sleep → ' + n + ' min';
+            },
+        },
+        {
+            id: 'next', arg: '',
+            en: 'Next track', zh: '下一首',
+            hintEn: '', hintZh: '',
+            run: function () { var p = window.CyberAudioPlayer; if (!p || !p.next) return 'player not ready'; p.next(); return 'next'; },
+        },
+        {
+            id: 'prev', arg: '',
+            en: 'Previous track', zh: '上一首',
+            hintEn: '', hintZh: '',
+            run: function () { var p = window.CyberAudioPlayer; if (!p || !p.prev) return 'player not ready'; p.prev(); return 'prev'; },
+        },
+        {
+            id: 'pause', arg: '',
+            en: 'Pause / resume', zh: '暂停 / 继续',
+            hintEn: '', hintZh: '',
+            run: function () { var p = window.CyberAudioPlayer; if (!p || !p.pause) return 'player not ready'; return p.pause() ? 'paused' : 'playing'; },
         },
         {
             id: 'lang', arg: '<en|zh>',

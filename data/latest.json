@@ -1,7 +1,14 @@
 {
-  "version": "26w53g",
+  "version": "26w53h",
   "line": "8.2",
   "items": [
+    {
+      "version": "26w53h",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "歌单里 ELECTRONIC 之前是写死高亮（第一组默认带 active-group，看着像被选中）：改成开播后跟着当前曲目所在的组高亮，刚打开面板谁都不亮。R 键切播放模式、S 键开睡眠定时，切模式会弹一行轻提示并给读屏播报；命令面板的 /play 现在直接起播（不再转发到终端），另加 /mode、/sleep、/next、/prev、/pause。访问计数接口 3 秒拿不到就放弃，退回上次的真实值并在 title 注 cached，不再无限挂着 ···",
+      "noteEn": "The ELECTRONIC group was highlighted because the first group was hard-coded as active; the highlight now follows the playing track and nothing is marked before playback starts. R cycles play mode and S opens the sleep timer, with a one-line toast and a screen-reader announcement. In the command palette /play starts the track directly instead of forwarding to the terminal, joined by /mode, /sleep, /next, /prev and /pause. The view counter gives up after 3s and falls back to the last real value marked cached."
+    },
     {
       "version": "26w53g",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "播放模式并成一个按钮：顺序 → 列表循环 → 单曲循环 → 随机，点一下换一种，单曲循环时图标右下角挂个 1；手机歌单面板的封面改 3:2、面板略微加高，7 张封面一屏放得下不再被裁；页脚数字在等接口时显示 ··· 而不是 —，确认失败才落 —",
       "noteEn": "Playback modes collapsed into one button: in order → repeat all → repeat one → shuffle, with a small 1 on the icon for repeat-one. Mobile record shelf uses 3:2 covers in a slightly taller panel so all seven fit without cropping. The footer shows ··· while the counter is still in flight and only falls back to — on a real failure."
-    },
-    {
-      "version": "26w53e",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "访问次数上万后缩写成 K / M：1000 → 1K、12345 → 12K、1234567 → 1.2M，鼠标停在数字上仍能看到精确值，不再拉出一长串",
-      "noteEn": "Visitor counters now shorten past a thousand: 1000 → 1K, 12345 → 12K, 1234567 → 1.2M, with the exact figure kept in the tooltip and in the data attribute."
     }
   ]
 }
