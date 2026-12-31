@@ -19,11 +19,15 @@ def check(name, cond, detail=""):
         ok = False
 
 
+# 假计数器的当前返回值，测试中按需改（hit 与 get 一致，模拟「线上真实累计值」）
+CURRENT = {"pageviews": 501, "visitors": 41}
+
+
 async def fake_counter(route):
-    """假的公共计数器：固定返回 501 / 41（hit 与 get 一致，模拟「线上真实累计值」）。"""
+    """假的公共计数器：默认返回 501 / 41，大数用例前会改成别的值。"""
     url = route.request.url
     key = url.rsplit("/", 1)[-1]
-    val = {"pageviews": 501, "visitors": 41}.get(key, 0)
+    val = CURRENT.get(key, 0)
     await route.fulfill(status=200, content_type="application/json", body='{"value":%d}' % val)
 
 
@@ -90,14 +94,32 @@ async def main():
         check("断网：保留上次真实值 501", ee["pvText"] == "501", ee["pvText"])
         check("断网：保留上次真实值 41", ee["uvText"] == "41", ee["uvText"])
 
-        # 6) 手机宽度不溢出
+        # 6) 数字大了缩写成 K / M，精确值留在 title 里
+        ctx5 = await b.new_context(viewport={"width": 1280, "height": 900})
+        await ctx5.route("**abacus.jasoncameron.dev/**", fake_counter)
+        pg5 = await ctx5.new_page()
+        CURRENT.update({"pageviews": 1234567, "visitors": 98765})
+        hh = await read(pg5)
+        check("大数缩写：浏览 1234567 → 1.2M", hh["pvText"] == "1.2M", hh["pvText"])
+        check("大数缩写：访客 98765 → 99K", hh["uvText"] == "99K", hh["uvText"])
+        tips = await pg5.evaluate("""() => [document.getElementById('stat-pv').title,
+                                             document.getElementById('stat-uv').title,
+                                             document.documentElement.getAttribute('data-lzx-stats')]""")
+        check("title / data 属性保留精确值 " + str(tips), tips == ["1234567", "98765", "1234567/98765"])
+        CURRENT.update({"pageviews": 1000, "visitors": 999})
+        ii = await read(pg5)
+        check("边界：1000 → 1K", ii["pvText"] == "1K", ii["pvText"])
+        check("边界：999 → 999", ii["uvText"] == "999", ii["uvText"])
+        CURRENT.update({"pageviews": 501, "visitors": 41})
+
+        # 7) 手机宽度不溢出
         ctx3 = await b.new_context(viewport={"width": 390, "height": 844})
         await ctx3.route("**abacus.jasoncameron.dev/**", fake_counter)
         pg3 = await ctx3.new_page()
         ff = await read(pg3)
         check("手机宽度不溢出", ff["right"] <= ff["vw"], f'{ff["right"]}/{ff["vw"]}')
 
-        # 7) 不请求第三方统计脚本（不蒜子等）
+        # 8) 不请求第三方统计脚本（不蒜子等）
         ctx4 = await b.new_context()
         await ctx4.route("**abacus.jasoncameron.dev/**", fake_counter)
         allreq = []
@@ -108,7 +130,7 @@ async def main():
         check("不请求不蒜子等第三方统计脚本", not any("busuanzi" in u for u in allreq),
               [u for u in allreq if "busuanzi" in u][:2])
 
-        for c in (ctx, ctx2, ctx3, ctx4):
+        for c in (ctx, ctx2, ctx3, ctx5, ctx4):
             await c.close()
         await b.close()
 

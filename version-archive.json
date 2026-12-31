@@ -1,6 +1,12 @@
 {
   "changelog": [
     {
+      "version": "8.1.1",
+      "date": "2026-12-26",
+      "note": "修复外置 boot-load.js 的 ?v= 未随版本同步；访问量在切回标签页或 bfcache 恢复时刷新",
+      "noteEn": "Fix version query in externalized boot-load.js; refresh visit counter on tab return or bfcache restore"
+    },
+    {
       "version": "8.1.0",
       "date": "2026-12-26",
       "note": "全站 RSS 发现与页脚入口、?lang 分享链接、wiki 英文 hreflang、Vercel 安全与缓存头、uptime 缓存、博客 onerror 修复、PWA 安装提示",

@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v26w53d — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v26w53e — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js */
 /* ==== js/app/stats.js ==== */
 /* 访问量：只显示真实计数，不写 cookie、不加载第三方统计脚本、不造数。
@@ -31,13 +31,28 @@
     if (typeof cached.pv === 'number') real.pv = cached.pv;
     if (typeof cached.uv === 'number') real.uv = cached.uv;
 
+    /* 数字大了就缩写：999 原样、1000→1K、12345→12K、1234567→1.2M。
+       四舍五入后若进位到 1000K（如 999999）就往上跳一级成 1M。
+       精确值放在 title 里，鼠标停一下还能看到原数。 */
+    function compact(n) {
+        n = Math.max(0, Math.round(n));
+        if (n < 1000) return String(n);
+        var units = ['K', 'M', 'B'], e = 0, v = n;
+        while (v >= 1000 && e < units.length - 1) { v = v / 1000; e++; }
+        var s;
+        if (v < 10) s = String(Math.round(v * 10) / 10);
+        else { s = String(Math.round(v)); if (s === '1000' && e < units.length - 1) { e++; s = '1'; } }
+        return s + units[e - 1];
+    }
+
     function paint() {
         var a = document.getElementById('stat-pv'), b = document.getElementById('stat-uv');
-        var pv = real.pv === null ? '—' : String(real.pv);
-        var uv = real.uv === null ? '—' : String(real.uv);
-        if (a) a.textContent = pv;
-        if (b) b.textContent = uv;
-        try { document.documentElement.setAttribute('data-lzx-stats', pv + '/' + uv); } catch (e) {}
+        var pv = real.pv === null ? '—' : compact(real.pv);
+        var uv = real.uv === null ? '—' : compact(real.uv);
+        if (a) { a.textContent = pv; if (real.pv !== null) a.title = String(real.pv); }
+        if (b) { b.textContent = uv; if (real.uv !== null) b.title = String(real.uv); }
+        /* 属性里保留精确数字，给控制台 / 测试 / 外部读取用 */
+        try { document.documentElement.setAttribute('data-lzx-stats', (real.pv === null ? '—' : real.pv) + '/' + (real.uv === null ? '—' : real.uv)); } catch (e) {}
     }
     function absorb(prop, value) {
         if (typeof value !== 'number') return;
