@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v2.1.4 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v2.1.5 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/achievements.js、js/app/rum.js、js/app/oauth.js、js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js、js/app/ui/cmdk.js */
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -11,11 +11,7 @@
 
   var DEFS = [
     { id: 'first-warp', icon: '◇', zh: '初次跃迁', en: 'First Jump', desc: '打开任意一个覆盖层', descEn: 'Open any overlay' },
-    { id: 'all-warp', icon: '◈', zh: '三界通游', en: 'All Portals', desc: 'osu! / gamehub / celeste 各打开过一次', descEn: 'Visit osu! / gamehub / celeste at least once each' },
-    { id: 'celeste-clear', icon: '▲', zh: '登顶', en: 'Summit', desc: '通关蔚蓝', descEn: 'Clear Celeste' },
-    { id: 'celeste-perfect', icon: '★', zh: '无伤登顶', en: 'Deathless', desc: '0 死亡通关蔚蓝', descEn: 'Clear Celeste with zero deaths' },
-    { id: 'celeste-berry', icon: '●', zh: '贪吃', en: 'Berry Picker', desc: '一次吃满全部草莓', descEn: 'Collect every berry in a single run' },
-    { id: 'celeste-editor', icon: '✎', zh: '造物主', en: 'Level Maker', desc: '自己做一张蔚蓝关卡并通关', descEn: 'Build your own Celeste level and clear it' },
+    { id: 'all-warp', icon: '◈', zh: '双界通游', en: 'Both Portals', desc: 'osu! / gamehub 各打开过一次', descEn: 'Visit osu! and gamehub at least once each' },
     { id: 'osu-s', icon: 'S', zh: 'S 级演奏', en: 'S Rank', desc: 'osu! 任一模式拿到 S', descEn: 'Get an S rank in any osu! mode' },
     { id: 'osu-ss', icon: '✸', zh: '完美节拍', en: 'SS Rank', desc: 'osu! 拿到 SS / SS+', descEn: 'Get SS or SS+ in osu!' },
     { id: 'osu-import', icon: '⇣', zh: '自带谱面', en: 'Bring Your Own', desc: '导入一首自己的 .osu / .osz', descEn: 'Import your own .osu / .osz beatmap' },
@@ -133,13 +129,13 @@
       return true;
     },
 
-    /* 记录某模块被打开过；三个都开过就解锁 all-warp */
+    /* 记录某模块被打开过；osu 与 gamehub 都开过就解锁 all-warp（celeste 覆盖层已下线，条件收成两个） */
     visit: function (id) {
       if (!id || seen[id]) return;
       seen[id] = 1;
       try { window.localStorage.setItem('lzx.ach.seen', JSON.stringify(seen)); } catch (e) {}
       API.unlock('first-warp');
-      if (seen.osu && seen.gamehub && seen.celeste) API.unlock('all-warp');
+      if (seen.osu && seen.gamehub) API.unlock('all-warp');
     },
 
     /* 计数器型成就：terminal-10 */

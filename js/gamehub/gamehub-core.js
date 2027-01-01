@@ -184,7 +184,7 @@
         'madeline': {
             name: 'MADELINE · 原版机制',
             nameEn: 'MADELINE · ORIGINAL MECHANICS',
-            url: './html/celeste/madeline.html?v=2.1.4',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
+            url: './html/celeste/madeline.html?v=2.1.5',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
             local: true              /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
         },
         'rhythm-vocaloid': {
@@ -394,13 +394,6 @@
             if (t.closest('#gamehub-app [data-osu-open]')) {
                 if (window.GameHubWarp && window.GameHubWarp.close) window.GameHubWarp.close();
                 /* osu 的 loader 在 document 上委托 data-osu-open，冒泡后会自己拉起，这里只负责收起 GameHub */
-                return;
-            }
-            if (t.closest('#gamehub-app [data-celeste-open]')) {
-                if (window.GameHubWarp && window.GameHubWarp.close) window.GameHubWarp.close();
-                if (window.CelesteWarp && window.CelesteWarp.open) {
-                    setTimeout(function () { window.CelesteWarp.open(); }, 260);
-                }
                 return;
             }
             if (el.classList.contains('gh-card')) {

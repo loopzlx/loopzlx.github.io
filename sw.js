@@ -4,8 +4,8 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v2.1.4';
-var VERSION = '2.1.4';
+var CACHE = 'lzx-v2.1.5';
+var VERSION = '2.1.5';
 var CORE = [
   "./",
   "./admin.html",
@@ -30,7 +30,6 @@ var CORE = [
   "./css/adaptive.css",
   "./css/app.css",
   "./css/blog.css",
-  "./css/celeste.css",
   "./css/changelog.css",
   "./css/photos.css",
   "./css/projects.css",
@@ -48,7 +47,6 @@ var CORE = [
   "./data/search-index.json",
   "./favicon.ico",
   "./html/about/about.html",
-  "./html/celeste/celeste.html",
   "./html/changelog/changelog.html",
   "./html/echo/index.html",
   "./html/home/home.html",
@@ -65,9 +63,6 @@ var CORE = [
   "./html/projects/project-wiki.html",
   "./html/projects/project.html",
   "./html/projects/projects.html",
-  "./img/celeste/terrain-gap.png",
-  "./img/celeste/terrain-lab.png",
-  "./img/celeste/terrain-tower.png",
   "./js/about/about.js",
   "./js/app/adaptive.js",
   "./js/app/boot-index.js",
@@ -84,6 +79,7 @@ var CORE = [
   "./js/app/ui/qr.js",
   "./js/bundles/loaders.js",
   "./js/changelog/changelog.js",
+  "./js/loaders/celeste.js",
   "./js/loaders/frames.js",
   "./js/loaders/projects.js",
   "./LICENSE",

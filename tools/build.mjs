@@ -76,7 +76,6 @@ patch('js/loaders/tools.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 for (const f of ['html/tools/math.html', 'html/tools/ca.html', 'html/tools/decompiler.html']) {
   if (fs.existsSync(f)) patch(f, (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 }
-patch('js/loaders/celeste.js', (s) => s.replace(/var VER = '\?v=[\w.-]+'/, "var VER = '?v=" + VERSION + "'"));
 patch('html/home/home.html', (s) => s.replace(/KERNEL_V[\w.-]+_OS/, 'KERNEL_V' + VERSION + '_OS'));
 /* package.json 必须是合法 semver（CI 要跑 npm ci）：跟随 version.json 的 line，写成 x.y.0。
    老规矩「只增不减」是为了防止快照期把 8.3.0 写回 8.2.0；2027-01-01 版本线整体重置到 2.0.0 之后，
@@ -255,7 +254,7 @@ const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'version-archive.
 /* 预缓存只放"首屏与小体积"文件：大件（wiki 正文、音频编解码器、osu 模式大图、分享图）
    留给运行时缓存，第一次用到才下载，SW 安装时不再一次拉 4MB。 */
 /* 这些已经是 js/bundles/*.js 的内容，运行时不单独请求，不用进预缓存 */
-const BUNDLED = /^\.\/js\/(app\/(ui\/)?(achievements|effects|site-nav|oauth|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|celeste|tools|blog))\.js$/;
+const BUNDLED = /^\.\/js\/(app\/(ui\/)?(achievements|effects|site-nav|oauth|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|tools|blog))\.js$/;
 /* 已并进 css/app.css：这三份不再单独预缓存（线上仍留着当兜底，个别页面万一漏改也能跑） */
 const MERGED_CSS = /^\.\/css\/(style|fonts|icons)\.css$/;
 /* critical.css 是内联用的源，页面不直接请求它，别塞进预缓存 */
@@ -265,7 +264,7 @@ const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
 /* 不进预缓存：分享图（只给爬虫看）、用户上传的原件（按需加载）、构建脚本用的清单 */
 /* 照片墙：整墙 22 张（约 1MB）只在打开照片墙时才需要，改成运行时按需缓存 */
 /* 预缓存只留「首屏 + 常用外壳」：游戏/工具/百科/博客正文这些打开才用的资源交给 SW 运行时缓存（代码是网络优先 + 回写缓存，断网照样能用） */
-const SKIP_REL = /^\.\/(assets\/og\/|assets\/uploads\/|img\/(photos|osu|projects)\/|js\/(vendor|osu|celeste|gamehub|blog|tools|pages)\/|css\/(osu\.css|tools\/|wiki|gamehub)|html\/(tools|gamehub|wiki)\/|html\/celeste\/madeline\.html$|data\/projects-pages\.json$)/;
+const SKIP_REL = /^\.\/(assets\/og\/|assets\/uploads\/|img\/(photos|osu|projects|celeste)\/|js\/(vendor|osu|celeste|gamehub|blog|tools|pages)\/|css\/(osu\.css|celeste\.css|tools\/|wiki|gamehub)|html\/(tools|gamehub|wiki|celeste)\/|data\/projects-pages\.json$)/;
 /* 字体：核心界面字体进预缓存；Type & CSS 工具专用的那几套只在打开工具时按需缓存 */
 const FONT_REL = /^\.\/assets\/fonts\//;
 const CORE_FONT = /(inter-var|orbitron-var|space-grotesk-var|share-tech-mono|jetbrains-mono-\d+)\.woff2$/;

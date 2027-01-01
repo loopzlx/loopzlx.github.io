@@ -93,7 +93,7 @@ try {
 const PROJECTS = [
     ['osu', 'osu! Kernel', 'osu! 内核', '四模式音游引擎 · 判定 / 皮肤 / 回放', 'Four-mode rhythm engine · timing, skins, replays'],
     ['gamehub', 'GameHub', '游戏中心', '2048 / 贪吃蛇 / 扫雷 · WASM 加载器', '2048, Snake, Minesweeper · WASM loader'],
-    ['celeste', 'Celeste Layer', '蔚蓝复刻', '320×180 固定 60 fps 平台跳跃 + 关卡编辑器', '320×180 60 fps platformer + level editor'],
+    ['celeste', 'MADELINE', '蔚蓝 · 机制移植', '整页照搬的物理原型 · 空白舞台', 'Celeste physics, lifted whole · blank stage'],
     ['wiki', 'Celeste Wiki', '蔚蓝百科', '77 项技巧 · 帧数 · 源码佐证', '77 techniques · frame data · source evidence'],
     ['tools', 'Tools Suite', '工具箱', '本地小工具 · 网络 / 媒体 / 文字 / 数学', 'Local utilities · network, media, text, math'],
     ['blog', 'Blog & Notes', '博客与笔记', 'Markdown 博客 · Swiss 版式 · GitHub Issues 评论', 'Markdown blog · Swiss layout · GitHub Issues comments'],

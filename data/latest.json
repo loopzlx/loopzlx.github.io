@@ -1,7 +1,14 @@
 {
-  "version": "2.1.4",
+  "version": "2.1.5",
   "line": "2.1",
   "items": [
+    {
+      "version": "2.1.5",
+      "line": "2.1",
+      "date": "2027-01-01",
+      "note": "老引擎下线：Celeste 1A 紫版覆盖层整块退出站点。GameHub 里的 CELESTE 卡、首页的覆盖层容器、js/loaders/celeste.js、warp celeste 的直开逻辑全部撤掉；?celeste 深链和 /warp celeste 改成转交 MADELINE，书签不变死路。四个依赖它的成就（登顶 / 无伤登顶 / 贪吃 / 造物主）一并收起，三界通游改双界通游；老引擎文件留在仓库但不再被任何入口引用，也移出预缓存（预缓存 84 → 80 个文件、1.24 → 1.15MB）。作品详情页 project-celeste.html 重写成 MADELINE 的案例，配新截图。新增 42 号用例守着「下线」不被顺手加回来",
+      "noteEn": "The old engine is out: the Celeste 1A overlay has left the site. The CELESTE card in GameHub, the overlay container on the home page, js/loaders/celeste.js and the direct-open warp are gone; ?celeste and /warp celeste now hand off to MADELINE so old bookmarks still work. The four achievements that depended on it (Summit, Deathless, Berry Picker, Level Maker) are retired and All Portals became Both Portals. The old files stay in the repo but nothing references them and they are out of the precache (84 → 80 files, 1.24 → 1.15MB). The project-celeste page is rewritten as a MADELINE case study with a fresh screenshot, and test 42 guards the retirement."
+    },
     {
       "version": "2.1.4",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "线上巡检的 MADELINE 探针修正：上一版把探针挂在 gamehub.html 上，可那个文件是没有脚本的片段，单独打开时 window.GH 根本不存在，于是每次都报「打不开」——是假失败。现在从首页走：点 GameHub 入口 → openToy → 等 stage is-ready，链路和用户真实点击完全一致",
       "noteEn": "Fixed the MADELINE probe in uptime: it was attached to gamehub.html, which is a script-less fragment where window.GH does not exist, so it reported a false failure every run. It now starts from the home page, clicks the GameHub entry, calls openToy and waits for the stage to reach is-ready — the same path a real user takes."
-    },
-    {
-      "version": "2.1.2",
-      "line": "2.1",
-      "date": "2027-01-01",
-      "note": "更新提示条彻底改掉：上一版只让它不拦点击，可那条提示上的「刷新」按钮本身还是会盖住页面顶部的东西（CI 里 03-editor 又被截住）。现在它不再是 fixed 覆盖层，而是插进 body 最前、占一行 34px，把导航往下推——不盖任何控件、不拦任何点击，往下滚它自己滚走。顺带把 41 号测试里写死的版本总数改成从页头现算，免得每发一版都要改测试",
-      "noteEn": "The update bar is reworked for good: the previous fix only stopped the bar itself from eating clicks, but its Reload button still sat on top of page content (CI's 03-editor got intercepted again). It is no longer a fixed overlay: it is inserted as the first child of body, takes one 34px row and pushes the nav down — covering no controls and blocking no clicks, and it scrolls away with the page. Also un-hardcoded the release count in test 41 by reading it from the page header."
     }
   ]
 }

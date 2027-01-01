@@ -127,57 +127,57 @@
             cover: 'img/projects/celeste-layer-cyber.svg',
             coverLight: 'img/projects/celeste-layer-light.svg',
             coverBrutal: 'img/projects/celeste-layer-brutal.svg',
-            title: { en: 'Celeste Layer', zh: '蔚蓝复刻' },
-            kicker: { en: 'PRECISION PLATFORMER', zh: '精确平台跳跃' },
+            title: { en: 'MADELINE', zh: '蔚蓝 · 机制移植' },
+            kicker: { en: 'PHYSICS PORT', zh: '物理移植' },
             tagline: {
-                en: 'A browser take on Celeste movement at 320×180 and a fixed 60 fps, plus a level editor that exports share links.',
-                zh: '在浏览器里复刻蔚蓝手感：320×180、固定 60 fps 逻辑步长，外加能导出分享链接的关卡编辑器。'
+                en: 'The 1A replica is retired. In its place: a whole-page port of a Celeste physics playground — 26 object types, a blank stage, and your own atlas when you have one.',
+                zh: '1A 复刻已下线。接位的是一个整页照搬的蔚蓝物理沙盒：26 类物件、一张空白舞台，有原版图集就自己导入。'
             },
-            year: '2025–2026',
+            year: '2026',
             status: { en: 'LIVE', zh: '线上可玩' },
             tone: 'live',
             shot: 'img/projects/shots/celeste.webp',
-            shotCap: { en: 'Forsaken City 1A · live gameplay', zh: '被遗忘的城市 1A · 实机画面' },
-            role: { en: 'Physics · Editor · Rendering', zh: '物理 · 编辑器 · 渲染' },
-            stack: ['Canvas 2D', 'Fixed 60 fps', 'Level editor'],
-            cmd: '/warp celeste',
-            primary: { label: { en: 'Play in browser', zh: '站内开玩' }, href: '../../load.html?celeste' },
+            shotCap: { en: 'Blank stage · silhouette mode at 60 fps', zh: '空白舞台 · 剪影模式 60 帧' },
+            role: { en: 'Physics port · Tooling', zh: '物理移植 · 工具' },
+            stack: ['Whole-page lift', '26 object types', 'Atlas import'],
+            cmd: '/warp madeline',
+            primary: { label: { en: 'Open the port', zh: '站内打开' }, href: '../celeste/madeline.html' },
             links: [
                 { label: { en: 'Celeste Wiki · 77 techs', zh: '蔚蓝技巧百科 · 77 项' }, href: '../wiki/wiki.html' },
                 { label: { en: 'Source on GitHub', zh: 'GitHub 源码' }, href: 'https://github.com/loopzlx/loopzlx.github.io', ext: true }
             ],
             overview: {
                 en: [
-                    'Celeste\'s movement rewritten in vanilla JavaScript: 320×180 logical resolution, 8-pixel tiles and a fixed 60 fps step. Run, jump, dash, climb, wall-jump, dream blocks and berries are all here.',
-                    'The editor is part of the same build. Sketch a room, drop spikes and springs, test it immediately, then hand someone a link that only pre-fills the level — nothing is written until the player chooses to load it.'
+                    'For a year this slot held a from-scratch replica of Celeste movement: 320×180, a fixed 60 fps step, an in-page level editor and the whole of Forsaken City 1A. It worked — but it was a second engine to keep alive, and every physics constant had to be re-derived by hand. It is now retired.',
+                    'What replaced it does not pretend to be a new engine: an existing browser build of Celeste physics is lifted whole, page and all, and runs inside the site\'s own shell. Constants stay in one file, object behaviour comes from the original build, and the page opens on a blank stage — the first thing you do is test the feel yourself.'
                 ],
                 zh: [
-                    '用原生 JavaScript 重写的蔚蓝移动：320×180 逻辑分辨率、8 像素瓦片、固定 60 fps 逻辑步长。跑、跳、冲刺、攀爬、踢墙、果冻和草莓都在。',
-                    '关卡编辑器与游戏在同一个构建里：画房间、放刺和弹簧、立刻试玩，然后把链接发给别人——链接只预填关卡，玩家确认后才会载入。'
+                    '这一年里这个位置放的是一套从零写的蔚蓝移动：320×180、固定 60 fps、覆盖层内的关卡编辑器，还有完整的被遗忘的城市 1A。它能跑，但等于长期养着第二个引擎，每条物理常量都得手推一遍。现在它下线了。',
+                    '接手的这一版不假装自己是新引擎：把一份现成的蔚蓝物理浏览器实现整页照搬过来，放在站内同源页面里跑。常量集中在一个文件，物件行为来自原版实现，页面默认给一张空白舞台——打开第一件事就是自己试手感。'
                 ]
             },
             highlights: [
                 {
-                    t: { en: 'Constants from Player.cs', zh: '常量取自 Player.cs' },
-                    d: { en: 'Run 90, jump −105, gravity 900, coyote 0.1 s, jump buffer 0.15 s — the original values, not tuned by feel.', zh: '跑速 90、起跳 −105、重力 900、土狼时间 0.1 秒、跳跃缓冲 0.15 秒，全部沿用原版常量而不是凭手感调参。' }
+                    t: { en: 'Whole page, not a rewrite', zh: '整页照搬，不重写' },
+                    d: { en: 'The lifted page keeps its own menus, key remapping, touch pad and atlas import; the site adds a shell, a theme and a way back.', zh: '搬来的页面保留它自己的菜单、改键、触屏手柄和图集导入；站点只加一层外壳、主题和返回入口。' }
                 },
                 {
-                    t: { en: 'Level editor + share links', zh: '关卡编辑器 + 分享链接' },
-                    d: { en: 'Build a room, clear it, and share it through the URL. Levels live in the link, not on a server.', zh: '做一张图、自己通关，再用 URL 分享。关卡装在链接里，不存服务器。' }
+                    t: { en: 'Silhouette when there is no atlas', zh: '没图集时走剪影' },
+                    d: { en: 'Without the original sprite atlas the character renders as the port\'s own silhouette — idle moves included, and switchable on their own.', zh: '没有原版图集时，角色按移植版自带的剪影渲染，连待机招式都在，可以单独开关。' }
                 },
                 {
-                    t: { en: 'Portrait phone layout', zh: '竖屏手机布局' },
-                    d: { en: 'The overlay adapts to portrait screens with touch controls, so it plays on a phone without a keyboard.', zh: '覆盖层适配竖屏并带触屏操作，没有键盘也能在手机上玩。' }
+                    t: { en: 'Locked to 60 fps', zh: '锁 60 帧' },
+                    d: { en: 'Physics steps at a fixed 1/60 s whatever the monitor refresh is, so jump height does not change on a 144 Hz display.', zh: '不管显示器多少刷新率，物理都按固定 1/60 秒推进，144 Hz 屏幕上的跳跃高度也一样。' }
                 },
                 {
-                    t: { en: 'Companion reference', zh: '配套资料库' },
-                    d: { en: 'Every trick the engine implements is documented frame by frame in the Celeste Wiki.', zh: '引擎里实现的每个技巧，都在蔚蓝百科里按帧记录。' }
+                    t: { en: '26 object types', zh: '26 类物件' },
+                    d: { en: 'Theo crystal, seekers, feathers, bumpers, puffers, gliders, springs, spikes, dream blocks, moving blocks — all placeable, all with original behaviour.', zh: 'Theo 水晶、seeker、羽毛、弹球、河豚、果冻、弹簧、刺、梦境块、移动块……全部可放置，行为照原版。' }
                 }
             ],
             specs: [
-                { k: { en: 'Loop', zh: '主循环' }, v: { en: 'An accumulator advances physics in fixed 1/60 s steps; rendering follows the latest state.', zh: '累加器按固定 1/60 秒推进逻辑，渲染跟随最新状态。' } },
-                { k: { en: 'Physics', zh: '物理' }, v: { en: '8 px tile collision with 4 / 5 px corner correction, coyote time and input buffering.', zh: '8 像素瓦片碰撞，4 / 5 像素擦角修正，土狼时间与输入缓冲。' } },
-                { k: { en: 'Source', zh: '来源' }, v: { en: 'Public physics constants taken from decompiled Celeste 1.4.0.0 — no original code shipped.', zh: '公开物理常量取自 Celeste 1.4.0.0 反编译版，不包含原版代码。' } }
+                { k: { en: 'Hosting', zh: '承载' }, v: { en: 'Same-origin iframe inside GameHub; the page is 50 KB, its engine 496 KB, cached by content hash so an engine that has not changed is never re-downloaded.', zh: 'GameHub 里的同源 iframe；页面 50KB、引擎 496KB，按内容哈希缓存，引擎没改就不重下。' } },
+                { k: { en: 'Assets', zh: '素材' }, v: { en: 'No Celeste art ships with this site. Bring your own atlas and audio through the page\'s import button, or just play in silhouette.', zh: '站点不带任何蔚蓝美术资源：图集和音频用页面里的导入按钮自己给，或者直接玩剪影。' } },
+                { k: { en: 'What was retired', zh: '下线了什么' }, v: { en: 'The 1A replica and its level editor. Source files stay in the repository, unreferenced by any entry point and kept out of the precache.', zh: '1A 复刻和它的关卡编辑器。源文件留在仓库里，不再被任何入口引用，也不进预缓存。' } }
             ]
         },
         {

@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "2.1.4",
+    "version": "2.1.5",
     "line": "2.1",
     "date": "2027-01-01",
-    "note": "更新日志的通道标签再分细一档：2.1.1 / 2.1.2 / 2.1.3 这种补丁版以前跟着里程碑一起标「里程碑」，连着一串看着像三次结构性升级。现在只有 x.y.0 是里程碑，当前线上的 x.y.1+ 单独标「补丁」（PATCH），老历史里的三段号仍然不标",
-    "noteEn": "Changelog channel tags got finer: patch releases such as 2.1.1 / 2.1.2 / 2.1.3 used to be tagged RELEASE together with milestones, so a run of them looked like three structural upgrades. Now only x.y.0 counts as a milestone, x.y.1+ on the current line is tagged PATCH, and the old three-part versions stay untagged."
+    "note": "老引擎下线：Celeste 1A 紫版覆盖层整块退出站点。GameHub 里的 CELESTE 卡、首页的覆盖层容器、js/loaders/celeste.js、warp celeste 的直开逻辑全部撤掉；?celeste 深链和 /warp celeste 改成转交 MADELINE，书签不变死路。四个依赖它的成就（登顶 / 无伤登顶 / 贪吃 / 造物主）一并收起，三界通游改双界通游；老引擎文件留在仓库但不再被任何入口引用，也移出预缓存（预缓存 84 → 80 个文件、1.24 → 1.15MB）。作品详情页 project-celeste.html 重写成 MADELINE 的案例，配新截图。新增 42 号用例守着「下线」不被顺手加回来",
+    "noteEn": "The old engine is out: the Celeste 1A overlay has left the site. The CELESTE card in GameHub, the overlay container on the home page, js/loaders/celeste.js and the direct-open warp are gone; ?celeste and /warp celeste now hand off to MADELINE so old bookmarks still work. The four achievements that depended on it (Summit, Deathless, Berry Picker, Level Maker) are retired and All Portals became Both Portals. The old files stay in the repo but nothing references them and they are out of the precache (84 → 80 files, 1.24 → 1.15MB). The project-celeste page is rewritten as a MADELINE case study with a fresh screenshot, and test 42 guards the retirement."
   }
 }

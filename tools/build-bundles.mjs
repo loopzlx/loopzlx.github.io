@@ -39,7 +39,6 @@ const BUNDLES = {
   loaders: [
     'js/loaders/osu.js',
     'js/loaders/gamehub.js',
-    'js/loaders/celeste.js',
     'js/loaders/tools.js',
     'js/loaders/blog.js',
     'js/loaders/projects.js',

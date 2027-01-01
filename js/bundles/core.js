@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v2.1.4 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v2.1.5 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/site-nav.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js */
 /* ==== js/app/ui/site-nav.js ==== */
 /*
@@ -2362,7 +2362,7 @@ window.CyberAudioPlayer = (function () {
           imgCyber: 'img/projects/cyber-terminal-cyber.svg', imgSneaker: 'img/projects/cyber-terminal-light.svg' },
         { cat: 'dev', act: 'osu', title: 'osu! Kernel', en: 'Four-mode rhythm game, .osz import', zh: '四模式音游 · 支持导入 .osz',
           imgCyber: 'img/projects/osu-kernel-cyber.svg', imgSneaker: 'img/projects/osu-kernel-light.svg' },
-        { cat: 'parkour', act: 'celeste', title: 'Celeste Layer', en: 'Precision platformer + level editor', zh: '精确平台跳跃 · 关卡编辑器',
+        { cat: 'parkour', act: 'madeline', title: 'MADELINE', en: 'Celeste physics, lifted whole · blank stage', zh: '蔚蓝物理移植 · 空白舞台起步',
           imgCyber: 'img/projects/celeste-layer-cyber.svg', imgSneaker: 'img/projects/celeste-layer-light.svg' },
         { cat: 'dev', act: 'gamehub', title: 'Game Hub', en: '2048 · Snake · Minesweeper', zh: '2048 · 贪吃蛇 · 扫雷',
           imgCyber: 'img/projects/game-hub-cyber.svg', imgSneaker: 'img/projects/game-hub-light.svg' },
@@ -2458,7 +2458,7 @@ window.CyberAudioPlayer = (function () {
         changelog: () => { const el = $('hero-updates'); if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); },
         wiki: () => openWiki(),
         osu: () => window.OsuWarp && window.OsuWarp.open(),
-        celeste: () => window.CelesteWarp && window.CelesteWarp.open(),
+        madeline: () => { location.href = 'html/celeste/madeline.html'; },
         gamehub: () => window.GameHubWarp && window.GameHubWarp.open()
     };
     /* 给首页 Gallery 复用同一套动作，避免两处各写一份 */
@@ -2977,7 +2977,7 @@ window.CyberAudioPlayer = (function () {
     const OPEN_TARGETS = {
         osu: () => { commands['/warp']('osu'); return true; },
         gamehub: () => { commands['/warp']('gamehub'); return true; },
-        celeste: () => { commands['/warp']('celeste'); return true; },
+        madeline: () => { location.href = 'html/celeste/madeline.html'; return true; },
         tools: () => !!(window.ToolsWarp && window.ToolsWarp.open) && (window.ToolsWarp.open(), true),
         photos: () => !!(window.PhotosWarp && window.PhotosWarp.open) && (window.PhotosWarp.open(), true),
         blog: () => !!(window.BlogWarp && window.BlogWarp.open) && (window.BlogWarp.open(), true),
@@ -3090,15 +3090,11 @@ window.CyberAudioPlayer = (function () {
                 } else {
                     addLog('Error: gamehub offline');
                 }
-            } else if (target === 'celeste') {
-                if (window.CelesteWarp) {
-                    window.CelesteWarp.open();
-                    if (window.LZXAch) window.LZXAch.visit('celeste');
-                    addLog('Warp: celeste mounted (in-page)');
-                } else {
-                    addLog('Error: celeste offline');
-                }
-            } else { addLog('Error: Unknown warp target — try "warp osu / warp gamehub / warp celeste"'); }
+            } else if (target === 'celeste' || target === 'madeline') {
+                /* 老引擎（1A 紫版覆盖层）已下线：这一条留成「转交给 MADELINE」，书签和习惯命令不至于变死路 */
+                addLog('Celeste 1A 复刻已下线 · 正在打开 MADELINE');
+                location.href = 'html/celeste/madeline.html';
+            } else { addLog('Error: Unknown warp target — try "warp osu / warp gamehub / warp madeline"'); }
         },
         '/exit': () => { resetAll(); addLog('Session reset'); },
         '/help': () => {
@@ -3130,16 +3126,16 @@ window.CyberAudioPlayer = (function () {
 
         /* ---- 实用命令（v4.9） ---- */
         '/ls': () => {
-            addLog('Modules: osu! · gamehub · celeste · tools · photos · glyph · wiki · about');
+            addLog('Modules: osu! · gamehub · madeline · tools · photos · glyph · wiki · about');
             addLog('Jump with /open <target> or /goto <target>');
         },
         '/goto': (arg) => {
             const t = String(arg || '').toLowerCase().replace('!', '').trim();
             if (t === 'home' || t === 'top') { resetAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); addLog('Warp: home'); return; }
             if (t === 'game') { commands['/warp']('gamehub'); return; }
-            if (t === 'osu' || t === 'gamehub' || t === 'celeste') { commands['/warp'](t); return; }
+            if (t === 'osu' || t === 'gamehub' || t === 'celeste' || t === 'madeline') { commands['/warp'](t); return; }
             if (OPEN_TARGETS[t]) { commands['/open'](t); return; }
-            addLog('Error: /goto <osu|gamehub|celeste|tools|photos|blog|glyph|wiki|about|achievements|projects|home>');
+            addLog('Error: /goto <osu|gamehub|madeline|tools|photos|blog|glyph|wiki|about|achievements|projects|home>');
         },
         '/open': (arg) => {
             const t = String(arg || '').toLowerCase().replace(/^#/, '').replace('!', '').trim();
@@ -3464,7 +3460,7 @@ window.CyberAudioPlayer = (function () {
         '/qch': ['没有这个频道', 'There is no such channel'],
         '/remind': ['存档导出提醒（on / off / 天数）', 'Save-export reminder (on / off / days)'],
         '/projects': ['作品页', 'Projects page'],
-        '/warp': ['进入一个模块（osu / gamehub / celeste）', 'Enter a module (osu / gamehub / celeste)'],
+        '/warp': ['进入一个模块（osu / gamehub / madeline）', 'Enter a module (osu / gamehub / madeline)'],
         '/goto': ['跳到模块或回到首页', 'Jump to a module or home'],
         '/open': ['打开任意模块（tools / photos / blog / glyph / wiki / achievements / projects…）', 'Open any view (tools / photos / blog / glyph / wiki / achievements / projects…)'],
         '/play': ['按关键词播放歌单里的歌（/play 歌名）', 'Play a playlist track by keyword (/play title)'],
@@ -3511,7 +3507,7 @@ window.CyberAudioPlayer = (function () {
 
     function initHotkeys() {
         /* ? 的速查表已换成 7.48 的分组面板（main.js 末尾 openKeys），这里只留 1/2/3/4 与 Esc */
-        const map = { '1': 'osu', '2': 'gamehub', '3': 'celeste' };
+        const map = { '1': 'osu', '2': 'gamehub', '3': 'madeline' };
         document.addEventListener('keydown', e => {
             const tag = (e.target && e.target.tagName) || '';
             const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
@@ -3837,11 +3833,10 @@ window.CyberAudioPlayer = (function () {
             /* 点击打开覆盖层记为一次访问 */
             document.addEventListener('click', e => {
                 if (!window.LZXAch || !e.target || !e.target.closest) return;
-                const el = e.target.closest('[data-osu-open],[data-gamehub-open],[data-celeste-open]');
+                const el = e.target.closest('[data-osu-open],[data-gamehub-open]');
                 if (!el) return;
                 if (el.hasAttribute('data-osu-open')) window.LZXAch.visit('osu');
-                else if (el.hasAttribute('data-gamehub-open')) window.LZXAch.visit('gamehub');
-                else window.LZXAch.visit('celeste');
+                else window.LZXAch.visit('gamehub');
             }, true);
 
             window.addEventListener('scroll', () => {
@@ -4026,7 +4021,7 @@ window.CyberAudioPlayer = (function () {
     (function () {
         var VIEW_KEY = 'lzx.lastview';
         var REMEMBER_KEY = 'lzx.rememberview';
-        var MAP = { 'osu-open': 'osu', 'gamehub-open': 'gamehub', 'celeste-open': 'celeste' };
+        var MAP = { 'osu-open': 'osu', 'gamehub-open': 'gamehub' };
         var last = null, restoring = false;
         try { last = localStorage.getItem(VIEW_KEY); } catch (e) {}
 
@@ -4047,8 +4042,7 @@ window.CyberAudioPlayer = (function () {
                改成轮询（每 250ms，最多 20s）：模块就绪并真的打开了才算成功；期间用户自己打开了别的覆盖层就不抢。 */
             var openers = {
                 osu: function () { if (!window.OsuWarp) return false; window.OsuWarp.open(); return true; },
-                gamehub: function () { if (!window.GameHubWarp) return false; window.GameHubWarp.open(); return true; },
-                celeste: function () { if (!window.CelesteWarp) return false; window.CelesteWarp.open(); return true; }
+                gamehub: function () { if (!window.GameHubWarp) return false; window.GameHubWarp.open(); return true; }
             };
             var target = last;
             if (!openers[target]) return;
@@ -4108,7 +4102,7 @@ window.CyberAudioPlayer = (function () {
                 if (want === 'tools') ok = !!(window.ToolsWarp && window.ToolsWarp.open) && (window.ToolsWarp.open(), true);
                 else if (want === 'gamehub') ok = !!(window.GameHubWarp && window.GameHubWarp.open) && (window.GameHubWarp.open(), window.LZXAch && window.LZXAch.visit('gamehub'), true);
                 else if (want === 'osu') ok = !!(window.OsuWarp && window.OsuWarp.open) && (window.OsuWarp.open(), window.LZXAch && window.LZXAch.visit('osu'), true);
-                else if (want === 'celeste') ok = !!(window.CelesteWarp && window.CelesteWarp.open) && (window.CelesteWarp.open(), window.LZXAch && window.LZXAch.visit('celeste'), true);
+                else if (want === 'celeste') { location.replace('html/celeste/madeline.html'); ok = true; }
                 else if (want === 'blog') ok = !!(window.BlogWarp && window.BlogWarp.open) && (window.BlogWarp.open(), true);
                 else if (want === 'glyph') ok = !!(window.GlyphWarp && window.GlyphWarp.open) && (window.GlyphWarp.open(), true);
                 else if (want === 'photos') ok = !!(window.PhotosWarp && window.PhotosWarp.open) && (window.PhotosWarp.open(), true);
