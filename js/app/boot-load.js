@@ -161,7 +161,7 @@ function showError(msg) {
 
 /* 首页片段带 ?v= 版本串，版本变了 URL 就变，所以交给浏览器正常缓存（default）而不是每次都协商：
    回访时能直接吃缓存，省一个往返；no-cache 只在没缓存时才有意义。 */
-fetch('html/home/home.html?v=2.1.0', { cache: 'default' })
+fetch('html/home/home.html?v=2.1.1', { cache: 'default' })
   .then(r => {
       if(!r.ok) throw new Error('html/home/home.html · HTTP ' + r.status);
       return r.text();
@@ -172,7 +172,7 @@ fetch('html/home/home.html?v=2.1.0', { cache: 'default' })
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=2.1.0';
+      coreScript.src = 'js/bundles/core.js?v=2.1.1';
       coreScript.onerror = () => showError('js/bundles/core.js · failed');
       coreScript.onload = () => {
           /* 首屏就绪以 core 为准：首页各模块、主程序、导航、播放器都在这个包里。
@@ -185,12 +185,12 @@ fetch('html/home/home.html?v=2.1.0', { cache: 'default' })
           var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
           idle(function () {
               var extra = document.createElement('script');
-              extra.src = 'js/bundles/deferred.js?v=2.1.0';
+              extra.src = 'js/bundles/deferred.js?v=2.1.1';
               extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
               document.body.appendChild(extra);
           });
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=2.1.0';
+          loaderScript.src = 'js/bundles/loaders.js?v=2.1.1';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {};
           document.body.appendChild(loaderScript);

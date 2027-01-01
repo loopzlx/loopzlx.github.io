@@ -1,7 +1,14 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "2.1.1",
+      "line": "2.1",
+      "date": "2027-01-01",
+      "note": "修一处更新提示条带来的误伤：那条提示贴在视口顶端、整条都吃点击，会把下面的按钮挡成点不到（CI 里 03-editor 点编辑器按钮时被它截住，报 subtree intercepts pointer events）。现在条本身 pointer-events:none 只当告知，只有「刷新」和「✕」两个按钮吃点击",
+      "noteEn": "Fix a self-inflicted bug in the update bar: it sat on top of the viewport and swallowed clicks, so buttons underneath could not be clicked (CI's 03-editor failed with 'subtree intercepts pointer events'). The bar is now pointer-events:none and only its Reload and dismiss buttons take clicks."
+    },
     {
       "version": "2.1.0",
       "line": "2.1",

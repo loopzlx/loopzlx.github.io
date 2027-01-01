@@ -4400,7 +4400,13 @@ html.theme-paper .footer-stats b { color: #0a0a0a; }
     background: var(--bg-base); border-bottom: 1px solid var(--primary);
     font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: .02em;
     color: var(--text-main);
+    /* 条本身不吃点击：它只是一句告知，不能把下面的导航/按钮挡成点不到（真的踩过：
+       自动化点编辑器按钮时被这条盖住，Playwright 报「subtree intercepts pointer events」）。
+       两个按钮单独放开指针事件，该点的还是能点。 */
+    pointer-events: none;
 }
+#lzx-update .lzx-up-go,
+#lzx-update .lzx-up-x { pointer-events: auto; }
 #lzx-update .lzx-up-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #lzx-update .lzx-up-go,
 #lzx-update .lzx-up-x {
