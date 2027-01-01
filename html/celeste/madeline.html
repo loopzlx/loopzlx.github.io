@@ -10907,6 +10907,7 @@ try { SfxLib.restore(); } catch(e){}
     var bgC = parseColor(bg), txC = parseColor(txt), light = !!LIGHT[theme];
     window.LZX_SKIN = {
       bg: bg,
+      light: light,
       floor: blend(bgC, txC, 0.07),
       win: blend(bgC, txC, 0.055),
       winDrag: blend(bgC, txC, 0.15),
@@ -11008,69 +11009,103 @@ try { SfxLib.restore(); } catch(e){}
 
   /* ---------- 程序化角色：没有原版图集时的「真人动作」 ---------- */
   function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+  /* loopzlx：没导入原版图集时用程序化像素小人（跟 CELESTE 页同一套 16×22 像素图 + 像素马尾），
+     不再是大号圆润角色。一格 = 0.5 世界像素，正好铺满 8×11 的判定框。 */
+  var SPR_STAND = [
+    '....HHHHHHHH....',
+    '...HHHHHHHHHH...',
+    '...HHHHHHHHHH...',
+    '...HHHSSSSHHH...',
+    '...HHSSSSSSHH...',
+    '...HHSSSSSSHh...',
+    '...HHSSESSESh...',
+    '...HHSSSSSSHh...',
+    '...HHSSMMSSHh...',
+    '...HHSSSSSSHh...',
+    '....HSSSSSH.....',
+    '....CCCCCCC.....',
+    '...CCCCCCCCC....',
+    '..BCCCCCCCCC....',
+    '..BBCCCCCCCc....',
+    '..BBCCCCCCCc....',
+    '...CCCCCCCc.....',
+    '....PPPPPP......',
+    '....PPPPPP......',
+    '....PP..PP......',
+    '....PP..PP......',
+    '...PPP..PPP.....'
+  ];
+  var SPR_DUCK = [
+    '....HHHHHHHH....',
+    '...HHHHHHHHHH...',
+    '...HHHSSSSHHH...',
+    '...HHSSSSSSHH...',
+    '...HHSSESSESH...',
+    '...HHSSSSSSHH...',
+    '..BCCCCCCCCCH...',
+    '.BBCCCCCCCCCc...',
+    '.BBCCCCCCCCCc...',
+    '..PPPPPPPPPP....',
+    '..PPPPPPPPPP....',
+    '...PP....PP.....'
+  ];
   window.LZX_MADELINE = function (ctx, p, bx, by, flip) {
-    var st = p.state || 'normal', duck = !!p.ducking, dash = st === 'dash', climb = st === 'climb';
-    var vx = p.vx || 0, vy = p.vy || 0, sp = Math.min(Math.hypot(vx, vy), 260);
-    var air = !p.onGround && !climb;
-    var hair = (p.dashes >= 2) ? '#ff8af0' : (p.dashes === 1 ? '#59c8ff' : '#e04c63');
-    if (p.hairFlash > 0) hair = '#ffffff';
-    var body = '#c94f5a', skin = '#ffd9c4', leg = '#39404d', pack = '#8f3f4a';
-    var squish = p.squashY || 1, sqx = p.squashX || 1;
-    if (p.dead) { body = '#7d7d86'; skin = '#9a9aa4'; hair = p.deathColor || '#ac3232'; }
-
+    var H = 0.5, f = flip ? -1 : 1;
+    var dead = !!p.dead;
+    var hairC = dead ? '#7d7d86' : (typeof Hair !== "undefined" ? Hair.color(p) : '#ac3232');
+    var hairD = dead ? '#63636b' : shade(hairC, -0.28);
+    var rows = (p.ducking || p.h <= 7 || (p.state === "climb" && p.ducking)) ? SPR_DUCK : SPR_STAND;
+    var py = by - (rows === SPR_DUCK ? 6 : 11), px = bx - 4;
+    var colors = {
+      H: hairC, h: hairD, S: dead ? '#9a9aa4' : '#ffd9c4', E: '#20242c', M: '#7d2b45',
+      C: dead ? '#8a8a93' : '#c94f5a', c: dead ? '#6f6f78' : '#a83f4a',
+      B: dead ? '#6f6f78' : '#6f4729', b: dead ? '#63636b' : '#5a3a22',
+      P: dead ? '#63636b' : '#39404d'
+    };
     ctx.save();
-    ctx.translate(bx, by);
-    ctx.scale(flip ? -1 : 1, 1);
-    ctx.scale(sqx, squish);
-    if (duck) ctx.scale(1, .70);
-    if (dash) { var ang = Math.atan2(vy, vx || flip * 40) * .45; ctx.rotate(Math.max(-.5, Math.min(.5, ang))); }
-
-    var ph = bx * .16, sw = air ? 0 : Math.sin(ph) * Math.min(sp / 90, 1) * 2.6;
-    ctx.fillStyle = leg;
-    rr(ctx, -3.2 + sw, -6.4, 2.4, 6.4, 1.1);
-    rr(ctx, .8 - sw, -6.4, 2.4, 6.4, 1.1);
-    ctx.fillStyle = '#20242c';
-    rr(ctx, -3.4 + sw, -1.4, 3, 1.4, .6);
-    rr(ctx, .6 - sw, -1.4, 3.4, 1.4, .6);
-
-    ctx.fillStyle = pack;
-    var packOff = air ? -Math.min(sp / 120, 1) * .8 : 0;
-    rr(ctx, -5.6 + packOff, -10.6, 2.8, 4.6, 1.2);
-
-    ctx.fillStyle = body;
-    rr(ctx, -3.4, -11.6, 6.8, 6.4, 1.8);
-
-    ctx.fillStyle = body;
-    if (climb) { rr(ctx, 1.6, -10.2, 2.4, 2.2, 1); ctx.fillStyle = skin; rr(ctx, 3.6, -10.4, 1.6, 1.6, .8); }
-    else if (air) { rr(ctx, -4.6, -10.4, 2, 3.4, .9); rr(ctx, 2.6, -10, 2, 3.2, .9); }
-    else { rr(ctx, -4.2, -9.6, 2, 3.6, .9); ctx.fillStyle = skin; rr(ctx, -4.1, -6.4, 1.8, 1.8, .8); }
-
-    ctx.fillStyle = skin;
-    ctx.beginPath(); ctx.arc(0, -13.6, 3.3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#20242c';
-    ctx.beginPath(); ctx.arc(1.5, -13.9, .62, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(.05, -13.9, .5, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = hair;
-    var drag = Math.min(sp / 120, 1), up = Math.max(-2.4, Math.min(2.4, vy * .012));
-    if (dash) {
-      ctx.beginPath();
-      ctx.moveTo(-1.2, -15.2); ctx.quadraticCurveTo(-6 - drag * 5, -16.4 + up, -11 - drag * 7, -14.2 + up);
-      ctx.quadraticCurveTo(-6 - drag * 4, -13.2 + up, -1.4, -12.6); ctx.closePath(); ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(-3.1, -15.6);
-      ctx.quadraticCurveTo(-6.2 - drag * 3.4, -15.4 + up * .6, -7.6 - drag * 4.2, -12.4 + up);
-      ctx.quadraticCurveTo(-5.4 - drag * 2.2, -12.6 + up * .8, -3.4, -13.2); ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-1.4, -16.4);
-      ctx.quadraticCurveTo(-5.6 - drag * 3, -17.6 + up, -8.4 - drag * 4, -16.2 + up);
-      ctx.quadraticCurveTo(-5 - drag * 2.4, -15.4 + up, -1.2, -14.6); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.arc(-1.6, -15.4, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.imageSmoothingEnabled = false;
+    // 冲刺：淡蓝晶体光晕（原版 Crystal 精灵的简易替代）
+    if (p.state === 'dash' && !dead){
+      ctx.globalAlpha = 0.22; ctx.fillStyle = '#bfe9ff';
+      ctx.beginPath(); ctx.arc(bx, by - 5.5, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
     }
-    ctx.beginPath(); ctx.arc(1.2, -15.4, 2.0, Math.PI * 1.02, Math.PI * 2.02); ctx.fill();
+    // 像素马尾：Hair 的每一节都画 1 格
+    if (typeof Hair !== "undefined" && Hair.nodes && Hair.nodes.length){
+      for (var hi = Hair.nodes.length - 1; hi >= 0; hi--){
+        ctx.fillStyle = (hi % 2) ? hairD : hairC;
+        ctx.fillRect(Math.round(Hair.nodes[hi].x), Math.round(Hair.nodes[hi].y), 1, 1);
+      }
+    }
+    for (var r = 0; r < rows.length; r++){
+      var line = rows[r];
+      for (var c = 0; c < line.length; c++){
+        var ch = line.charAt(c);
+        if (ch === '.') continue;
+        ctx.fillStyle = colors[ch] || '#c94f5a';
+        var ccx = f > 0 ? c : (line.length - 1 - c);
+        ctx.fillRect(px + ccx * H, py + r * H, H, H);
+      }
+    }
+    /* 浅色主题下给身子补一圈淡描边，免得白皮肤糊在白底上 */
+    var SKi = window.LZX_SKIN || {};
+    if (SKi.light){
+      ctx.globalAlpha = 0.4; ctx.strokeStyle = '#3c2a5c'; ctx.lineWidth = 0.4;
+      ctx.strokeRect(px - 0.2, py - 0.2, 8.4, rows.length * H + 0.4);
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
   };
+  function shade(hex, k){
+    var h = String(hex).replace('#','');
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var n = parseInt(h, 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.min(255, Math.round(r * (1 + k))));
+    g = Math.max(0, Math.min(255, Math.round(g * (1 + k))));
+    b = Math.max(0, Math.min(255, Math.round(b * (1 + k))));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
 })();
 
 </script>

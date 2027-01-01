@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53l",
+    "version": "27w53m",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "MADELINE 页删掉整套 1A 关卡：不再载房间数据、不再有 38 间房和紫砖地图，打开就是一个空白场景（只有地面），角色动画回到原来网站上的那套程序化跑跳（红毛衣蓝发、头发跟着速度飘），按钮改成「空白场景（自由试手感）」",
-    "noteEn": "The whole 1A map is gone from MADELINE: no room data, no 38 rooms of purple bricks. The page now opens on a blank stage with just the ground, and the character is back to the site's original procedural animation (red sweater, blue hair that trails with speed). The button now says Blank stage (free play)"
+    "note": "MADELINE 页的角色退回 CELESTE 页那套像素小人：16×22 像素图（红毛衣/蓝裤/背包）+ 像素马尾逐点画，一格 0.5 像素正好铺满 8×11 判定框，冲刺有淡蓝晶体光晕、蹲下换矮帧；浅色主题补一圈淡描边免得糊在白底上",
+    "noteEn": "The MADELINE character is back to the pixel sprite from the CELESTE page: a 16×22 pixel sheet (red sweater, blue jeans, backpack) with a pixel-by-pixel ponytail, half-pixel cells covering the 8×11 hitbox, a pale blue crystal glow on dash and a short frame when ducking; light themes get a faint outline so it does not dissolve into white"
   }
 }
