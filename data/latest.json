@@ -1,27 +1,27 @@
 {
-  "version": "27w53m",
+  "version": "27w53o",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53o",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 角色上了帧动画：跑动迈步交替、站立呼吸眨眼、起跳蜷腿、下落分腿、冲刺收腿",
+      "noteEn": "MADELINE character gets frame animation: alternating steps, breathing and blinking, tucked legs on jump, spread on fall, pulled in on dash"
+    },
+    {
+      "version": "27w53n",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页的角色有了真正的帧动画（madeline-master 那份 zip 里只有 index.html 和测试脚本、没有角色图集，所以按它那套帧名的状态自己画帧）：跑起来两条腿交替迈步、站久了整格呼吸还会眨眼、起跳蜷腿、下落伸腿分叉、冲刺收腿、蹲下换矮帧，像素严格贴在 0.5 网格上（亚像素不画，免得糊）；想换成原版 sprite 就点右上「替换资产」导入带图集的包，会自动切到真帧",
+      "noteEn": "The MADELINE character finally animates: the madeline-master zip ships index.html and tests only — no character atlas — so frames are drawn per state, the way its frame names are organised. Running alternates the two legs, standing breathes a whole pixel and blinks, jumping tucks the legs, falling spreads them, dashing pulls them in, ducking swaps to the short frame. Pixels snap strictly to the half-pixel grid so nothing blurs. To use the real sprites, hit ASSETS and import a bundle that carries the atlas and it switches to true frames."
+    },
     {
       "version": "27w53m",
       "line": "8.2",
       "date": "2027-01-01",
       "note": "MADELINE 页的角色退回 CELESTE 页那套像素小人：16×22 像素图（红毛衣/蓝裤/背包）+ 像素马尾逐点画，一格 0.5 像素正好铺满 8×11 判定框，冲刺有淡蓝晶体光晕、蹲下换矮帧；浅色主题补一圈淡描边免得糊在白底上",
       "noteEn": "The MADELINE character is back to the pixel sprite from the CELESTE page: a 16×22 pixel sheet (red sweater, blue jeans, backpack) with a pixel-by-pixel ponytail, half-pixel cells covering the 8×11 hitbox, a pale blue crystal glow on dash and a short frame when ducking; light themes get a faint outline so it does not dissolve into white"
-    },
-    {
-      "version": "27w53l",
-      "line": "8.2",
-      "date": "2027-01-01",
-      "note": "MADELINE 页删掉整套 1A 关卡：不再载房间数据、不再有 38 间房和紫砖地图，打开就是一个空白场景（只有地面），角色动画回到原来网站上的那套程序化跑跳（红毛衣蓝发、头发跟着速度飘），按钮改成「空白场景（自由试手感）」",
-      "noteEn": "The whole 1A map is gone from MADELINE: no room data, no 38 rooms of purple bricks. The page now opens on a blank stage with just the ground, and the character is back to the site's original procedural animation (red sweater, blue hair that trails with speed). The button now says Blank stage (free play)"
-    },
-    {
-      "version": "27w53k",
-      "line": "8.2",
-      "date": "2027-01-01",
-      "note": "MADELINE 页的 1A 换成原版那套紫：深紫砖块 + 亮紫描边 + 白刺 + 紫黑底，不再是极简灰砖；浅色主题（Swiss/Brutal 等）自动换成中性灰阶，不跟白底打架",
-      "noteEn": "The 1A in MADELINE now uses the original palette — deep purple bricks, bright purple edges, white spikes and a purple-black ground instead of the grey bricks; light themes fall back to neutral greys so it does not fight a white page"
     }
   ]
 }

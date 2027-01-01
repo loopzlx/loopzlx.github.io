@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53m",
+    "version": "27w53o",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "MADELINE 页的角色退回 CELESTE 页那套像素小人：16×22 像素图（红毛衣/蓝裤/背包）+ 像素马尾逐点画，一格 0.5 像素正好铺满 8×11 判定框，冲刺有淡蓝晶体光晕、蹲下换矮帧；浅色主题补一圈淡描边免得糊在白底上",
-    "noteEn": "The MADELINE character is back to the pixel sprite from the CELESTE page: a 16×22 pixel sheet (red sweater, blue jeans, backpack) with a pixel-by-pixel ponytail, half-pixel cells covering the 8×11 hitbox, a pale blue crystal glow on dash and a short frame when ducking; light themes get a faint outline so it does not dissolve into white"
+    "note": "MADELINE 角色上了帧动画：跑动迈步交替、站立呼吸眨眼、起跳蜷腿、下落分腿、冲刺收腿",
+    "noteEn": "MADELINE character gets frame animation: alternating steps, breathing and blinking, tucked legs on jump, spread on fall, pulled in on dash"
   }
 }

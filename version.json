@@ -1,7 +1,21 @@
 {
-  "version": "27w53m",
+  "version": "27w53o",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53o",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 角色上了帧动画：跑动迈步交替、站立呼吸眨眼、起跳蜷腿、下落分腿、冲刺收腿",
+      "noteEn": "MADELINE character gets frame animation: alternating steps, breathing and blinking, tucked legs on jump, spread on fall, pulled in on dash"
+    },
+    {
+      "version": "27w53n",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页的角色有了真正的帧动画（madeline-master 那份 zip 里只有 index.html 和测试脚本、没有角色图集，所以按它那套帧名的状态自己画帧）：跑起来两条腿交替迈步、站久了整格呼吸还会眨眼、起跳蜷腿、下落伸腿分叉、冲刺收腿、蹲下换矮帧，像素严格贴在 0.5 网格上（亚像素不画，免得糊）；想换成原版 sprite 就点右上「替换资产」导入带图集的包，会自动切到真帧",
+      "noteEn": "The MADELINE character finally animates: the madeline-master zip ships index.html and tests only — no character atlas — so frames are drawn per state, the way its frame names are organised. Running alternates the two legs, standing breathes a whole pixel and blinks, jumping tucks the legs, falling spreads them, dashing pulls them in, ducking swaps to the short frame. Pixels snap strictly to the half-pixel grid so nothing blurs. To use the real sprites, hit ASSETS and import a bundle that carries the atlas and it switches to true frames."
+    },
     {
       "version": "27w53m",
       "line": "8.2",
@@ -162,20 +176,6 @@
       "date": "2026-12-31",
       "note": "把九条 preload/prefetch 全部提到主题脚本之前：link 不阻塞解析，浏览器一解析到就开始下载，不用等 theme-load.js 那 1KB 往返回来才轮到 CSS（实测这一等就是 400ms）。主题脚本自己、主包、四份 CSS、三份字体现在同时起跑",
       "noteEn": "All nine preload/prefetch hints moved ahead of the theme script: links do not block parsing, so CSS and bundles start downloading immediately instead of waiting for theme-load.js round trip (measured 400ms). The theme script itself, core bundle, the four CSS files and three fonts now start together"
-    },
-    {
-      "version": "26w53n",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "首屏主包再瘦 11KB：⌘K 命令面板和 GitHub 登录中心从 core.js 挪到首帧之后空闲时加载的 deferred 包（core 86.8→75.7KB gzip，实测 ⌘K、/play、存档码登录都照常）。顺带把首屏包预算收紧到 80KB，防止以后又悄悄塞回来；博客回归里那条等缓存的断言放宽到 9 秒，免得 CI 慢机器上偶发红",
-      "noteEn": "First-screen bundle 11KB lighter: the ⌘K command palette and the GitHub sign-in center moved from core.js into the deferred bundle that loads when the browser is idle (core 86.8→75.7KB gzip), with ⌘K, /play and sign-in still working. The core budget is now capped at 80KB so it cannot quietly grow back, and one cache-wait assertion in the blog suite got a longer timeout to stop false reds on slow CI machines"
-    },
-    {
-      "version": "26w53m",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "首屏门禁松一格：以前要等 loaders.js（音游/游戏中心/蔚蓝/工具的模块包）也回来才算加载完成，慢网下这 11KB 排在队尾，实测把首屏从 2.2s 拖到 3.7s；现在以主页主包 core.js 为准，loaders 退到后台继续下。频谱/存档码/计数那个增强包也从 loaders 之后挪到 core 之后空闲时加载，不再被它拖住",
-      "noteEn": "The first screen no longer waits for the loaders bundle (osu / gamehub / celeste / tools modules): on slow links those 11KB queued last and pushed first paint from 2.2s to 3.7s. core.js is now the gate, loaders keeps downloading in the background, and the deferred bundle (stats, spectrum, save codes) is scheduled off core instead of loaders"
     }
   ],
   "date": "2026-12-12",

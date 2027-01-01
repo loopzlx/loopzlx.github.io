@@ -11049,12 +11049,29 @@ try { SfxLib.restore(); } catch(e){}
     '..PPPPPPPPPP....',
     '...PP....PP.....'
   ];
+  /* 腿部帧：站立 / 迈步 A / 迈步 B / 腾空蜷腿 / 下落分腿（拼接在 17 行之后，正好 22 行） */
+  var LEGS = {
+    stand: ['....PPPPPP......','....PPPPPP......','....PP..PP......','....PP..PP......','...PPP..PPP.....'],
+    stepA: ['....PPPPPP......','...PPPPPP.......','..PPP...PP......','.PPP.....PP.....','.PPP......PP....'],
+    stepB: ['....PPPPPP......','.......PPPPPP...','......PP...PPP..','.....PP.....PPP.','....PP......PPP.'],
+    tuck:  ['....PPPPPP......','...PPPPPPP......','..PPPP..PPP.....','..PPP....PPP....','................'],
+    spread:['....PPPPPP......','...PPP..PPP.....','..PP......PP....','.PP........PP...','.PP........PP...']
+  };
   window.LZX_MADELINE = function (ctx, p, bx, by, flip) {
     var H = 0.5, f = flip ? -1 : 1;
     var dead = !!p.dead;
     var hairC = dead ? '#7d7d86' : (typeof Hair !== "undefined" ? Hair.color(p) : '#ac3232');
     var hairD = dead ? '#63636b' : shade(hairC, -0.28);
-    var rows = (p.ducking || p.h <= 7 || (p.state === "climb" && p.ducking)) ? SPR_DUCK : SPR_STAND;
+    var animT = performance.now() / 1000 + (p.animPhase === undefined ? (p.animPhase = Math.random() * 6) : p.animPhase);
+    var ducking = !!(p.ducking || p.h <= 7);
+    var baseRows = ducking ? SPR_DUCK : SPR_STAND;
+    var legKind = 'stand';
+    if (!ducking){
+      if (p.state === 'dash') legKind = 'tuck';
+      else if (!p.onGround) legKind = (p.vy || 0) < 0 ? 'tuck' : 'spread';
+      else if (Math.abs(p.vx || 0) > 10) legKind = (Math.sin(animT * 15) > 0) ? 'stepA' : 'stepB';
+    }
+    var rows = (!ducking && LEGS[legKind]) ? baseRows.slice(0, 17).concat(LEGS[legKind]) : baseRows;
     var py = by - (rows === SPR_DUCK ? 6 : 11), px = bx - 4;
     var colors = {
       H: hairC, h: hairD, S: dead ? '#9a9aa4' : '#ffd9c4', E: '#20242c', M: '#7d2b45',
@@ -11077,14 +11094,21 @@ try { SfxLib.restore(); } catch(e){}
         ctx.fillRect(Math.round(Hair.nodes[hi].x), Math.round(Hair.nodes[hi].y), 1, 1);
       }
     }
+    /* 程序化帧动画：站久呼吸、跑起来腿交替、腾空蜷腿、下落分腿、冲刺拉伸 */
+    var t = animT;
+    var spd = Math.abs(p.vx || 0);
+    /* 像素严格贴 H 网格：呼吸只做整格上下，不做亚像素缩放（否则像素质感会糊） */
+    var breath = (p.onGround && spd <= 10 && p.state !== 'dash' && Math.sin(t * 2.6) > 0.55) ? -H : 0;
+    var blink = (spd <= 10 && p.onGround) && (Math.sin(t * 1.9) > 0.985);
     for (var r = 0; r < rows.length; r++){
       var line = rows[r];
       for (var c = 0; c < line.length; c++){
         var ch = line.charAt(c);
         if (ch === '.') continue;
+        if (ch === 'E' && blink) continue;         // 眨眼：眼睛那两格先不画
         ctx.fillStyle = colors[ch] || '#c94f5a';
         var ccx = f > 0 ? c : (line.length - 1 - c);
-        ctx.fillRect(px + ccx * H, py + r * H, H, H);
+        ctx.fillRect(px + ccx * H, py + r * H + breath, H, H);
       }
     }
     /* 浅色主题下给身子补一圈淡描边，免得白皮肤糊在白底上 */
