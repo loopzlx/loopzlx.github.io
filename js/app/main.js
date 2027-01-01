@@ -113,6 +113,14 @@
         osu_celeste: ['osu! · 蔚蓝 · 街机', 'osu! · Celeste · arcade'],
         '77_techs_frames': ['77 项技巧 · 帧数 · 源码', '77 techs · frames · source'],
         local_tools: ['12 个本地工具 · 纯本地运行', '12 local tools · on-device'],
+        resources_library: ['资源库', 'RESOURCES'],
+        resources_meta: ['个人网盘 · TG Drive', 'Personal drive · TG Drive'],
+        all_resources: ['全部资源', 'ALL RESOURCES'],
+        loopzlx_resource_library: ['LOOPZLX · 资源库', 'LOOPZLX · RESOURCE LIBRARY'],
+        select_a_resource: ['选择一项资源', 'SELECT A RESOURCE'],
+        tg_drive: ['TG Drive 网盘', 'TG Drive'],
+        tg_drive_desc: ['Telegram 频道存文件 · 密码登录 · 上传 / 下载 / 预览', 'Files in a Telegram channel · password login · upload / download / preview'],
+        resources_log_note: ['1 个资源 · 个人自托管', '1 resource · self-hosted'],
         dev_notes: ['开发笔记', 'dev notes'],
         latest: ['最近', 'LATEST'],
         updates: ['更新', 'UPDATES'],
@@ -557,6 +565,7 @@
         return document.body.classList.contains('osu-open')
             || document.body.classList.contains('cmdk-open')
             || document.body.classList.contains('gamehub-open')
+            || document.body.classList.contains('resources-open')
             || document.body.classList.contains('celeste-open');
     }
     function initMatrix() {
@@ -817,7 +826,8 @@
         const MAP = [
             /* 路径要和真正 loadCss 那一侧一字不差，否则缓存键不同，等于白下一遍 */
             ['[data-gamehub-open]', () => ['css/gamehub.css']],
-            ['[data-tools-open]', () => ['css/tool-shared.css' + ver]]
+            ['[data-tools-open]', () => ['css/tool-shared.css' + ver]],
+            ['[data-resources-open]', () => ['css/resources.css']]
         ];
         const warmed = {};
         let timer = null, queue = null;
@@ -850,6 +860,7 @@
         gamehub: () => { commands['/warp']('gamehub'); return true; },
         madeline: () => { location.href = 'html/celeste/madeline.html'; return true; },
         tools: () => !!(window.ToolsWarp && window.ToolsWarp.open) && (window.ToolsWarp.open(), true),
+        resources: () => !!(window.ResourcesWarp && window.ResourcesWarp.open) && (window.ResourcesWarp.open(), true),
         photos: () => !!(window.PhotosWarp && window.PhotosWarp.open) && (window.PhotosWarp.open(), true),
         blog: () => !!(window.BlogWarp && window.BlogWarp.open) && (window.BlogWarp.open(), true),
         glyph: () => !!(window.GlyphWarp && window.GlyphWarp.open) && (window.GlyphWarp.open(), true),
@@ -965,7 +976,14 @@
                 /* 老引擎（1A 紫版覆盖层）已下线：这一条留成「转交给 MADELINE」，书签和习惯命令不至于变死路 */
                 addLog('Celeste 1A 复刻已下线 · 正在打开 MADELINE');
                 location.href = 'html/celeste/madeline.html';
-            } else { addLog('Error: Unknown warp target — try "warp osu / warp gamehub / warp madeline"'); }
+            } else if (target === 'resources' || target === 'drive') {
+                if (window.ResourcesWarp && window.ResourcesWarp.open) {
+                    window.ResourcesWarp.open();
+                    addLog('Warp: resources mounted (in-page)');
+                } else {
+                    addLog('Error: resources offline');
+                }
+            } else { addLog('Error: Unknown warp target — try "warp osu / warp gamehub / warp resources / warp madeline"'); }
         },
         '/exit': () => { resetAll(); addLog('Session reset'); },
         '/help': () => {
@@ -997,16 +1015,16 @@
 
         /* ---- 实用命令（v4.9） ---- */
         '/ls': () => {
-            addLog('Modules: osu! · gamehub · madeline · tools · photos · glyph · wiki · about');
+            addLog('Modules: osu! · gamehub · madeline · tools · resources · photos · glyph · wiki · about');
             addLog('Jump with /open <target> or /goto <target>');
         },
         '/goto': (arg) => {
             const t = String(arg || '').toLowerCase().replace('!', '').trim();
             if (t === 'home' || t === 'top') { resetAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); addLog('Warp: home'); return; }
             if (t === 'game') { commands['/warp']('gamehub'); return; }
-            if (t === 'osu' || t === 'gamehub' || t === 'celeste' || t === 'madeline') { commands['/warp'](t); return; }
+            if (t === 'osu' || t === 'gamehub' || t === 'celeste' || t === 'madeline' || t === 'resources' || t === 'drive') { commands['/warp'](t); return; }
             if (OPEN_TARGETS[t]) { commands['/open'](t); return; }
-            addLog('Error: /goto <osu|gamehub|madeline|tools|photos|blog|glyph|wiki|about|achievements|projects|home>');
+            addLog('Error: /goto <osu|gamehub|madeline|tools|resources|photos|blog|glyph|wiki|about|achievements|projects|home>');
         },
         '/open': (arg) => {
             const t = String(arg || '').toLowerCase().replace(/^#/, '').replace('!', '').trim();
@@ -1331,7 +1349,7 @@
         '/qch': ['没有这个频道', 'There is no such channel'],
         '/remind': ['存档导出提醒（on / off / 天数）', 'Save-export reminder (on / off / days)'],
         '/projects': ['作品页', 'Projects page'],
-        '/warp': ['进入一个模块（osu / gamehub / madeline）', 'Enter a module (osu / gamehub / madeline)'],
+        '/warp': ['进入一个模块（osu / gamehub / resources / madeline）', 'Enter a module (osu / gamehub / resources / madeline)'],
         '/goto': ['跳到模块或回到首页', 'Jump to a module or home'],
         '/open': ['打开任意模块（tools / photos / blog / glyph / wiki / achievements / projects…）', 'Open any view (tools / photos / blog / glyph / wiki / achievements / projects…)'],
         '/play': ['按关键词播放歌单里的歌（/play 歌名）', 'Play a playlist track by keyword (/play title)'],
@@ -1386,6 +1404,7 @@
             /* "/" 交给 ⌘K 面板（js/app/ui/cmdk.js）打开命令模式 */
             const anyOverlay = document.body.classList.contains('osu-open') ||
                 document.body.classList.contains('gamehub-open') ||
+                document.body.classList.contains('resources-open') ||
                 document.body.classList.contains('celeste-open') ||
                 document.body.classList.contains('wiki-open');
             if (anyOverlay) return;
@@ -1839,7 +1858,7 @@
     function closeKeys() { const box = document.getElementById('lzx-keys'); if (!box) return; box.classList.remove('on'); box.hidden = true; }
 
         /* 深链映射：hash → warp 目标（只认这三个视图，别的 hash 不拦） */
-    const DEEP = { gamehub: 'gamehub', game: 'gamehub', osu: 'osu', celeste: 'celeste' };
+    const DEEP = { gamehub: 'gamehub', game: 'gamehub', osu: 'osu', celeste: 'celeste', resources: 'resources' };
     let deepBusy = false;
     function deepLink() {
         const h = String(location.hash || '').replace(/^#/, '').toLowerCase();
@@ -1892,7 +1911,7 @@
     (function () {
         var VIEW_KEY = 'lzx.lastview';
         var REMEMBER_KEY = 'lzx.rememberview';
-        var MAP = { 'osu-open': 'osu', 'gamehub-open': 'gamehub' };
+        var MAP = { 'osu-open': 'osu', 'gamehub-open': 'gamehub', 'resources-open': 'resources' };
         var last = null, restoring = false;
         try { last = localStorage.getItem(VIEW_KEY); } catch (e) {}
 
@@ -1913,7 +1932,8 @@
                改成轮询（每 250ms，最多 20s）：模块就绪并真的打开了才算成功；期间用户自己打开了别的覆盖层就不抢。 */
             var openers = {
                 osu: function () { if (!window.OsuWarp) return false; window.OsuWarp.open(); return true; },
-                gamehub: function () { if (!window.GameHubWarp) return false; window.GameHubWarp.open(); return true; }
+                gamehub: function () { if (!window.GameHubWarp) return false; window.GameHubWarp.open(); return true; },
+                resources: function () { if (!window.ResourcesWarp) return false; window.ResourcesWarp.open(); return true; }
             };
             var target = last;
             if (!openers[target]) return;
@@ -1963,7 +1983,7 @@
         var q;
         try { q = new URLSearchParams(location.search); } catch (e) { return; }
         var want = null;
-        ['tools', 'gamehub', 'osu', 'celeste', 'blog', 'glyph', 'photos', 'about', 'save', 'ach', 'wiki'].some(function (k) { if (q.has(k)) { want = k; return true; } return false; });
+        ['tools', 'resources', 'gamehub', 'osu', 'celeste', 'blog', 'glyph', 'photos', 'about', 'save', 'ach', 'wiki'].some(function (k) { if (q.has(k)) { want = k; return true; } return false; });
         /* osu 谱面深链要等曲库（IndexedDB）读完才用得上，先存一份再清地址栏 */
         if (q.has('osu')) { try { sessionStorage.setItem('osu_deeplink', location.search); } catch (e) {} }
         if (!want) return;
@@ -1971,6 +1991,7 @@
             var ok = false;
             try {
                 if (want === 'tools') ok = !!(window.ToolsWarp && window.ToolsWarp.open) && (window.ToolsWarp.open(), true);
+                else if (want === 'resources') ok = !!(window.ResourcesWarp && window.ResourcesWarp.open) && (window.ResourcesWarp.open(), true);
                 else if (want === 'gamehub') ok = !!(window.GameHubWarp && window.GameHubWarp.open) && (window.GameHubWarp.open(), window.LZXAch && window.LZXAch.visit('gamehub'), true);
                 else if (want === 'osu') ok = !!(window.OsuWarp && window.OsuWarp.open) && (window.OsuWarp.open(), window.LZXAch && window.LZXAch.visit('osu'), true);
                 else if (want === 'celeste') { location.replace('html/celeste/madeline.html'); ok = true; }

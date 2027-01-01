@@ -135,6 +135,12 @@
                         <span class="hl-meta" data-i18n="dev_notes">dev notes</span>
                         <em>OPEN</em>
                     </button>
+                    <button type="button" class="hl-card" data-resources-open>
+                        <i class="fas fa-folder-open"></i>
+                        <span class="hl-name">Resources</span>
+                        <span class="hl-meta" data-i18n="resources_meta">Personal drive · TG Drive</span>
+                        <em>OPEN</em>
+                    </button>
                 </div>
             </div>
 
@@ -343,6 +349,37 @@
     <div id="gamehub-slot"></div>
 </div>
 
+<!-- 资源库覆盖层（样式 css/resources.css 与脚本 js/loaders/resources.js 首次打开时才加载；
+     网盘页 html/resources/tg-drive.html 放在 iframe 里，点进卡片才设置 src） -->
+<div id="resources-layer" aria-hidden="true" aria-label="Resource library" role="dialog" tabindex="-1">
+    <div class="rs-shell">
+        <header class="rs-top">
+            <div class="rs-top-left">
+                <button type="button" id="rs-back" class="rs-btn" hidden><i class="fas fa-arrow-left"></i><span data-i18n="all_resources">ALL RESOURCES</span></button>
+                <div class="rs-brand"><i class="fas fa-folder-open"></i><span><b>RESOURCE</b> HUB</span><small data-i18n="loopzlx_resource_library">LOOPZLX · RESOURCE LIBRARY</small></div>
+            </div>
+            <div class="rs-top-actions">
+                <a id="rs-ext" class="rs-btn" target="_blank" rel="noopener" hidden><i class="fas fa-link"></i><span data-i18n="new_tab">New tab ↗</span></a>
+                <button type="button" id="rs-close" class="rs-btn" aria-label="Close"><i class="fas fa-xmark"></i><span data-i18n="close">CLOSE</span></button>
+            </div>
+        </header>
+
+        <div id="rs-home" class="rs-home">
+            <div class="rs-hero"><span class="rs-hero-t" data-i18n="resources_library">资源库</span><p data-i18n="select_a_resource">SELECT A RESOURCE</p></div>
+            <div class="rs-cards">
+                <button type="button" class="rs-card" data-resource="drive">
+                    <span class="rs-card-ico"><i class="fas fa-folder"></i></span>
+                    <span class="rs-card-name" data-i18n="tg_drive">TG Drive 网盘</span>
+                    <span class="rs-card-desc" data-i18n="tg_drive_desc">Telegram 频道存文件 · 密码登录 · 上传 / 下载 / 预览</span>
+                </button>
+            </div>
+            <div class="rs-log" aria-live="polite"><span>[RESOURCES]</span> <span data-i18n="resources_log_note">1 resource · self-hosted</span></div>
+        </div>
+
+        <section class="rs-view" data-view="drive" hidden><iframe id="rs-drive-frame" title="TG Drive" data-src="html/resources/tg-drive.html" src="about:blank"></iframe></section>
+    </div>
+</div>
+
 <!-- Blog 覆盖层（同源 iframe 内嵌 blog/index.html，不跳转） -->
 <div id="blog-layer" class="lzx-layer" aria-hidden="true" aria-label="Blog">
     <div id="blog-slot"></div>
@@ -413,7 +450,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V2.1.9_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V2.1.10_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

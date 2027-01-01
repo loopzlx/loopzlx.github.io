@@ -4,8 +4,8 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v2.1.9';
-var VERSION = '2.1.9';
+var CACHE = 'lzx-v2.1.10';
+var VERSION = '2.1.10';
 var CORE = [
   "./",
   "./admin.html",
@@ -33,6 +33,7 @@ var CORE = [
   "./css/changelog.css",
   "./css/photos.css",
   "./css/projects.css",
+  "./css/resources.css",
   "./css/responsive.css",
   "./css/tailwind.local.css",
   "./css/tool-shared.css",
@@ -63,6 +64,7 @@ var CORE = [
   "./html/projects/project-wiki.html",
   "./html/projects/project.html",
   "./html/projects/projects.html",
+  "./html/resources/tg-drive.html",
   "./js/about/about.js",
   "./js/app/adaptive.js",
   "./js/app/boot-index.js",

@@ -1641,6 +1641,11 @@ body.tools-open #preloader { display: none !important; }
 #tools-layer { position: fixed; inset: 0; z-index: 125; opacity: 0; visibility: hidden; pointer-events: none; }
 #tools-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 
+/* 资源库覆盖层的“关闭态”同理：resources.css 首次打开才加载，先在这里压住，避免片段露在页面底部 */
+#resources-layer { position: fixed; inset: 0; z-index: 125; opacity: 0; visibility: hidden; pointer-events: none; }
+#resources-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+body.resources-open #app > :not(#resources-layer) { content-visibility: hidden; }
+
 /* 页脚：社交链接卡片 + 版权状态行，颜色全部取自主题变量 */
 .site-footer { padding: 48px 20px 36px; text-align: center; letter-spacing: normal; text-transform: none; }
 .footer-social-wrap { max-width: 1100px; margin: 0 auto; padding: 20px 22px; border: 1px solid var(--glass-border); border-radius: 16px;

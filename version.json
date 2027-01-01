@@ -1,7 +1,14 @@
 {
-  "version": "2.1.9",
+  "version": "2.1.10",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "2.1.10",
+      "line": "2.1",
+      "date": "2027-01-01",
+      "note": "新增「资源库」栏目：独立覆盖层（入口在首页快捷区与 More 菜单），首个资源是 TG Drive 网盘——页面挂在站内、走 Authorization 头跨域调用 Worker（不再依赖第三方 Cookie）；样式沿用 Tools / GameHub 主题变量，手机单列，含深链 ?resources 与 /warp resources",
+      "noteEn": "New Resources section: a standalone overlay (entry in quick launch and More menu) whose first resource is TG Drive — the page lives on the site and calls the Worker cross-origin with an Authorization header instead of third-party cookies; styling follows Tools / GameHub theme variables, single column on mobile, with ?resources deep link and /warp resources"
+    },
     {
       "version": "2.1.9",
       "line": "2.1",

@@ -40,6 +40,7 @@ const BUNDLES = {
     'js/loaders/osu.js',
     'js/loaders/gamehub.js',
     'js/loaders/tools.js',
+    'js/loaders/resources.js',
     'js/loaders/blog.js',
     'js/loaders/projects.js',
     'js/loaders/frames.js',

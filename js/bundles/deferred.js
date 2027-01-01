@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v2.1.9 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v2.1.10 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/achievements.js、js/app/rum.js、js/app/oauth.js、js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js、js/app/ui/cmdk.js */
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2231,6 +2231,7 @@
     { id: 'gamehub', zh: 'GameHub 游戏中心', en: 'GameHub' },
     { id: 'madeline', zh: 'MADELINE 蔚蓝移植', en: 'MADELINE' },
     { id: 'tools', zh: 'Tools 工具箱', en: 'Tools' },
+    { id: 'resources', zh: '资源库', en: 'Resources' },
     { id: 'glyph', zh: 'Glyph Engine 字符引擎', en: 'Glyph Engine' },
     { id: 'photos', zh: '照片墙', en: 'Photographs' },
     { id: 'blog', zh: '博客', en: 'Blog' },

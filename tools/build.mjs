@@ -259,7 +259,7 @@ const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'version-archive.
 /* 预缓存只放"首屏与小体积"文件：大件（wiki 正文、音频编解码器、osu 模式大图、分享图）
    留给运行时缓存，第一次用到才下载，SW 安装时不再一次拉 4MB。 */
 /* 这些已经是 js/bundles/*.js 的内容，运行时不单独请求，不用进预缓存 */
-const BUNDLED = /^\.\/js\/(app\/(ui\/)?(achievements|effects|site-nav|oauth|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|tools|blog))\.js$/;
+const BUNDLED = /^\.\/js\/(app\/(ui\/)?(achievements|effects|site-nav|oauth|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|tools|resources|blog))\.js$/;
 /* 已并进 css/app.css：这三份不再单独预缓存（线上仍留着当兜底，个别页面万一漏改也能跑） */
 const MERGED_CSS = /^\.\/css\/(style|fonts|icons)\.css$/;
 /* critical.css 是内联用的源，页面不直接请求它，别塞进预缓存 */
@@ -333,6 +333,7 @@ if (!fs.existsSync(path.join(ROOT, recentRel)) || rd(recentRel) !== recentStr) {
 const PRELOAD_GROUPS = {
   osu: [/^\.\/html\/osu\//, /^\.\/css\/osu\.css$/, /^\.\/js\/osu\//, /^\.\/js\/mobile-landscape\.js$/, /^\.\/img\/osu\//, /^\.\/js\/vendor\/jszip\.min\.js$/],
   gamehub: [/^\.\/html\/gamehub\//, /^\.\/css\/gamehub(?:-lab)?\.css$/, /^\.\/js\/gamehub\//],
+  resources: [/^\.\/html\/resources\//, /^\.\/css\/resources\.css$/],
   madeline: [/^\.\/html\/celeste\/madeline\.(?:html|js)$/],
   tools: [/^\.\/html\/tools\//, /^\.\/css\/tools\//, /^\.\/css\/tools\.css$/, /^\.\/js\/tools\//, /^\.\/js\/vendor\/(?:jszip|lame)\.min\.js$/],
   glyph: [/^\.\/html\/glyph\//],

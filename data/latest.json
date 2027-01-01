@@ -1,7 +1,14 @@
 {
-  "version": "2.1.9",
+  "version": "2.1.10",
   "line": "2.1",
   "items": [
+    {
+      "version": "2.1.10",
+      "line": "2.1",
+      "date": "2027-01-01",
+      "note": "新增「资源库」栏目：独立覆盖层（入口在首页快捷区与 More 菜单），首个资源是 TG Drive 网盘——页面挂在站内、走 Authorization 头跨域调用 Worker（不再依赖第三方 Cookie）；样式沿用 Tools / GameHub 主题变量，手机单列，含深链 ?resources 与 /warp resources",
+      "noteEn": "New Resources section: a standalone overlay (entry in quick launch and More menu) whose first resource is TG Drive — the page lives on the site and calls the Worker cross-origin with an Authorization header instead of third-party cookies; styling follows Tools / GameHub theme variables, single column on mobile, with ?resources deep link and /warp resources"
+    },
     {
       "version": "2.1.9",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "修 GameHub 打开 MADELINE 的时序：HEAD 预检不再挡在 iframe 前面（慢网下白等几十秒）、预取地址改成和页面同一个引擎哈希（不然会多下一份 496KB）、预取降为低优先级；CI 每片并发 3→2，MADELINE 两个用例的等待放宽",
       "noteEn": "Fix GameHub opening MADELINE: the HEAD probe no longer blocks the iframe (it could stall for tens of seconds on slow links), the prefetch URL now uses the same engine hash as the page (otherwise it downloaded the 496KB twice) and is low priority; CI runs 2 parallel jobs per shard instead of 3 with longer waits in the two MADELINE tests"
-    },
-    {
-      "version": "2.1.7",
-      "line": "2.1",
-      "date": "2027-01-01",
-      "note": "预取与归档：GameHub 空闲时预取 MADELINE 引擎；老引擎搬进 archive/celeste-1a 并写下线复盘；预加载组 celeste 改名 madeline；MADELINE 与作品页双向直达；博客首屏改内联 critical（省掉 90KB 阻塞 CSS）；手机手柄统一成站点语言；CI 6 片并到 5 片",
-      "noteEn": "Prefetch and archive: GameHub warms the MADELINE engine while idle; the retired engine moves to archive/celeste-1a with a post-mortem; the preload group is renamed; MADELINE and its project page link both ways; the blog inlines its own critical CSS (drops ~90KB of blocking CSS); the mobile pad matches the site language; CI goes from 6 shards to 5"
     }
   ]
 }
