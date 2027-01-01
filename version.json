@@ -1,7 +1,14 @@
 {
-  "version": "27w53d",
+  "version": "27w53e",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53e",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "新增 MADELINE 整页照搬版：GameHub 多一张卡（CELESTE 卡隔壁），点开就是 madeline 复刻原样的 480×270 桌面场景——26 类物件、17 种 IdleMoves、辅助/异变面板、图集与 FMOD bank 导入全都在，代码一字未改，只在文件头加了来源注释；原版素材仍走它自带的本地导入（存 IndexedDB，不上传、不进仓库），这份 524KB 页面不进预缓存，打开才按需拉，双击卡与全屏、新标签入口跟 B 站 toy 一致",
+      "noteEn": "Added MADELINE as a full-page lift: a new GameHub card next to CELESTE opens the madeline replica exactly as it is — 480×270 desktop stage, 26 object types, all 17 IdleMoves, the assist/variants panel, atlas and FMOD bank import — not one line of code changed, only a provenance comment at the top. Original assets still go through its own local import (stored in IndexedDB, never uploaded, never in the repo), and the 524KB page stays out of the precache, fetched only when opened. Reload, fullscreen and new-tab behave like the Bilibili toy cards."
+    },
     {
       "version": "27w53d",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "访问次数上万后缩写成 K / M：1000 → 1K、12345 → 12K、1234567 → 1.2M，鼠标停在数字上仍能看到精确值，不再拉出一长串",
       "noteEn": "Visitor counters now shorten past a thousand: 1000 → 1K, 12345 → 12K, 1234567 → 1.2M, with the exact figure kept in the tooltip and in the data attribute."
-    },
-    {
-      "version": "26w53d",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "Minecraft 歌单补 3 首：Far / Strad（C418）、Watcher（Aaron Cherof），192k AAC 托管在音乐仓库；MINECRAFT 变 5 首，全站 75 首",
-      "noteEn": "Three Minecraft tracks added: Far / Strad by C418 and Watcher by Aaron Cherof, 192k AAC in the music repo. MINECRAFT now holds 5, 75 tracks total."
     }
   ],
   "date": "2026-12-12",

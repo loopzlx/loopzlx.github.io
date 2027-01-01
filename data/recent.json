@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53d",
+    "version": "27w53e",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "蔚蓝机制补第二批：玩家侧接上被弹飞（ExplodeLaunch / LaunchUpdate，280 速度、向上补到 -150、掉到 220 以下交还控制）与冲刺回弹（Rebound，撞推不动的面飞回来）；新增三件机关——弹球（命中弹飞、0.6s 冷却）、云（踩顶弹起 -200 不吃冲刺，粉云弹一次消失 2.5s 后回来）、碎裂块（站 0.6s 塌、2s 复位，塌着不挡人），三件都带合成音效，机制演示关里各摆一处",
-    "noteEn": "Celeste mechanics batch 2: the player now knows how to be launched (ExplodeLaunch / LaunchUpdate — 280 speed, snapped to -150 upward, control back under 220) and how to rebound off un-pushable faces; three new objects land too — bumper (launches you, 0.6s cooldown), cloud (bounce -200 without eating a dash, pink variant vanishes for 2.5s), and crumble blocks (shake for 0.6s, fall, come back after 2s). All three have synthesised sounds and sit in the mechanism lab."
+    "note": "新增 MADELINE 整页照搬版：GameHub 多一张卡（CELESTE 卡隔壁），点开就是 madeline 复刻原样的 480×270 桌面场景——26 类物件、17 种 IdleMoves、辅助/异变面板、图集与 FMOD bank 导入全都在，代码一字未改，只在文件头加了来源注释；原版素材仍走它自带的本地导入（存 IndexedDB，不上传、不进仓库），这份 524KB 页面不进预缓存，打开才按需拉，双击卡与全屏、新标签入口跟 B 站 toy 一致",
+    "noteEn": "Added MADELINE as a full-page lift: a new GameHub card next to CELESTE opens the madeline replica exactly as it is — 480×270 desktop stage, 26 object types, all 17 IdleMoves, the assist/variants panel, atlas and FMOD bank import — not one line of code changed, only a provenance comment at the top. Original assets still go through its own local import (stored in IndexedDB, never uploaded, never in the repo), and the 524KB page stays out of the precache, fetched only when opened. Reload, fullscreen and new-tab behave like the Bilibili toy cards."
   }
 }

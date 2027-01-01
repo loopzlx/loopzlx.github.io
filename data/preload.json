@@ -1,5 +1,5 @@
 {
- "generated": "27w53d",
+ "generated": "27w53e",
  "modules": {
   "osu": {
    "files": [
@@ -47,12 +47,13 @@
     "js/gamehub/games/game-snake.js",
     "js/gamehub/games/game-wasm.js"
    ],
-   "bytes": 210168
+   "bytes": 211424
   },
   "celeste": {
    "files": [
     "css/celeste.css",
     "html/celeste/celeste.html",
+    "html/celeste/madeline.html",
     "js/celeste/celeste-boot.js",
     "js/celeste/celeste-core.js",
     "js/celeste/celeste-editor.js",
@@ -67,7 +68,7 @@
     "js/celeste/celeste-sfx.js",
     "js/celeste/celeste-ui.js"
    ],
-   "bytes": 293695
+   "bytes": 830641
   },
   "tools": {
    "files": [

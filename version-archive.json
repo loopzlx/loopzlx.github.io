@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53d",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "Minecraft 歌单补 3 首：Far / Strad（C418）、Watcher（Aaron Cherof），192k AAC 托管在音乐仓库；MINECRAFT 变 5 首，全站 75 首",
+      "noteEn": "Three Minecraft tracks added: Far / Strad by C418 and Watcher by Aaron Cherof, 192k AAC in the music repo. MINECRAFT now holds 5, 75 tracks total."
+    },
+    {
       "version": "26w53c",
       "line": "8.2",
       "date": "2026-12-31",

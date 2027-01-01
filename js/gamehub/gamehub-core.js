@@ -180,6 +180,12 @@
             name: 'CELESTE · BILIBILI',
             url: 'https://www.bilibilitoy.com/toy/celeste-bilibili/index.html'
         },
+        /* 整页照搬的 madeline 复刻：本地文件，同源 iframe，可导入原版图集与 FMOD bank */
+        'madeline': {
+            name: 'MADELINE · 原版机制',
+            url: './html/celeste/madeline.html',
+            local: true              /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
+        },
         'rhythm-vocaloid': {
             name: 'RHYTHM VOCALOID',
             url: 'https://www.bilibilitoy.com/toy/rhythm-vocaloid/18842483023872-v69959/index.html'
@@ -208,6 +214,11 @@
         GH.toy = id;
         var f = toyFrame(), st = toyStage(), title = $('gh-toy-title'), open = $('gh-toy-open');
         if (title) title.textContent = t.name;
+        /* 本地整页（madeline）不显示 B 站那条版权说明 */
+        var cred = document.querySelector('#gamehub-app .gh-toy-credit');
+        if (cred) cred.style.display = t.local ? 'none' : '';
+        var unl = document.getElementById('gh-toy-unlock');
+        if (unl) unl.style.display = t.local ? 'none' : '';
         if (open) open.href = t.url;
         if (st) st.classList.remove('is-ready');
         var load = $('gh-toy-load'), loadOpen = $('gh-toy-load-open');
