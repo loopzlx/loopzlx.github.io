@@ -223,12 +223,11 @@ JS = """/* celeste-level-1a.js —— 1A 原版地图（自动生成，勿手改
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != '--multi']
+    args = [a for a in sys.argv[1:] if a not in ('--multi', '--json')]
     multi = '--multi' in sys.argv[1:]
-    src = args[0] if len(args) > 0 else SRC
+    rooms = rooms_of(load(args[0] if args else SRC))
     names = (args[1] if len(args) > 1 else 'lvl_1,lvl_2,lvl_3').split(',')
     out = args[2] if len(args) > 2 else 'js/celeste/celeste-level-1a.js'
-    rooms = rooms_of(load(src))
     if multi:
         d = build_multi(rooms, names, '1A 完整 · %d 房间' % len(names))
         d['id'] = '1a-orig'
@@ -236,6 +235,14 @@ def main():
         tot = sum(len(r['spikes']) for r in d['rooms'])
         print(f"逐房间 {len(d['rooms'])} 间，世界 {d['w']}×{d['h']} 格，草莓 {d['totalBerries']}，尖刺 {tot}")
         print('已写', out)
+        if '--json' in sys.argv[1:]:
+            # 给 MADELINE 页（原版物理移植）用的精简房间数据：只保留它需要的地形 / 刺 / 出生点
+            keep = ('id', 'ox', 'oy', 'w', 'h', 'spawn', 'rects', 'spikes', 'oneway', 'berries', 'goal')
+            slim = {k: d[k] for k in ('name', 'w', 'h', 'totalBerries')}
+            slim['rooms'] = [{k: r[k] for k in keep if k in r} for r in d['rooms']]
+            p = 'data/celeste-1a-rooms.json'
+            open(p, 'w').write(json.dumps(slim, ensure_ascii=False, separators=(',', ':')))
+            print('已写', p)
         return
     d = convert(rooms, names, '1A 完整 · %d 房间' % len(names))
     d['id'] = '1a-orig'

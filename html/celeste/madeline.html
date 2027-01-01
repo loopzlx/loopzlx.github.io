@@ -492,7 +492,7 @@ body.widget-mode #stage{cursor:grab}
         <div class="actions">
           <button class="btn primary" id="btnPickDir">选择 Celeste 文件夹</button>
           <button class="btn" id="btnPickFiles">直接选文件</button>
-          <button class="btn ghost" id="btnDemo">无资产预览</button>
+          <button class="btn ghost" id="btnDemo">完整 1A（38 房间）</button>
         </div>
         <div class="dropbox" id="dropbox">
           也可以把 <b>Atlases</b> 文件夹、<code>Gameplay.data</code>+<code>.meta</code>，
@@ -1264,6 +1264,104 @@ const world = {
   time: 0,
 };
 
+/* =====================================================================
+   4b. 原版 1A（38 房间）—— 页面自带一份完整关卡
+   房间数据在 data/celeste-1a-rooms.json（tools/gen-1a.py 从原版 .dat 生成），
+   一次只摆一间，和原版「一个房间一个房间过」一致；房间比视口大时按比例缩到铺满。
+   ===================================================================== */
+const CEL = { on:false, data:null, idx:0, room:null, loading:null, deaths:0 };
+
+function celLoad(){
+  if (CEL.data) return Promise.resolve(CEL.data);
+  if (!CEL.loading){
+    CEL.loading = fetch("../../data/celeste-1a-rooms.json")
+      .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(d => { CEL.data = d; return d; })
+      .catch(e => { CEL.loading = null; throw e; });
+  }
+  return CEL.loading;
+}
+
+function layoutCelRoom(){
+  const r = CEL.room;
+  world.solids = [];
+  if (!r) return;
+  for (const q of r.rects) world.solids.push(solidRect(q[0] * 8, q[1] * 8, q[2] * 8, q[3] * 8, "cel"));
+}
+
+function celStingerText(txt){
+  const el = document.querySelector("#app .brand span");
+  if (el) el.textContent = txt;
+}
+
+function celEnter(i){
+  const d = CEL.data, r = d && d.rooms && d.rooms[i];
+  if (!r) return;
+  CEL.on = true; CEL.idx = i; CEL.room = r;
+  world.W = r.w * 8; world.H = r.h * 8;
+  // 刺：按房间数据重建（Spike 是 8×8 像素）
+  if (typeof ENT !== "undefined" && ENT.spikes){
+    ENT.spikes.length = 0;
+    for (const s of r.spikes){
+      const sx = s[0], sy = s[1], sw = s[2] || 1, dir = s[3] || "up";
+      for (let k = 0; k < sw; k++){
+        if (dir === "up" || dir === "down") ENT.spikes.push(new Spike((sx + k) * 8, sy * 8, dir));
+        else ENT.spikes.push(new Spike(sx * 8, (sy + k) * 8, dir));
+      }
+    }
+  }
+  layoutWorld();
+  resizeCanvas();
+  // 草莓：本房间的按数据摆，总数用整关 21 颗做账
+  if (typeof straw !== "undefined" && straw){
+    CEL.taken = CEL.taken || {};
+    straw.list = (r.berries || []).map((q, k) => {
+      const key = i + ":" + k;
+      return { x: q[0] * 8 + 4, y: q[1] * 8 + 4, taken: !!CEL.taken[key], phase: k * 0.7, _k: key };
+    });
+    straw.total = d.totalBerries || 21;
+    CEL.gotBase = Math.max(CEL.gotBase | 0, straw.got | 0);   // 把上一间吃到的带到下一间
+    straw.got = CEL.gotBase;
+  }
+  // player 的坐标是判定框底部中心（Celeste 的 Position），房间数据里是左上角
+  const px = r.spawn[0] + 4, py = r.spawn[1] + 11;
+  player.reset(px, py);
+  celStingerText("1A · " + (i + 1) + "/" + d.rooms.length);
+}
+
+/* 走出当前房间边框 → 按世界坐标找接壤的那一间切过去；找不到就把人挡在边内 */
+function celCheck(){
+  const p = player, r = CEL.room;
+  if (!CEL.on || !r || !p || p.dead || p.respawning) return;
+  const pw = r.w * 8, ph = r.h * 8;
+  if (p.x >= 0 && p.x <= pw && p.y >= 0 && p.y <= ph + 10) return;
+  /* 房间在关卡图里的原始坐标是斜向铺开的，按"坐标接壤"找不到邻间；
+     原版 1A 是一条线性推进的走廊，所以越界就顺次切下一间 / 回上一间。 */
+  const N = CEL.data.rooms.length;
+  let next = -1;
+  if (p.x > pw + 2 || p.y > ph + 8) next = CEL.idx + 1;
+  else if (p.x < -6 || p.y < -10) next = CEL.idx - 1;
+  if (next >= 0 && next < N){ celEnter(next); return; }
+  if (next >= N){ p.x = clamp(p.x, 4, pw - 4); p.y = Math.min(p.y, ph - 1); return; }
+  p.x = clamp(p.x, 4, pw - 4);
+  p.y = Math.min(p.y, ph - 1);
+}
+
+async function startCeleste(){
+  CEL.on = false;                     // 先让 enterWorld 按沙盒初始化一遍（动画缓存 / 头发 / 音频都靠它）
+  CEL.idx = 0; CEL.taken = {}; CEL.gotBase = 0;
+  if (typeof straw !== "undefined" && straw){ straw.got = 0; straw.total = 21; }
+  ASSETS.spriteCount = ASSETS.spriteCount || 0;
+  if (!ASSETS.source) ASSETS.source = "程序化渲染";
+  enterWorld();
+  try {
+    await celLoad();
+    celEnter(0);
+  } catch (e){
+    if (typeof log === "function") log("1A 关卡没载入（" + e.message + "），先用沙盒", "err");
+  }
+}
+
 function solidRect(x, y, w, h, kind){
   return { x, y, w, h, kind: kind || "block", vx:0, vy:0, dragging:false };
 }
@@ -1273,6 +1371,7 @@ function overlap(ax, ay, aw, ah, b){
 }
 
 function layoutWorld(){
+  if (CEL.on){ layoutCelRoom(); return; }   /* 1A 模式：地形完全由房间数据决定 */
   const W = world.W, H = world.H;
   const cards = world.solids.filter(s => s.kind === "window");
   world.solids = [solidRect(0, H - 12, W, 12, "floor")];
@@ -1369,6 +1468,18 @@ function resizeCanvas(){
   // 先把世界宽度定下来，再由画布宽高比反推高度，保证 1 个世界像素 = scale 设备像素
   const W = clamp(Math.round(rect.width / base), 180, 460);
   world.W = W;
+  /* 1A 模式：世界尺寸 = 当前房间，按「等比铺满、整间可见」缩放 */
+  if (CEL.on && CEL.room){
+    const RW = CEL.room.w * 8, RH = CEL.room.h * 8;
+    world.W = RW; world.H = RH;
+    world.scale = Math.min(cv.width / RW, cv.height / RH);
+    world.offsetX = Math.round((cv.width - RW * world.scale) / 2);
+    world.offsetY = Math.round((cv.height - RH * world.scale) / 2);
+    layoutWorld();
+    player.x = clamp(player.x, 6, world.W - 6);
+    player.y = Math.min(player.y, world.H - 1);
+    return;
+  }
   let H = Math.max(120, Math.round(W * rect.height / rect.width));
   if (H > 240){                       // 竖屏太高：把场景压成一条横带，上下留黑边
     H = 240;
@@ -3705,12 +3816,25 @@ class Spike {
     if (this.dir === "up") dy = this.y + 2;
     else if (this.dir === "left") dx = this.x + 2;
     ctx.imageSmoothingEnabled = false;
+    let drawn = false;
     // outline 层比本体大 1px（8×8 vs 7×6），要往左上让 0.5 才对齐
     for (const pre of ["danger/spikes/outline_", "danger/spikes/default_"]){
       const sp = sprite(pre + this.dir + "00");
       if (!sp) continue;
       const o = pre.includes("outline") ? 0.5 : 0;
       ctx.drawImage(sp.tex, sp.sx, sp.sy, sp.sw, sp.sh, Math.round(dx - o), Math.round(dy - o), sp.sw, sp.sh);
+      drawn = true;
+    }
+    /* 没有原版图集时程序化画一排三角，别让 1A 的刺整片消失 */
+    if (!drawn){
+      const SK = window.LZX_SKIN || {};
+      ctx.fillStyle = SK.txt || "#e8e8ea";
+      ctx.beginPath();
+      if (this.dir === "up"){ ctx.moveTo(this.x, this.y + 8); ctx.lineTo(this.x + 4, this.y + 1); ctx.lineTo(this.x + 8, this.y + 8); }
+      else if (this.dir === "down"){ ctx.moveTo(this.x, this.y); ctx.lineTo(this.x + 4, this.y + 7); ctx.lineTo(this.x + 8, this.y); }
+      else if (this.dir === "left"){ ctx.moveTo(this.x + 8, this.y); ctx.lineTo(this.x + 1, this.y + 4); ctx.lineTo(this.x + 8, this.y + 8); }
+      else { ctx.moveTo(this.x, this.y); ctx.lineTo(this.x + 7, this.y + 4); ctx.lineTo(this.x, this.y + 8); }
+      ctx.closePath(); ctx.fill();
     }
   }
 }
@@ -4966,12 +5090,12 @@ function updatePlayer(p, dt){
   // 无限屏幕边缘（desk ApplyEdgeWrap）：在边界兜底之前做；开了的那条轴不再有边界墙
   applyEdgeWrap(p);
   const ew = assist.edgeWrap | 0;
-  // 边界兜底（没开无限的轴照旧）
-  if (!(ew & 1)){
+  // 边界兜底（没开无限的轴照旧）；1A 模式下不兜底，走出边框由 celCheck 切下一间
+  if (!(ew & 1) && !CEL.on){
     if (p.x < 4){ p.x = 4; p.vx = Math.max(0, p.vx); }
     if (p.x > world.W - 4){ p.x = world.W - 4; p.vx = Math.min(0, p.vx); }
   }
-  if (!(ew & 2)){
+  if (!(ew & 2) && !CEL.on){
     if (p.y < 12){ p.y = 12; p.vy = Math.max(0, p.vy); }
     if (p.y > world.H + 40){ p.reset(world.W/2, world.H/2); Hair.reset(p); }
   }
@@ -6659,6 +6783,21 @@ function drawSolids(){
       continue;
     }
     if (s.kind === "kevin") continue;   // 凯文自己画（drawEntitiesBehind）
+    if (s.kind === "cel"){
+      /* 原版 1A 的地形：极简砖块（跟着站点主题走，不画不存在的窗口标题栏） */
+      ctx.fillStyle = SK.win || "#151517";
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.fillStyle = SK.lineHi || "#4a4a52";       // 顶面高光，别让整块看着像空线框
+      ctx.fillRect(s.x + 1, s.y + 1, s.w - 2, 1);
+      ctx.fillStyle = SK.grid || "rgba(255,255,255,.03)";
+      for (let yy = s.y + 7; yy < s.y + s.h; yy += 8)
+        for (let xx = s.x + ((Math.floor((yy - s.y) / 8) % 2) ? 4 : 0) + 3; xx < s.x + s.w; xx += 8)
+          ctx.fillRect(Math.round(xx), Math.round(yy), 1, 1);
+      ctx.strokeStyle = SK.line || "#333338";
+      ctx.lineWidth = SK.stroke || 1;
+      ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
+      continue;
+    }
     if (s.kind === "edit"){
       // 编辑器画的方块
       ctx.fillStyle = "rgba(63,185,80,.10)";
@@ -9202,6 +9341,13 @@ function frame(t){
     Chase.record(player);
     updateStaminaMeter(step);
     updateEntities(step);
+    if (CEL.on){
+      // 记住本房间已吃掉的草莓（切房回来不再复活）
+      if (typeof straw !== "undefined" && straw.list){
+        for (const st of straw.list) if (st.taken && st._k && !CEL.taken[st._k]) CEL.taken[st._k] = 1;
+      }
+      celCheck();
+    }
     updateStrawberries(step);
     updateParticles(step);
     updateTrails(step);
@@ -9417,8 +9563,17 @@ function enterWorld(){
 
 document.getElementById("btnDemo").onclick = () => {
   ASSETS.spriteCount = 0; ASSETS.source = "程序化渲染";
-  enterWorld();
+  startCeleste();          /* 主按钮直接进原版完整 1A（38 房间） */
 };
+
+/* 打开就直接进 1A：不再停在「把图集接进来」那一步。挂件模式保持原来的小沙盒。 */
+setTimeout(() => {
+  try {
+    if (document.body.classList.contains("ready")) return;
+    if (typeof WIDGET !== "undefined" && WIDGET.on) return;
+    startCeleste();
+  } catch (e) {}
+}, 600);
 
 async function pickDir(){
   if (!window.showDirectoryPicker){
@@ -10811,7 +10966,8 @@ try { SfxLib.restore(); } catch(e){}
     '网页挂件 · 物理移植原型': 'WEB PORT OF THE PHYSICS',
     '按键设置': 'CONTROLS', '说明': 'HELP', '替换资产': 'ASSETS', '重开': 'RESET',
     '把 Celeste 的图集接进来': 'Plug Celeste’s atlases in',
-    '无资产预览': 'Preview without assets', '选择文件夹': 'Pick folder', '选择文件': 'Pick files',
+    '无资产预览': 'Preview without assets', '完整 1A（38 房间）': 'Full 1A (38 rooms)',
+    '选择文件夹': 'Pick folder', '选择文件': 'Pick files',
     '操作': 'INPUT', '道具': 'ITEMS', '玩法': 'GAMEPLAY', '外观': 'LOOK', '声音': 'AUDIO', '高级': 'ADVANCED',
     '编辑位置': 'Move pads', '放 Theo 水晶': 'Place Theo', '放 Seeker': 'Place Seeker',
     '完成': 'Done', '退出': 'Exit', '重置': 'Reset', '关闭': 'Close', '保存': 'Save', '恢复默认': 'Defaults'

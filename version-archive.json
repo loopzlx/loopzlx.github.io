@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53i",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "轻提示条位置往上挪一点，别压住页脚那行运行状态；手机端同步收紧字号",
+      "noteEn": "Move the toast up so it no longer sits on the footer status line; smaller type on phones."
+    },
+    {
       "version": "26w53h",
       "line": "8.2",
       "date": "2026-12-31",
