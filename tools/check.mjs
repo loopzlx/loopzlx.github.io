@@ -4,6 +4,7 @@
 //   · 所有页面的 canonical / og:url / og:image / twitter:image 与 version.json 的 siteUrl 同源
 //   · blog/data/config.json 的 site / origin 同源
 //   · 每篇已发布文章都有 blog/p/<slug>.html
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -57,6 +58,24 @@ for (const f of ['index.html', 'load.html']) {
   const m = /madeline\.html\?v=([\w.-]+)/.exec(gh);
   if (!m) errs.push('js/gamehub/gamehub-core.js: madeline 的地址没带 ?v= 版本串');
   else if (m[1] !== VER) errs.push(`js/gamehub/gamehub-core.js: madeline ?v=${m[1]} 与 version.json(${VER}) 不一致（先跑 npm run build）`);
+}
+
+/* ---- MADELINE 引擎脚本：页面只剩骨架，引擎是独立文件，缓存串必须是它的内容哈希 ----
+   坑在哪：引擎拆出来后，如果 ?v= 忘了跟着改，用户拿到的还是旧引擎；反过来串每次发版都变，
+   就白拆了（470KB 又要跟着重下）。所以这里直接比内容哈希，两边一致才算过。 */
+{
+  const PAGE = 'html/celeste/madeline.html';
+  const ENGINE = 'html/celeste/madeline.js';
+  if (!fs.existsSync(path.join(ROOT, ENGINE))) errs.push(`${ENGINE} 不存在：madeline.html 会拉不到引擎`);
+  else {
+    const h = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, ENGINE))).digest('hex').slice(0, 10);
+    const s = rd(PAGE);
+    const m = /madeline\.js\?v=([\w.-]+)/.exec(s);
+    if (!m) errs.push(`${PAGE}: 没有引用 madeline.js?v=…（引擎被内联回去了？）`);
+    else if (m[1] !== h) errs.push(`${PAGE}: madeline.js?v=${m[1]} 与引擎内容哈希(${h}) 不一致（先跑 npm run build）`);
+    /* 引擎不该再内联回页面：页面体积一涨就说明有人把 470KB 塞回去了 */
+    if (s.length > 120 * 1024) errs.push(`${PAGE}: 页面又涨到 ${(s.length / 1024).toFixed(0)}KB（引擎应留在 madeline.js 里）`);
+  }
 }
 
 /* ---- 性能预算：包体积 gzip / Service Worker 预缓存总量（超了直接失败，防止悄悄变胖） ---- */

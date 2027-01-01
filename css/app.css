@@ -4404,6 +4404,39 @@ html.theme-paper .footer-stats b { color: #0a0a0a; }
 .skip-link:focus-visible { transform: translateY(0); outline: 2px solid var(--secondary, #ff69b4); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
 
+/* ---------- 更新提示条（effects.js initPWA） ----------
+   新版在后台装好后只在顶端提示一行，不再弹居中的大按钮：
+   整条贴视口顶端，出现时 html.lzx-has-update 把整页下推，所以压不到导航；
+   「刷新」换到新版，「✕」结束本次提醒（记在 sessionStorage）。 */
+#lzx-update {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100003;
+    box-sizing: border-box;
+    height: calc(34px + env(safe-area-inset-top, 0px));
+    padding: 0 10px 0 14px; padding-top: env(safe-area-inset-top, 0px);
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-base); border-bottom: 1px solid var(--primary);
+    font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: .02em;
+    color: var(--text-main);
+}
+#lzx-update .lzx-up-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lzx-update .lzx-up-go,
+#lzx-update .lzx-up-x {
+    flex: 0 0 auto; height: 22px; padding: 0 10px; cursor: pointer;
+    border: 1px solid var(--primary); border-radius: 5px;
+    background: transparent; color: var(--primary-ink, var(--primary));
+    font: inherit; line-height: 20px;
+}
+#lzx-update .lzx-up-x {
+    width: 22px; padding: 0; border-color: var(--glass-border, rgba(255,255,255,.18));
+    color: var(--text-main); opacity: .65;
+}
+#lzx-update .lzx-up-x:hover,
+#lzx-update .lzx-up-x:focus-visible { opacity: 1; }
+#lzx-update .lzx-up-go:hover,
+#lzx-update .lzx-up-go:focus-visible { background: var(--primary); color: var(--bg-base); }
+html.lzx-has-update body { padding-top: calc(34px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 520px) { #lzx-update { font-size: 11px; padding-left: 10px; } }
+
 /* ===== css/icons.css ===== */
 /* 由 tools/build-icons.mjs 生成，请勿手改。图标：Font Awesome Free 7.1.0, CC BY 4.0 (https://fontawesome.com/license/free)。
    用法与 Font Awesome 兼容：<i class="fas fa-play"></i>、<i class="fab fa-github"></i>、fa-spin。颜色跟随 currentColor，大小跟随 font-size。 */

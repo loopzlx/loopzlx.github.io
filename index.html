@@ -32,32 +32,32 @@
      adaptive.css 由 adaptive.js 运行时插入，所以必须 preload，否则要等首次布局才开下载（又是 400ms）。 -->
 <!-- 首页片段提前下：boot-load.js 在 body 末尾，HTML 解析到它才发这个请求（慢网白等 0.7s 以上），
      用 preload as=fetch 让解析起点就开下，boot-load 的 fetch 会直接吃这份（同 URL / 同模式）。 -->
-<link rel="preload" as="fetch" href="html/home/home.html?v=2.0.0" crossorigin="anonymous">
-<link rel="preload" as="script" href="js/app/theme-load.js?v=2.0.0">
-<link rel="preload" as="script" href="js/app/boot-load.js?v=2.0.0" fetchpriority="high">
-<link rel="preload" as="script" href="js/app/boot-index.js?v=2.0.0">
-<link rel="preload" as="script" href="js/bundles/core.js?v=2.0.0" fetchpriority="high">
-<link rel="prefetch" as="script" href="js/bundles/loaders.js?v=2.0.0">
-<link data-lzx-defer-css rel="preload" as="style" href="css/app.css?v=2.0.0">
-<link data-lzx-defer-css rel="preload" as="style" href="css/tailwind.local.css?v=2.0.0">
-<link rel="preload" as="style" href="css/adaptive.css?v=2.0.0">
+<link rel="preload" as="fetch" href="html/home/home.html?v=2.1.0" crossorigin="anonymous">
+<link rel="preload" as="script" href="js/app/theme-load.js?v=2.1.0">
+<link rel="preload" as="script" href="js/app/boot-load.js?v=2.1.0" fetchpriority="high">
+<link rel="preload" as="script" href="js/app/boot-index.js?v=2.1.0">
+<link rel="preload" as="script" href="js/bundles/core.js?v=2.1.0" fetchpriority="high">
+<link rel="prefetch" as="script" href="js/bundles/loaders.js?v=2.1.0">
+<link data-lzx-defer-css rel="preload" as="style" href="css/app.css?v=2.1.0">
+<link data-lzx-defer-css rel="preload" as="style" href="css/tailwind.local.css?v=2.1.0">
+<link rel="preload" as="style" href="css/adaptive.css?v=2.1.0">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-var.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/share-tech-mono.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-var.woff2" crossorigin>
-<script src="js/app/theme-load.js?v=2.0.0"></script>
+<script src="js/app/theme-load.js?v=2.1.0"></script>
 
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成）：必须在 app.css 之后（原 CDN 注入层的顺序），
      只有根目录这 8 个页面用它，所以没并进 app.css（类名与 .fa-* 不重叠，前后都能覆盖） -->
 
 <!-- 自适应层：先算出 --vw / --vh / --gutter，再上样式，避免首帧按默认宽度排版 -->
-<script src="js/app/adaptive.js?v=2.0.0"></script>
-<link rel="stylesheet" href="css/adaptive.css?v=2.0.0">
+<script src="js/app/adaptive.js?v=2.1.0"></script>
+<link rel="stylesheet" href="css/adaptive.css?v=2.1.0">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://loopzlx.github.io/#person","name":"LOOPZLX","url":"https://loopzlx.github.io/","image":"https://loopzlx.github.io/assets/og.png","sameAs":["https://github.com/loopzlx"]},{"@type":"WebSite","@id":"https://loopzlx.github.io/#website","url":"https://loopzlx.github.io/","name":"LOOPZLX","alternateName":"loopzlx","inLanguage":["zh-CN","en"],"description":"Cyber portfolio: osu! kernel, game hub, Celeste layer.","publisher":{"@id":"https://loopzlx.github.io/#person"}}]}
 </script>
 <style id="lzx-critical">
 /* 生成物，别手改：npm run build:critical（python3 tools/build-critical.py）
-   来源 css/app.css(v=d53c819a76) + css/tailwind.local.css(v=fdb7d41b49) */
+   来源 css/app.css(v=966a4af91f) + css/tailwind.local.css(v=7348c869ab) */
 @font-face { font-family: Inter; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../assets/fonts/inter-var.woff2") format("woff2"); }
 @font-face { font-family: Orbitron; font-weight: 400 900; font-style: normal; font-display: swap; src: url("../assets/fonts/orbitron-var.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal; font-display: swap; src: url("../assets/fonts/space-grotesk-var.woff2") format("woff2"); }
@@ -1757,7 +1757,7 @@ html.theme-brutal .audio-player:hover{border-color: rgb(17, 17, 17) !important;}
 @media all{
 :root, :host{--font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial,
     sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'; --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-    monospace; --color-gray-400: oklch(70.7% 0.022 261.325); --color-gray-500: oklch(55.1% 0.027 264.364); --color-gray-700: oklch(37.3% 0.034 259.733); --color-gray-800: oklch(27.8% 0.033 256.848); --color-black: #000; --color-white: #fff; --spacing: 0.25rem; --container-7xl: 80rem; --text-xs: 0.75rem; --text-xs--line-height: calc(1 / 0.75); --text-sm: 0.875rem; --text-sm--line-height: calc(1.25 / 0.875); --text-lg: 1.125rem; --text-lg--line-height: calc(1.75 / 1.125); --text-xl: 1.25rem; --text-xl--line-height: calc(1.75 / 1.25); --text-2xl: 1.5rem; --text-2xl--line-height: calc(2 / 1.5); --text-4xl: 2.25rem; --text-4xl--line-height: calc(2.5 / 2.25); --text-5xl: 3rem; --text-5xl--line-height: 1; --text-6xl: 3.75rem; --text-6xl--line-height: 1; --text-7xl: 4.5rem; --text-7xl--line-height: 1; --font-weight-light: 300; --font-weight-normal: 400; --font-weight-bold: 700; --font-weight-black: 900; --tracking-tighter: -0.05em; --tracking-wide: 0.025em; --tracking-wider: 0.05em; --tracking-widest: 0.1em; --radius-lg: 0.5rem; --radius-2xl: 1rem; --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1); --blur-xl: 24px; --default-transition-duration: 150ms; --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); --default-font-family: var(--font-sans); --default-mono-font-family: var(--font-mono);}
+    monospace; --color-gray-400: oklch(70.7% 0.022 261.325); --color-gray-500: oklch(55.1% 0.027 264.364); --color-gray-700: oklch(37.3% 0.034 259.733); --color-gray-800: oklch(27.8% 0.033 256.848); --color-black: #000; --color-white: #fff; --spacing: 0.25rem; --container-7xl: 80rem; --text-xs: 0.75rem; --text-xs--line-height: calc(1 / 0.75); --text-sm: 0.875rem; --text-sm--line-height: calc(1.25 / 0.875); --text-lg: 1.125rem; --text-lg--line-height: calc(1.75 / 1.125); --text-xl: 1.25rem; --text-xl--line-height: calc(1.75 / 1.25); --text-2xl: 1.5rem; --text-2xl--line-height: calc(2 / 1.5); --text-4xl: 2.25rem; --text-4xl--line-height: calc(2.5 / 2.25); --text-5xl: 3rem; --text-5xl--line-height: 1; --text-6xl: 3.75rem; --text-6xl--line-height: 1; --text-7xl: 4.5rem; --text-7xl--line-height: 1; --font-weight-light: 300; --font-weight-normal: 400; --font-weight-bold: 700; --font-weight-black: 900; --tracking-tighter: -0.05em; --tracking-wide: 0.025em; --tracking-wider: 0.05em; --tracking-widest: 0.1em; --radius-lg: 0.5rem; --radius-2xl: 1rem; --ease-out: cubic-bezier(0, 0, 0.2, 1); --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1); --blur-xl: 24px; --default-transition-duration: 150ms; --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); --default-font-family: var(--font-sans); --default-mono-font-family: var(--font-mono);}
 *, ::after, ::before, ::backdrop, ::file-selector-button{box-sizing: border-box; margin: 0px; padding: 0px; border: 0px solid;}
 html, :host{line-height: 1.5; text-size-adjust: 100%; tab-size: 4; font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'); font-feature-settings: var(--default-font-feature-settings, normal); font-variation-settings: var(--default-font-variation-settings, normal); -webkit-tap-highlight-color: transparent;}
 h1, h2, h3, h4, h5, h6{font-size: inherit; font-weight: inherit;}
@@ -2184,7 +2184,7 @@ html.theme-brutal .lzx-skel { background: #f5f3ee; }
         <span>loopzlx.github.io</span>
     </div>
 </div>
-<script src="js/app/boot-load.js?v=2.0.0"></script>
-<script src="js/app/boot-index.js?v=2.0.0"></script>
+<script src="js/app/boot-load.js?v=2.1.0"></script>
+<script src="js/app/boot-index.js?v=2.1.0"></script>
 </body>
 </html>

@@ -11,19 +11,23 @@ const OUT = path.join(ROOT, 'js/bundles');
 
 /* 顺序即执行顺序，别随手调：audio-player 要先于 main，celeste 要先于 blog（后者负责触发 boot.chain） */
 const BUNDLES = {
+  /* core 只留「第一屏要用」的：导航、音乐条、主程序、仓库计数、精选照片墙。
+     统计上报（rum，3.6KB gz）和成就 toast（achievements，4.1KB gz）首帧完全不用，
+     挪到 deferred 后 core 小 7.7KB gzip，首屏门禁那一下就早一点。
+     achievements 必须排在 deferred 最前：后面的 qch / savecode / effects 都会读 window.LZXAch。 */
   core: [
-    'js/app/rum.js',
-    'js/app/ui/achievements.js',
     'js/app/ui/site-nav.js',
     'js/app/ui/audio-player.js',
     'js/app/main-repos.js',
     'js/app/main.js',
     'js/app/ui/gallery.js',
   ],
-  /* 首帧用不到：登录中心（oauth，只有存档码/评论面板会用）+ 频谱/主题挑 submenu/离线小标（effects）
-     + 存档码面板与自检（savecode）+ ⌘K 命令面板（cmdk，只有按 ⌘K 或 / 时才需要）。
+  /* 首帧用不到：成就 toast/成就墙、统计上报、登录中心（oauth，只有存档码/评论面板会用）
+     + 频谱/主题挑 submenu/离线小标（effects）+ 存档码面板与自检（savecode）+ ⌘K 命令面板（cmdk）。
      oauth 必须排在 savecode 之前：savecode 一执行就会读 window.LZXOAuth。 */
   deferred: [
+    'js/app/ui/achievements.js',
+    'js/app/rum.js',
     'js/app/oauth.js',
     'js/app/stats.js',
     'js/app/ui/effects.js',

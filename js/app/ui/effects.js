@@ -542,29 +542,47 @@
             navigator.serviceWorker.addEventListener('message', function (e) {
                 if (e.data && e.data.type === 'lzx-version' && e.data.version) newVer = e.data.version;
             });
-            function updateLabel(b) {
-                var zh = !/^en/i.test(document.documentElement.lang || '');
-                var pair = (curVer && newVer && curVer !== newVer) ? (curVer + ' → ' + newVer) : (newVer || '');
-                var txt = zh ? (pair ? '新版本 ' + pair + ' · 点击刷新' : '有新版本 · 点击刷新')
-                             : (pair ? 'New version ' + pair + ' · tap to reload' : 'New version · tap to reload');
-                b.textContent = txt;
-                b.setAttribute('aria-label', zh ? (pair ? '新版本 ' + pair + '，点击刷新页面' : '有新版本，点击刷新页面')
-                                                : (pair ? 'New version ' + pair + ', reload page' : 'New version available, reload page'));
-            }
+            /* 新版本提示条：新版在后台已经装好（SW install 阶段就预热了新资源），这里只告知，不打断。
+               整条贴视口顶端，出现时用 html.lzx-has-update 把整页下推，所以不压导航；
+               「刷新」才真正换到新版，「✕」把这次的新版本号记进 sessionStorage，同一版不再打扰。 */
             function promptUpdate() {
                 if (shown || document.getElementById('lzx-update')) return;
                 if (!navigator.serviceWorker.controller) return;   /* 首次安装不提示；已有旧版在控制页面时才提示 */
+                try { if (sessionStorage.getItem('lzx.pwa.update.dismissed') === (newVer || '')) return; } catch (e) {}
                 shown = true;
-                var b = document.createElement('button'); b.type = 'button'; b.id = 'lzx-update';
-                updateLabel(b);
-                setTimeout(function () { if (b.isConnected) updateLabel(b); }, 500);   /* 等 SW 广播的版本号到达再刷一次文案 */
-                b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid var(--primary,#a78bfa);background:var(--bg-base,#0b0710);color:var(--text-main,#fff);font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;border-radius:var(--lzx-radius,10px);box-shadow:0 10px 30px rgba(0,0,0,.35)';
-                b.onclick = function () {
+                var zh = !/^en/i.test(document.documentElement.lang || '');
+                var bar = document.createElement('div');
+                bar.id = 'lzx-update';
+                bar.setAttribute('role', 'status');
+                bar.setAttribute('aria-live', 'polite');
+                var span = document.createElement('span'); span.className = 'lzx-up-t';
+                var go = document.createElement('button'); go.type = 'button'; go.className = 'lzx-up-go';
+                var x = document.createElement('button'); x.type = 'button'; x.className = 'lzx-up-x';
+                x.textContent = '✕';
+                x.setAttribute('aria-label', zh ? '关掉更新提示' : 'Dismiss update notice');
+                function label() {
+                    var pair = (curVer && newVer && curVer !== newVer) ? (curVer + ' → ' + newVer) : (newVer || '');
+                    span.textContent = zh
+                        ? (pair ? '新版本 ' + pair + ' 已装好，刷新即用' : '新版本已装好，刷新即用')
+                        : (pair ? 'Update ' + pair + ' ready — reload to use' : 'Update ready — reload to use');
+                    go.textContent = zh ? '刷新' : 'Reload';
+                    go.setAttribute('aria-label', span.textContent + (zh ? '，刷新页面' : ', reload page'));
+                }
+                label();
+                setTimeout(label, 500);   /* 等 SW 广播的版本号到达再刷一次文案 */
+                go.onclick = function () {
                     /* 如果新 SW 还在 waiting，先让它接管，再刷新；否则直接刷新 */
                     if (reg && reg.waiting) reg.waiting.postMessage({ type: 'skip-waiting' });
                     location.reload();
                 };
-                document.body.appendChild(b);
+                x.onclick = function () {
+                    try { sessionStorage.setItem('lzx.pwa.update.dismissed', newVer || ''); } catch (e) {}
+                    bar.remove();
+                    document.documentElement.classList.remove('lzx-has-update');
+                };
+                bar.appendChild(span); bar.appendChild(go); bar.appendChild(x);
+                document.body.appendChild(bar);
+                document.documentElement.classList.add('lzx-has-update');
             }
             navigator.serviceWorker.addEventListener('controllerchange', promptUpdate);
             /* 安装到桌面：Chromium 触发 beforeinstallprompt 时给一个可关闭的小按钮 */

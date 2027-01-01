@@ -8,7 +8,9 @@
 .ab-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .ab-head h2 { margin: 0; }
 .ab-sp { flex: 1; }
-.ab-total { font-size: 15px; font-weight: 700; color: var(--primary); }
+/* 留言数 / 「还没有留言」这类文字用的是主题主色，纯 --primary 在深底只有 3.5 左右，
+   跟白混一档提到能过 4.5（各主题自动跟着变，不用逐个写死） */
+.ab-total { font-size: 15px; font-weight: 700; color: color-mix(in srgb, var(--primary) 62%, #ffffff 38%); }
 .ab-now-up { font-size: 12px; color: var(--text-muted); letter-spacing: .04em; }
 .ab-now { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; }
 .ab-now li { position: relative; padding-left: 16px; line-height: 1.65; color: var(--text-main); }

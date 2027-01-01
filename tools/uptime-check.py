@@ -21,8 +21,12 @@ REQUIRED = [
     "version.json", "load.html", "html/home/home.html", "js/bundles/core.js", "js/bundles/deferred.js",
     "data/latest.json", "html/photos/index.html", "blog/index.html", "sitemap.xml", "manifest.json",
     "offline.html", "sw.js", "assets/wechat-qr.png",
+    # 2027-01 起补的探针：这几个页面曾经「首页好着、点进去 404」，只查首页看不出来
+    "html/celeste/madeline.html", "html/gamehub/gamehub.html", "html/wiki/wiki.html",
+    "html/changelog/changelog.html", "css/app.css",
 ]
-# (名称, 路径, 等待毫秒, 必须存在的选择器, 最少数量)
+# (名称, 路径, 等待毫秒, 必须存在的选择器, 最少数量[, 附加检查 kind])
+# kind="toy"：进 GameHub 后再真开一次 MADELINE，断言 iframe 报回 is-ready（这是「点开就坏」的高发点）
 BROWSER_PAGES = [
     ("home", "load.html", 2600, "h1", 1),
     ("blog", "blog/index.html", 1800, "body", 1),
@@ -30,6 +34,8 @@ BROWSER_PAGES = [
     ("wiki", "html/wiki/wiki.html", 1600, "body", 1),
     ("changelog", "html/changelog/changelog.html", 1400, "body", 1),
     ("about", "html/about/about.html", 1800, "#ab-guest", 1),
+    ("gamehub", "html/gamehub/gamehub.html", 2000, "[data-toy]", 3, "toy"),
+    ("madeline", "html/celeste/madeline.html", 3000, "body.ready", 1),
 ]
 
 problems, notes, lines = [], [], []
@@ -61,22 +67,22 @@ def fetch(url, timeout=20, attempts=3):
     return last
 
 
-def check_http(base, label, required):
+def check_http(base, label, required, attempts=3):
     result = {}
     for rel in required:
         url = base + rel + ("?t=" + str(int(time.time())) if rel == "version.json" else "")
-        status, body, ms, err = fetch(url)
+        status, body, ms, err = fetch(url, attempts=attempts)
         ok = status == 200 and len(body) > 0
         result[rel] = {"status": status, "bytes": len(body), "ms": ms, "ok": ok}
         if not ok:
-            add_problem(f"{label} `{rel}` 不可用：{err or ('HTTP ' + str(status))}")
+            add_problem(f"{label} `{rel}` 不可用：{err or ('无响应（' + str(status) + '）')}")
     return result
 
 
-def check_version(base, label):
-    status, body, ms, err = fetch(base + "version.json?t=" + str(int(time.time())))
+def check_version(base, label, attempts=3):
+    status, body, ms, err = fetch(base + "version.json?t=" + str(int(time.time())), attempts=attempts)
     if status != 200 or not body:
-        add_problem(f"{label} version.json 拉取失败：{err or status}")
+        add_problem(f"{label} version.json 拉取失败：{err or ('无响应（' + str(status) + '）')}")
         return None
     try:
         j = json.loads(body.decode("utf-8"))
@@ -156,7 +162,9 @@ async def check_browser(base):
             add_problem(f"Chromium 启动失败：{e}")
             return
         ctx = await browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
-        for name, path, wait_ms, selector, minimum in BROWSER_PAGES:
+        for entry in BROWSER_PAGES:
+            name, path, wait_ms, selector, minimum = entry[:5]
+            kind = entry[5] if len(entry) > 5 else "page"
             page = await ctx.new_page()
             errors, bad_local = [], []
             page.on("pageerror", lambda exc, arr=errors: arr.append(str(exc)))
@@ -204,6 +212,27 @@ async def check_browser(base):
                 if errors:
                     add_problem(f"页面 {name} JS/控制台报错：{errors[0][:180]}")
                     notes.append(f"{name} errors: " + " | ".join(errors[:3]))
+                if kind == "toy" and not bad_local and not errors:
+                    # 真把 MADELINE 打开一次：GameHub 预检 → iframe 载入 → 页面回传 ready，一条链都得通
+                    # （「首页好着、点进去坏」是这套静态站最容易漏的一类故障，只查 HTTP 200 看不出来）
+                    ok_toy = False
+                    for _try in range(2):
+                        try:
+                            await page.evaluate("window.GH && window.GH.openToy('madeline')")
+                            await page.wait_for_timeout(3200)
+                            ok_toy = await page.evaluate(
+                                "(() => { var s = document.getElementById('gh-toy-stage');"
+                                " var f = s && s.querySelector('iframe');"
+                                " return !!(s && s.classList.contains('is-ready') && f && String(f.src).indexOf('madeline.html') >= 0); })()")
+                        except Exception:
+                            ok_toy = False
+                        if ok_toy:
+                            break
+                        await page.wait_for_timeout(1500)
+                    if ok_toy:
+                        lines.append("- ✅ GameHub 里 MADELINE 能打开（stage is-ready，iframe 带版本串）")
+                    else:
+                        add_problem("GameHub 里 MADELINE 打不开：stage 没进 is-ready，或 iframe 地址缺版本串")
                 if not problems or not any(name in x for x in problems[-5:]):
                     lines.append(f"- ✅ 页面 `{name}` 正常（{title[:40]}，{selector} × {cnt}）")
             except Exception as e:
@@ -228,8 +257,9 @@ def main():
     v_pages = check_version(PAGES, "GitHub Pages")
     check_http(PAGES, "GitHub Pages", REQUIRED)
     if not primary_only:
-        v_vercel = check_version(VERCEL, "Vercel")
-        check_http(VERCEL, "Vercel", ["version.json", "load.html", "sw.js"])
+        # Vercel 从这台机器偶尔整条链路无响应（000）：给它更多次、更长间隔，避免把链路抖动报成站点故障
+        v_vercel = check_version(VERCEL, "Vercel", attempts=5)
+        check_http(VERCEL, "Vercel", ["version.json", "load.html", "sw.js", "html/celeste/madeline.html"], attempts=5)
         if v_pages and v_vercel and v_pages != v_vercel:
             add_problem(f"两个入口版本不一致：Pages {v_pages} / Vercel {v_vercel}")
         elif v_pages and v_vercel:

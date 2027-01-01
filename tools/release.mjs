@@ -65,12 +65,19 @@ let line, next;
 if (channel === 'semver') {
     /* semver 通道（2027-01-01 起从 2.0.0 重新起算）：
        默认派发 patch（2.0.0 → 2.0.1）；--release / --minor 抬 minor（→ 2.1.0）；--major 抬 major（→ 3.0.0）。
-       这条线上不再用「27w53a」那种周序号快照，但它仍然可读可排序，`?v=2.0.1` 照样当缓存串。 */
-    const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(cfg.version));
-    const sv = m ? { maj: +m[1], min: +m[2], pat: +m[3] } : { maj: lineMaj, min: lineMin, pat: 0 };
-    if (has('--major')) { next = `${sv.maj + 1}.0.0`; line = `${sv.maj + 1}.0`; }
-    else if (milestone) { next = `${sv.maj}.${sv.min + 1}.0`; line = `${sv.maj}.${sv.min + 1}`; }
-    else { next = `${sv.maj}.${sv.min}.${sv.pat + 1}`; line = `${sv.maj}.${sv.min}`; }
+       想临时打一个老式周序号快照（27w01a 这种），加 --snapshot：它不改 line，只在当前线上插一条快照号，
+       下一条 semver 版本会从 version 里的三段号继续算，两条通道互不覆盖。 */
+    if (has('--snapshot')) {
+        /* 只在当前线上插一条快照号，不动 line —— 下一条 semver 版本继续从三段号往后算 */
+        next = snapshotId();
+        line = `${lineMaj}.${lineMin}`;
+    } else {
+        const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(cfg.version));
+        const sv = m ? { maj: +m[1], min: +m[2], pat: +m[3] } : { maj: lineMaj, min: lineMin, pat: 0 };
+        if (has('--major')) { next = `${sv.maj + 1}.0.0`; line = `${sv.maj + 1}.0`; }
+        else if (milestone) { next = `${sv.maj}.${sv.min + 1}.0`; line = `${sv.maj}.${sv.min + 1}`; }
+        else { next = `${sv.maj}.${sv.min}.${sv.pat + 1}`; line = `${sv.maj}.${sv.min}`; }
+    }
 } else {
     line = has('--major') ? `${lineMaj + 1}.0` : (milestone ? `${lineMaj}.${lineMin + 1}` : `${lineMaj}.${lineMin}`);
     next = milestone ? line : snapshotId();

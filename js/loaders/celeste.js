@@ -20,7 +20,7 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=2.0.0';
+    var VER = '?v=2.1.0';
 
     var loaded = false;
     var isOpen = false;

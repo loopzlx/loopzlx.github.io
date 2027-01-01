@@ -151,3 +151,45 @@
     .cl-brand { font-size: 11px; letter-spacing: 0.03em; }
     .cl-btn { padding: 0 7px; }
 }
+
+/* ---------- 快照系列折叠 + 分批加载（js/changelog/changelog.js） ----------
+   27w53a…27w53t 这类连续快照并成一条可折叠的横条，默认收起：
+   322 条全铺进 DOM 一进页就要排几百个节点，手机上是肉眼可见的卡。 */
+.cl-fold { list-style: none; position: relative; padding: 0 0 14px 92px; }
+/* 组节点：一枚小方块 + 右下叠影，暗示「这里是一叠快照」，时间轴在它这里不断线 */
+.cl-fold::before {
+    content: ''; position: absolute; left: 71.5px; top: 12px; width: 9px; height: 9px;
+    border: 1px solid color-mix(in srgb, var(--primary) 70%, transparent); border-radius: 2px;
+    background: color-mix(in srgb, var(--primary) 20%, var(--bg-base));
+    box-shadow: 3px 3px 0 -1px var(--bg-base), 3px 3px 0 0 color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.cl-fold-h {
+    display: flex; align-items: baseline; gap: 10px; width: 100%;
+    padding: 9px 12px; cursor: pointer; text-align: left;
+    background: transparent; color: inherit;
+    border: 1px dashed var(--glass-border); border-radius: var(--lzx-radius, 8px);
+    font: 600 12px/1.3 ui-monospace, monospace; letter-spacing: .04em;
+}
+.cl-fold-h:hover, .cl-fold-h:focus-visible {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--glass-border));
+    background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.cl-fold-t { color: var(--text-main); flex: 0 0 auto; }
+.cl-fold-n { color: var(--text-muted); font-weight: 400; flex: 0 0 auto; }
+.cl-fold-d { color: var(--text-muted); font-weight: 400; flex: 1 1 auto; text-align: right; letter-spacing: .02em; }
+.cl-fold-i { color: var(--primary-ink, var(--primary)); flex: 0 0 auto; width: 12px; text-align: center; }
+.cl-fold-body { list-style: none; margin: 12px 0 0; padding: 0 0 0 4px; }
+.cl-fold.is-open > .cl-fold-body { padding-left: 4px; border-left: 1px solid var(--glass-border); }
+
+.cl-more { list-style: none; padding: 6px 0 26px; text-align: center; }
+.cl-more-btn {
+    padding: 9px 18px; cursor: pointer;
+    border: 1px solid var(--glass-border); border-radius: var(--lzx-radius, 8px);
+    background: transparent; color: var(--text-muted);
+    font: 600 11px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase;
+}
+.cl-more-btn:hover, .cl-more-btn:focus-visible { color: var(--primary-ink, var(--primary)); border-color: var(--primary); }
+@media (max-width: 620px) {
+    .cl-fold-h { flex-wrap: wrap; gap: 4px 10px; }
+    .cl-fold-d { flex-basis: 100%; text-align: left; }
+}

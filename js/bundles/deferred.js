@@ -1,5 +1,419 @@
-/* LOOPZLX bundle:deferred v2.0.0 — 由 tools/build-bundles.mjs 生成，别手改。
-   源码：js/app/oauth.js、js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js、js/app/ui/cmdk.js */
+/* LOOPZLX bundle:deferred v2.1.0 — 由 tools/build-bundles.mjs 生成，别手改。
+   源码：js/app/ui/achievements.js、js/app/rum.js、js/app/oauth.js、js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js、js/app/ui/cmdk.js */
+/* ==== js/app/ui/achievements.js ==== */
+/* achievements.js —— 跨模块成就系统
+   任何模块只要调 window.LZXAch.unlock('osu-s') 就记一条，右下角弹终端风格提示条。
+   记录存在 localStorage 的 lzx.ach.v1，不依赖后端。 */
+(function () {
+  'use strict';
+
+  var KEY = 'lzx.ach.v1';
+
+  var DEFS = [
+    { id: 'first-warp', icon: '◇', zh: '初次跃迁', en: 'First Jump', desc: '打开任意一个覆盖层', descEn: 'Open any overlay' },
+    { id: 'all-warp', icon: '◈', zh: '三界通游', en: 'All Portals', desc: 'osu! / gamehub / celeste 各打开过一次', descEn: 'Visit osu! / gamehub / celeste at least once each' },
+    { id: 'celeste-clear', icon: '▲', zh: '登顶', en: 'Summit', desc: '通关蔚蓝', descEn: 'Clear Celeste' },
+    { id: 'celeste-perfect', icon: '★', zh: '无伤登顶', en: 'Deathless', desc: '0 死亡通关蔚蓝', descEn: 'Clear Celeste with zero deaths' },
+    { id: 'celeste-berry', icon: '●', zh: '贪吃', en: 'Berry Picker', desc: '一次吃满全部草莓', descEn: 'Collect every berry in a single run' },
+    { id: 'celeste-editor', icon: '✎', zh: '造物主', en: 'Level Maker', desc: '自己做一张蔚蓝关卡并通关', descEn: 'Build your own Celeste level and clear it' },
+    { id: 'osu-s', icon: 'S', zh: 'S 级演奏', en: 'S Rank', desc: 'osu! 任一模式拿到 S', descEn: 'Get an S rank in any osu! mode' },
+    { id: 'osu-ss', icon: '✸', zh: '完美节拍', en: 'SS Rank', desc: 'osu! 拿到 SS / SS+', descEn: 'Get SS or SS+ in osu!' },
+    { id: 'osu-import', icon: '⇣', zh: '自带谱面', en: 'Bring Your Own', desc: '导入一首自己的 .osu / .osz', descEn: 'Import your own .osu / .osz beatmap' },
+    { id: 'gh-2048', icon: '▣', zh: '2048', en: '2048', desc: '2048 合成出 2048', descEn: 'Merge your way up to the 2048 tile' },
+    { id: 'gh-sweep', icon: '✱', zh: '扫雷老兵', en: 'Sweeper', desc: '通关一局扫雷', descEn: 'Win a game of minesweeper' },
+    { id: 'gh-snake-20', icon: '≈', zh: '长蛇', en: 'Long Snake', desc: '贪吃蛇吃到 20 分', descEn: 'Reach 20 points in snake' },
+    { id: 'terminal-10', icon: '>', zh: '终端常客', en: 'Terminal Regular', desc: '在终端里敲过 10 条命令', descEn: 'Run 10 commands in the terminal' },
+    { id: 'quiet-listener', icon: '▮', zh: '静默听众', en: 'Quiet Listener', desc: '听完那条没有广播的频道', descEn: 'Hear the channel that was never broadcast' },
+    { id: 'night-owl', icon: '☾', zh: '夜猫子', en: 'Night Owl', desc: '凌晨 0–5 点还在站里', descEn: 'Be on the site between midnight and 5 AM' },
+    { id: 'osu-four-modes', icon: '四', zh: '全模式玩家', en: 'All Modes', desc: '分别启动 osu!、taiko、catch、mania', descEn: 'Play all four osu! modes' },
+    { id: 'osu-10-play', icon: '♫', zh: '节奏常客', en: 'Rhythm Regular', desc: '完成 10 次 osu! 游玩', descEn: 'Finish 10 osu! plays' },
+    { id: 'gh-snake-50', icon: '∞', zh: '蛇王', en: 'Snake Master', desc: '贪吃蛇达到 50 分', descEn: 'Reach 50 points in snake' },
+    { id: 'explorer', icon: '⌖', zh: '探索者', en: 'Explorer', desc: '访问主页所有精选模块', descEn: 'Explore every featured section' },
+    { id: 'photos-four', icon: '◫', zh: '四种目光', en: 'Four Lenses', desc: '把照片墙的四个分类都看一遍', descEn: 'View all four photo categories' },
+    { id: 'blog-all', icon: '▤', zh: '连载读完', en: 'Build Log Complete', desc: '读完「建站实录」系列每一篇', descEn: 'Read every post in the Building LOOPZLX series' },
+    { id: 'projects-all', icon: '▦', zh: '全线浏览', en: 'Full Tour', desc: '打开全部 8 个作品详情页', descEn: 'Open all 8 project pages' }
+  ];
+
+  /* 当前语言：主页切语言时会把 documentElement.lang 设成 zh-CN / en */
+  function isZh() {
+    var l = document.documentElement.lang || 'en';
+    return /^zh/i.test(l);
+  }
+
+  var byId = {};
+  DEFS.forEach(function (d) { byId[d.id] = d; });
+
+  var state = {};
+  try { state = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+
+  function persist() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var beepCtx = null;
+  function beep() {
+    try {
+      if (!beepCtx) beepCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var o = beepCtx.createOscillator(), g = beepCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(740, beepCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(1180, beepCtx.currentTime + 0.12);
+      g.gain.setValueAtTime(0.0001, beepCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.12, beepCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, beepCtx.currentTime + 0.28);
+      o.connect(g); g.connect(beepCtx.destination);
+      o.start(); o.stop(beepCtx.currentTime + 0.3);
+    } catch (e) {}
+  }
+
+  function stack() {
+    var el = document.getElementById('lzx-ach-stack');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'lzx-ach-stack';
+      el.className = 'lzx-ach-stack';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function toast(d, tries) {
+    if (!document.body) return;
+    /* osu 局内正打谱：成就弹窗会盖住右上角分数/准度，先攒着，等退出局内再弹 */
+    tries = tries || 0;
+    if (tries < 24 && document.querySelector('#osu-play.is-on')) {
+      setTimeout(function () { toast(d, tries + 1); }, 4000);
+      return;
+    }
+    var el = document.createElement('div');
+    el.className = 'lzx-ach';
+    var zh = isZh();
+    el.innerHTML = '<b>' + (d.icon || '◆') + '</b><div><span>' + (zh ? d.zh : d.en) +
+      '</span><em>' + (zh ? d.en : d.zh) + '</em><p>' + (zh ? d.desc : (d.descEn || d.desc)) + '</p></div>';
+    stack().appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('in'); });
+    setTimeout(function () {
+      el.classList.remove('in');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 420);
+    }, 3400);
+  }
+
+  /* 一次性：打开过哪些模块 */
+  var seen = {};
+  try { seen = JSON.parse(window.localStorage.getItem('lzx.ach.seen') || '{}') || {}; } catch (e) { seen = {}; }
+
+  var API = {
+    defs: DEFS,
+    lang: function () { return isZh() ? 'zh' : 'en'; },
+    state: state,
+    has: function (id) { return !!state[id]; },
+    count: function () { return Object.keys(state).length; },
+    total: function () { return DEFS.length; },
+
+    /* 进 osu 局内时把已经挂在右上角的成就卡收掉：它们会压住分数/准度 */
+    hideAll: function () {
+      var el = document.getElementById('lzx-ach-stack');
+      if (!el) return;
+      Array.prototype.slice.call(el.children).forEach(function (c) {
+        c.classList.remove('in');
+        setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 420);
+      });
+    },
+
+    unlock: function (id) {
+      var d = byId[id];
+      if (!d || state[id]) return false;
+      state[id] = Date.now();
+      persist();
+      toast(d);
+      beep();
+      try {
+        window.dispatchEvent(new CustomEvent('lzx:ach', { detail: { id: id, def: d } }));
+      } catch (e) {}
+      return true;
+    },
+
+    /* 记录某模块被打开过；三个都开过就解锁 all-warp */
+    visit: function (id) {
+      if (!id || seen[id]) return;
+      seen[id] = 1;
+      try { window.localStorage.setItem('lzx.ach.seen', JSON.stringify(seen)); } catch (e) {}
+      API.unlock('first-warp');
+      if (seen.osu && seen.gamehub && seen.celeste) API.unlock('all-warp');
+    },
+
+    /* 计数器型成就：terminal-10 */
+    bump: function (name, n, id, need) {
+      var k = 'lzx.ach.cnt.' + name, v = 0;
+      try { v = parseInt(window.localStorage.getItem(k), 10) || 0; } catch (e) { v = 0; }
+      v += (n || 1);
+      try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+      if (v >= need) API.unlock(id);
+      return v;
+    },
+
+    /* 凌晨时段的一次性检查 */
+    checkTime: function () {
+      var h = new Date().getHours();
+      if (h >= 0 && h < 5) API.unlock('night-owl');
+    },
+
+    list: function () {
+      return DEFS.map(function (d) {
+        return { id: d.id, icon: d.icon, zh: d.zh, en: d.en, desc: d.desc, descEn: d.descEn, at: state[d.id] || 0 };
+      });
+    },
+
+    /* 从 localStorage 合并别的页面 / iframe 已解锁的成就，不重复弹提示 */
+    sync: function () {
+      var fresh = {};
+      try { fresh = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { fresh = {}; }
+      var changed = false;
+      Object.keys(fresh).forEach(function (k) { if (!state[k]) { state[k] = fresh[k]; changed = true; } });
+      API.state = state;
+      return changed;
+    },
+
+    reset: function () {
+      state = {};
+      persist();
+      try { window.localStorage.removeItem('lzx.ach.seen'); } catch (e) {}
+      seen = {};
+    }
+  };
+
+  window.LZXAch = API;
+
+  /* 独立页 / iframe 里暂时拿不到 LZXAch 时先把 id 放进待解锁队列，主页打开时补发 */
+  function drainPending() {
+    var q = [];
+    try { q = JSON.parse(window.localStorage.getItem('lzx.ach.pending') || '[]'); if (!Array.isArray(q)) q = []; } catch (e) { q = []; }
+    if (!q.length) return;
+    try { window.localStorage.removeItem('lzx.ach.pending'); } catch (e) {}
+    q.forEach(function (id) { API.unlock(id); });
+  }
+  function bootAch() { API.checkTime(); API.sync(); drainPending(); }
+
+  /* 站点一打开就算一次访问；别的标签页解锁后回到本页也能同步 */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootAch);
+  } else {
+    bootAch();
+  }
+  window.addEventListener('focus', function () { API.sync(); drainPending(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) API.sync(); });
+  /* 照片墙 / 博客覆盖层（iframe）解锁后通知主页 */
+  window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
+    var d = e.data;
+    if (d && d.type === 'lzx-ach' && d.id) API.unlock(d.id);
+  });
+})();
+;
+/* ==== js/app/rum.js ==== */
+/* 真实用户性能（RUM）：把 LCP / CLS / INP 分桶后计数，不带任何标识、URL、UA 或 Cookie。
+   存储复用站点已有的免注册公共计数器（abacus）：一个桶一个 key，每次会话对号入座 +1。
+   所以拿到的是分布直方图，能读近似分位数（"P75 落在 2–3s"），而不是被极值带偏的平均值。
+   控制台 /vitals 可看本次会话的本机数值 + 全局分桶分布。 */
+(function () {
+    'use strict';
+    if (window.LZXRum) return;
+
+    var NS = 'https://abacus.jasoncameron.dev/';
+    var NS_NAME = 'loopzlx-vitals';
+    var SENT_KEY = 'lzx.vitals.sent';
+    var PRE = /(^|\.)vercel\.app$/i.test(location.hostname) ? 'vc-' : 'gh-';
+
+    /* 桶的右边界；最后一个桶是「≥ 上界」的开口桶 */
+    var BUCKETS = {
+        lcp: [1000, 2000, 3000, 5000, 8000],
+        cls: [0.05, 0.1, 0.25, 0.5],
+        inp: [100, 200, 500, 1000],
+        ttfb: [200, 500, 800, 1200, 2000]
+    };
+    var LABEL = { lcp: 'LCP', cls: 'CLS', inp: 'INP', ttfb: 'TTFB' };
+
+    var m = { lcp: 0, cls: 0, inp: 0, ttfb: 0 };
+    var done = false;
+    var errN = 0;   /* 本次会话累计的 JS 报错次数，结算时按 1/2/3+ 上报 */
+
+    /* 首字节：文档导航的 responseStart，直接反映「服务器/边缘多快返回第一块数据」 */
+    try {
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (nav && nav.responseStart > 0) m.ttfb = Math.max(0, Math.round(nav.responseStart));
+    } catch (e) {}
+
+    function obs(type, fn, opts) {
+        try { new PerformanceObserver(fn).observe(Object.assign({ type: type }, opts || {})); } catch (e) {}
+    }
+
+    obs('largest-contentful-paint', function (l) {
+        var es = l.getEntries(), e = es[es.length - 1];
+        if (e && e.startTime) m.lcp = e.startTime;
+    }, { buffered: true });
+
+    obs('layout-shift', function (l) {
+        l.getEntries().forEach(function (e) { if (!e.hadRecentInput) m.cls += e.value; });
+    }, { buffered: true });
+
+    obs('event', function (l) {
+        l.getEntries().forEach(function (e) { if (e.duration > m.inp) m.inp = e.duration; });
+    }, { durationThreshold: 40 });
+
+    function bucketOf(kind, v) {
+        var b = BUCKETS[kind];
+        for (var i = 0; i < b.length; i++) if (v < b[i]) return i;
+        return b.length;
+    }
+
+    function beat(key) {
+        try {
+            fetch(NS + 'hit/' + NS_NAME + '/' + key, { cache: 'no-store', mode: 'cors', keepalive: true })
+                .catch(function () {});
+        } catch (e) {}
+    }
+
+    /* 每会话只报一次：页面隐藏/卸载时结算，此时 LCP 与 CLS 已经稳定 */
+    function send() {
+        if (done) return;
+        done = true;
+        try {
+            if (sessionStorage.getItem(SENT_KEY)) return;
+            sessionStorage.setItem(SENT_KEY, '1');
+        } catch (e) {}
+        if (m.lcp > 0) beat(PRE + 'lcp-b' + bucketOf('lcp', m.lcp));
+        if (m.cls > 0) beat(PRE + 'cls-b' + bucketOf('cls', m.cls));
+        if (m.inp > 0) beat(PRE + 'inp-b' + bucketOf('inp', m.inp));
+        if (m.ttfb > 0) beat(PRE + 'ttfb-b' + bucketOf('ttfb', m.ttfb));
+        /* 会话级错误数：报「这次访问一共错了几次」，1 / 2 / 3+ 三档。
+           分母是会话数，所以能直接算出「有多大比例的访问踩过 JS 报错」。 */
+        if (errN > 0) beat(PRE + 'err-b' + Math.min(errN, 3));
+    }
+
+    /* ---- 运行时错误上报 ----
+       只报「哪个文件里、哪一类报错」，不带 URL、UA、堆栈、用户输入。
+       消息先归一化（数字→N、去标点），同一类错合并成同一个 slug，避免每个变量值都开一个新 key。 */
+    var ERR_SEEN = 'lzx.err.sent';
+
+    function errSlug(msg, file) {
+        var f = String(file || '').split('/').pop().replace(/[^A-Za-z0-9.]/g, '') || 'inline';
+        var s = String(msg || '').replace(/\d+/g, 'N').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase().replace(/^-+|-+$/g, '').slice(0, 32);
+        return (f + '--' + (s || 'x')).slice(0, 56);
+    }
+
+    function reportError(msg, file) {
+        errN += 1;
+        try {
+            var slug = errSlug(msg, file);
+            var seen = {};
+            try { seen = JSON.parse(sessionStorage.getItem(ERR_SEEN) || '{}'); } catch (e) {}
+            if (seen[slug]) return slug;
+            seen[slug] = 1;
+            try { sessionStorage.setItem(ERR_SEEN, JSON.stringify(seen)); } catch (e) {}
+            beat(PRE + 'err-' + slug);
+            return slug;
+        } catch (e) { return ''; }
+    }
+
+    /* 读全局错误分布：err-b1/b2/b3 是「错误次数不同的会话数」 */
+    function readErrors() {
+        var keys = [PRE + 'err-b1', PRE + 'err-b2', PRE + 'err-b3'];
+        return Promise.all(keys.map(function (k) {
+            return fetch(NS + 'get/' + NS_NAME + '/' + k, { cache: 'no-store', mode: 'cors' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
+                .catch(function () { return 0; });
+        })).then(function (c) {
+            var total = c[0] + c[1] + c[2];
+            if (!total) return 'ERR · 还没有报错样本（或计数器离线）';
+            return 'ERR · 有报错的会话 n=' + total + '（1 次 ' + c[0] + ' / 2 次 ' + c[1] + ' / 3 次以上 ' + c[2] + '）';
+        });
+    }
+
+    /* 覆盖层模块（tools / gamehub / wiki …）不是新文档，没有自己的 LCP。
+       由加载器在注入完成时 mark('gamehub', ms)：记录「从点开到可用」的耗时，按模块分桶，每模块每会话一次。 */
+    function mark(name, ms) {
+        if (!name || !(ms >= 0)) return;
+        try { var k = 'lzx.vitals.mod.' + name; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+        var v = Math.round(ms);
+        beat(PRE + 'mod-' + name + '-b' + bucketOf('ttfb', v));
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') send();
+    });
+    window.addEventListener('pagehide', send);
+
+    function get(kind) {
+        return new Promise(function (resolve) {
+            var keys = [];
+            for (var i = 0; i <= BUCKETS[kind].length; i++) keys.push(PRE + kind + '-b' + i);
+            Promise.all(keys.map(function (k) {
+                return fetch(NS + 'get/' + NS_NAME + '/' + k, { cache: 'no-store', mode: 'cors' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
+                    .catch(function () { return 0; });
+            })).then(function (counts) { resolve({ counts: counts, total: counts.reduce(function (a, b) { return a + b; }, 0) }); });
+        });
+    }
+
+    function fmt(kind, i) {
+        var b = BUCKETS[kind];
+        if (i >= b.length) return '≥' + (kind === 'cls' ? b[b.length - 1] : b[b.length - 1] + 'ms');
+        var lo = i === 0 ? 0 : b[i - 1];
+        return (kind === 'cls' ? lo + '–' + b[i] : lo + '–' + b[i] + 'ms');
+    }
+
+    function pctOf(kind, d, p) {
+        if (!d.total) return '—';
+        var want = d.total * p, acc = 0;
+        for (var i = 0; i < d.counts.length; i++) {
+            acc += d.counts[i];
+            if (acc >= want) return fmt(kind, i);
+        }
+        return fmt(kind, d.counts.length - 1);
+    }
+
+    /* 读回全局分布，返回给控制台用的字符串行 */
+    function read() {
+        var kinds = ['lcp', 'cls', 'inp', 'ttfb'];
+        return Promise.all(kinds.map(get)).then(function (rs) {
+            return rs.map(function (d, idx) {
+                var kind = kinds[idx];
+                if (!d.total) return LABEL[kind] + ': no samples yet';
+                var line = LABEL[kind] + ' · n=' + d.total + ' · P50 ' + pctOf(kind, d, 0.5) + ' · P75 ' + pctOf(kind, d, 0.75) + ' · P95 ' + pctOf(kind, d, 0.95);
+                return line + '  [' + d.counts.join('/') + ']';
+            });
+        });
+    }
+
+    /* 读某个模块的加载耗时分布（桶边界同 ttfb） */
+    function readModule(name) {
+        var keys = [];
+        for (var i = 0; i <= BUCKETS.ttfb.length; i++) keys.push(PRE + 'mod-' + name + '-b' + i);
+        return Promise.all(keys.map(function (k) {
+            return fetch(NS + 'get/' + NS_NAME + '/' + k, { cache: 'no-store', mode: 'cors' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { return j && typeof j.value === 'number' ? j.value : 0; })
+                .catch(function () { return 0; });
+        })).then(function (counts) {
+            var d = { counts: counts, total: counts.reduce(function (a, b) { return a + b; }, 0) };
+            if (!d.total) return 'mod ' + name + ': no samples yet';
+            return 'mod ' + name + ' · n=' + d.total + ' · P50 ' + pctOf('ttfb', d, 0.5) + ' · P75 ' + pctOf('ttfb', d, 0.75) + '  [' + counts.join('/') + ']';
+        });
+    }
+
+    window.LZXRum = {
+        send: send,
+        read: read,
+        mark: mark,
+        readModule: readModule,
+        reportError: reportError,
+        readErrors: readErrors,
+        snapshot: function () { return { lcp: m.lcp, cls: m.cls, inp: m.inp, ttfb: m.ttfb, err: errN, sent: done }; }
+    };
+})();
+;
 /* ==== js/app/oauth.js ==== */
 /* oauth.js —— GitHub 登录中心（OAuth 弹窗 / Token 共用，全站唯一登录态存储）。
    服务端把 token 用 postMessage 发回；新版服务端支持多域名（SITE_ORIGIN 逗号分隔，前端把当前 origin 作为 ?origin= 传过去）。
@@ -988,29 +1402,47 @@
             navigator.serviceWorker.addEventListener('message', function (e) {
                 if (e.data && e.data.type === 'lzx-version' && e.data.version) newVer = e.data.version;
             });
-            function updateLabel(b) {
-                var zh = !/^en/i.test(document.documentElement.lang || '');
-                var pair = (curVer && newVer && curVer !== newVer) ? (curVer + ' → ' + newVer) : (newVer || '');
-                var txt = zh ? (pair ? '新版本 ' + pair + ' · 点击刷新' : '有新版本 · 点击刷新')
-                             : (pair ? 'New version ' + pair + ' · tap to reload' : 'New version · tap to reload');
-                b.textContent = txt;
-                b.setAttribute('aria-label', zh ? (pair ? '新版本 ' + pair + '，点击刷新页面' : '有新版本，点击刷新页面')
-                                                : (pair ? 'New version ' + pair + ', reload page' : 'New version available, reload page'));
-            }
+            /* 新版本提示条：新版在后台已经装好（SW install 阶段就预热了新资源），这里只告知，不打断。
+               整条贴视口顶端，出现时用 html.lzx-has-update 把整页下推，所以不压导航；
+               「刷新」才真正换到新版，「✕」把这次的新版本号记进 sessionStorage，同一版不再打扰。 */
             function promptUpdate() {
                 if (shown || document.getElementById('lzx-update')) return;
                 if (!navigator.serviceWorker.controller) return;   /* 首次安装不提示；已有旧版在控制页面时才提示 */
+                try { if (sessionStorage.getItem('lzx.pwa.update.dismissed') === (newVer || '')) return; } catch (e) {}
                 shown = true;
-                var b = document.createElement('button'); b.type = 'button'; b.id = 'lzx-update';
-                updateLabel(b);
-                setTimeout(function () { if (b.isConnected) updateLabel(b); }, 500);   /* 等 SW 广播的版本号到达再刷一次文案 */
-                b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid var(--primary,#a78bfa);background:var(--bg-base,#0b0710);color:var(--text-main,#fff);font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;border-radius:var(--lzx-radius,10px);box-shadow:0 10px 30px rgba(0,0,0,.35)';
-                b.onclick = function () {
+                var zh = !/^en/i.test(document.documentElement.lang || '');
+                var bar = document.createElement('div');
+                bar.id = 'lzx-update';
+                bar.setAttribute('role', 'status');
+                bar.setAttribute('aria-live', 'polite');
+                var span = document.createElement('span'); span.className = 'lzx-up-t';
+                var go = document.createElement('button'); go.type = 'button'; go.className = 'lzx-up-go';
+                var x = document.createElement('button'); x.type = 'button'; x.className = 'lzx-up-x';
+                x.textContent = '✕';
+                x.setAttribute('aria-label', zh ? '关掉更新提示' : 'Dismiss update notice');
+                function label() {
+                    var pair = (curVer && newVer && curVer !== newVer) ? (curVer + ' → ' + newVer) : (newVer || '');
+                    span.textContent = zh
+                        ? (pair ? '新版本 ' + pair + ' 已装好，刷新即用' : '新版本已装好，刷新即用')
+                        : (pair ? 'Update ' + pair + ' ready — reload to use' : 'Update ready — reload to use');
+                    go.textContent = zh ? '刷新' : 'Reload';
+                    go.setAttribute('aria-label', span.textContent + (zh ? '，刷新页面' : ', reload page'));
+                }
+                label();
+                setTimeout(label, 500);   /* 等 SW 广播的版本号到达再刷一次文案 */
+                go.onclick = function () {
                     /* 如果新 SW 还在 waiting，先让它接管，再刷新；否则直接刷新 */
                     if (reg && reg.waiting) reg.waiting.postMessage({ type: 'skip-waiting' });
                     location.reload();
                 };
-                document.body.appendChild(b);
+                x.onclick = function () {
+                    try { sessionStorage.setItem('lzx.pwa.update.dismissed', newVer || ''); } catch (e) {}
+                    bar.remove();
+                    document.documentElement.classList.remove('lzx-has-update');
+                };
+                bar.appendChild(span); bar.appendChild(go); bar.appendChild(x);
+                document.body.appendChild(bar);
+                document.documentElement.classList.add('lzx-has-update');
             }
             navigator.serviceWorker.addEventListener('controllerchange', promptUpdate);
             /* 安装到桌面：Chromium 触发 beforeinstallprompt 时给一个可关闭的小按钮 */

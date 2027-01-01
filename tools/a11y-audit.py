@@ -38,6 +38,9 @@ PAGES = [
     ("about", "html/about/about.html", 1100, False),
     ("licenses", "html/licenses/licenses.html", 700, False),
     ("404", "404.html", 700, False),
+    # 2027-01 补：反编译工作台（新工具，面板多、按钮密集）与 MADELINE 复刻页（HUD 小字多，深底最易掉对比度）
+    ("decompiler", "html/tools/decompiler.html", 1200, False),
+    ("madeline", "html/celeste/madeline.html", 2600, False),
 ]
 MOBILE_PAGES = ["home", "toolkit", "wiki", "blog", "about", "gamehub", "projects", "photos"]
 MOBILE_WIDTHS = [390, 320]

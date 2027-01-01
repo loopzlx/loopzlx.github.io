@@ -11,11 +11,13 @@
             title: 'Changelog', sub: (n, a, b) => `${n} releases, ${a} → ${b}`, latest: 'LATEST', chan: { snap: 'SNAPSHOT', rel: 'RELEASE' },
             all: 'All', search: 'Filter versions or words…', empty: 'Nothing matches that filter.',
             home: '← Home', tags: { theme: 'Theme', tools: 'Tools', wiki: 'Wiki', game: 'Game', site: 'Site' },
+            snapSeries: 'snapshot series', entries: 'entries', more: (n) => `Load more · ${n} groups left`,
         },
         zh: {
             title: '更新日志', sub: (n, a, b) => `共 ${n} 个版本，${a} → ${b}`, latest: '最新', chan: { snap: '快照', rel: '里程碑' },
             all: '全部', search: '筛选版本号或关键词…', empty: '没有匹配的版本。',
             home: '← 主页', tags: { theme: '主题', tools: '工具', wiki: '百科', game: '游戏', site: '站务' },
+            snapSeries: '快照系列', entries: '条', more: (n) => `继续加载 · 还有 ${n} 组`,
         },
     };
 
@@ -49,15 +51,15 @@
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const shortDate = (d) => (d || '').replace(/-/g, '.');
 
-    function row(c, i, total) {
+    function row(c, isLatest) {
         const zh = lang() === 'zh';
         const tags = tagOf(c);
         const chan = chanOf(c.version);
         const t = T[lang()];
         return `<li class="cl-item" data-tags="${tags.join(' ')}">
-            <div class="cl-node${i === 0 ? ' is-latest' : ''}"><b>${esc(c.version)}</b>
+            <div class="cl-node${isLatest ? ' is-latest' : ''}"><b>${esc(c.version)}</b>
                 ${chan ? `<span class="cl-chan cl-chan-${chan}">${t.chan[chan]}</span>` : ''}<em>${esc(shortDate(c.date))}</em>
-                ${i === 0 ? `<span class="cl-badge">${t.latest}</span>` : ''}</div>
+                ${isLatest ? `<span class="cl-badge">${t.latest}</span>` : ''}</div>
             <div class="cl-card">
                 <p class="cl-note">${esc(zh ? c.note : (c.noteEn || c.note))}</p>
                 <div class="cl-tags">${tags.map((k) => `<span>${t.tags[k]}</span>`).join('')}</div>
@@ -65,19 +67,121 @@
         </li>`;
     }
 
+    /* 连续同前缀的快照（27w53a / 27w53b / …）并成一组，默认收起。
+       322 条全量铺进 DOM 一进页就要排几百个节点，手机上是肉眼可见的卡；
+       平时只想看「哪几版是真里程碑」，快照细节点开再看。 */
+    function groupUnits(items) {
+        const out = [];
+        let cur = null;
+        for (const c of items) {
+            const m = /^(\d{2}w\d{2})[a-z]$/.exec(String(c.version || ''));
+            if (m) {
+                if (cur && cur.pre === m[1]) { cur.items.push(c); continue; }
+                cur = { pre: m[1], items: [c] };
+                out.push(cur);
+                continue;
+            }
+            cur = null;
+            out.push({ one: c });
+        }
+        return out;
+    }
+
+    const openGroups = new Set();          /* 记着手动展开过的系列，重绘后保持 */
+    const PAGE = 20;                       /* 每批渲染多少个「单位」（单条或一个折叠组） */
+    let shown = PAGE, autoBatches = 0;
+
+    function foldHtml(u, t) {
+        const pre = u.pre, n = u.items.length;
+        const first = u.items[0], last = u.items[n - 1];
+        const open = openGroups.has(pre);
+        const d1 = esc(shortDate(first.date)), d2 = esc(shortDate(last.date));
+        return `<li class="cl-fold${open ? ' is-open' : ''}">
+            <button type="button" class="cl-fold-h" aria-expanded="${open ? 'true' : 'false'}" data-pre="${pre}">
+                <span class="cl-fold-t">${pre} ${t.snapSeries}</span>
+                <span class="cl-fold-n">${n} ${t.entries}</span>
+                <span class="cl-fold-d">${d1 === d2 ? d1 : d1 + ' – ' + d2}</span>
+                <span class="cl-fold-i" aria-hidden="true">${open ? '−' : '+'}</span>
+            </button>
+            ${open
+                ? `<ol class="cl-fold-body">` + u.items.map((c) => row(c, false)).join('') + `</ol>`
+                : `<ol class="cl-fold-body" hidden></ol>`}
+        </li>`;
+    }
+
+    /* 归档文件是按「什么时候归档」追加的，两段拼起来后日期并不严格递减，
+       同一个 27w53 系列会被拆成三四个碎的组。渲染前统一排一遍：
+       日期降序 → 同日内 semver 三段在前、两位里程碑其次、快照按字母倒序。
+       （稳定排序，同一天同通道的仍保持文件里原来的先后） */
+    const vkey = (v) => {
+        v = String(v || '');
+        let m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v);
+        if (m) return [0, +m[1], +m[2], +m[3]];
+        m = /^(\d+)\.(\d+)$/.exec(v);
+        if (m) return [1, +m[1], +m[2], 0];
+        m = /^(\d{2})w(\d{2})([a-z])$/.exec(v);
+        if (m) return [2, +m[1], +m[2], m[3].charCodeAt(0)];
+        return [3, 0, 0, 0];
+    };
+    const sortItems = (arr) => {
+        const idx = new Map(arr.map((c, i) => [c, i]));
+        return arr.slice().sort((a, b) => {
+            const d = String(b.date || '').localeCompare(String(a.date || ''));
+            if (d) return d;
+            const ka = vkey(a.version), kb = vkey(b.version);
+            if (ka[0] !== kb[0]) return ka[0] - kb[0];        /* 通道：semver → 两位里程碑 → 快照 */
+            for (let i = 1; i < 4; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i];   /* 同通道内：新版本在前 */
+            return (idx.get(a) || 0) - (idx.get(b) || 0);
+        });
+    };
+
     function render() {
         const t = T[lang()];
-        const items = (data.changelog || []).filter((c) => {
+        const all = data.changelog || [];
+        const items = sortItems(all.filter((c) => {
             const tags = tagOf(c);
             if (filter !== 'all' && !tags.includes(filter)) return false;
             if (!q) return true;
             const s = (c.version + ' ' + c.date + ' ' + c.note + ' ' + (c.noteEn || '')).toLowerCase();
             return s.includes(q.toLowerCase());
+        }));
+        /* 正在筛选/搜索时不折叠：用户是来找东西的，别再让他多点一次 */
+        const searching = filter !== 'all' || !!q;
+        const units = searching ? items.map((c) => ({ one: c })) : groupUnits(items);
+
+        if (units.length <= shown) autoBatches = Math.max(autoBatches, 2);  /* 一次装得下就不再自动追加 */
+        const slice = units.slice(0, shown);
+        let html = '';
+        slice.forEach((u) => {
+            if (u.one) { html += row(u.one, u.one === items[0]); return; }
+            if (searching || u.items.length < 2) { u.items.forEach((c) => { html += row(c, c === items[0]); }); return; }
+            html += foldHtml(u, t);
         });
-        $('#cl-list').innerHTML = items.length
-            ? items.map((c, i) => row(c, i, items.length)).join('')
-            : `<li class="cl-empty">${t.empty}</li>`;
-        $('#cl-count').textContent = `${items.length}/${(data.changelog || []).length}`;
+        const rest = units.length - slice.length;
+        if (!units.length) html = `<li class="cl-empty">${t.empty}</li>`;
+        else if (rest > 0) html += `<li class="cl-more"><button type="button" class="cl-more-btn">${t.more(rest)}</button></li>`;
+        $('#cl-list').innerHTML = html;
+        $('#cl-count').textContent = `${items.length}/${all.length}`;
+        watchMore();
+    }
+
+    /* 滚到底自动再铺一批；连着自动铺 4 批还没到底就停手，避免一次性把 322 条全拉开 */
+    let io = null;
+    function watchMore() {
+        const btn = $('#cl-list .cl-more-btn');
+        if (!btn) { if (io) { io.disconnect(); io = null; } return; }
+        if (!('IntersectionObserver' in window)) return;
+        if (!io) {
+            io = new IntersectionObserver((es) => {
+                /* 别一进页就自动灌满几批：只有用户真的往下滚过（scrollY > 200）才自动续，
+                   首屏稳定停在第一批 20 个节点，滚到底再铺下一批。 */
+                if (!es.some((e) => e.isIntersecting) || window.scrollY < 200) return;
+                if (autoBatches >= 2) { io.disconnect(); io = null; return; }
+                autoBatches += 1; shown += PAGE; render();
+            }, { rootMargin: '300px 0px' });
+        }
+        io.disconnect();
+        io.observe(btn);
     }
 
     function paintChrome() {
@@ -113,10 +217,27 @@
             })
             .catch(() => { $('#cl-list').innerHTML = '<li class="cl-empty">version.json 读取失败</li>'; });
 
+        /* 换了筛选条件或关键词就从头铺，免得上一次的「已铺多少」把新结果切掉 */
+        const resetFeed = () => { shown = PAGE; autoBatches = 0; };
         document.querySelectorAll('.cl-chip').forEach((b) => {
-            b.addEventListener('click', () => { filter = b.dataset.f; paintChrome(); render(); });
+            b.addEventListener('click', () => { filter = b.dataset.f; resetFeed(); paintChrome(); render(); });
         });
-        $('#cl-search').addEventListener('input', (e) => { q = e.target.value.trim(); render(); });
+        $('#cl-search').addEventListener('input', (e) => { q = e.target.value.trim(); resetFeed(); render(); });
+
+        /* 折叠组与「继续加载」都走委托：列表每次重绘，逐个绑会漏 */
+        $('#cl-list').addEventListener('click', (e) => {
+            const head = e.target.closest('.cl-fold-h');
+            if (head) {
+                const pre = head.dataset.pre;
+                if (!pre) return;
+                if (openGroups.has(pre)) openGroups.delete(pre); else openGroups.add(pre);
+                render();
+                const again = $('#cl-list .cl-fold-h[data-pre="' + pre + '"]');
+                if (again) again.focus();   /* 重绘会换掉节点，焦点要还回去 */
+                return;
+            }
+            if (e.target.closest('.cl-more-btn')) { shown += PAGE; render(); }
+        });
         $('#cl-lang').addEventListener('click', () => {
             try { localStorage.setItem(KEY, lang() === 'en' ? 'zh' : 'en'); } catch { }
             paintChrome(); render();

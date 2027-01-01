@@ -60,6 +60,17 @@ patch('js/loaders/osu.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 patch('js/loaders/gamehub.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 /* GameHub 里 madeline 那页的地址也带版本串：它是 555KB 的单页，改了不换串就等于没改 */
 patch('js/gamehub/gamehub-core.js', (s) => s.replace(/madeline\.html\?v=[\w.-]+/g, 'madeline.html?v=' + VERSION));
+/* MADELINE 的引擎脚本已从 html/celeste/madeline.html 拆成独立文件（页面只剩骨架）。
+   它的缓存串用「内容哈希」而不是版本号：引擎没改就一直是同一个 URL，用户不用跟着每次发版重下 470KB。 */
+{
+  const mdJs = path.join(ROOT, 'html/celeste/madeline.js');
+  if (fs.existsSync(mdJs)) {
+    const h = crypto.createHash('sha256').update(fs.readFileSync(mdJs)).digest('hex').slice(0, 10);
+    patch('html/celeste/madeline.html', (s) => s.replace(/madeline\.js\?v=[\w.-]+/g, 'madeline.js?v=' + h));
+  } else {
+    console.warn('⚠ html/celeste/madeline.js 不存在：madeline.html 会拉不到引擎');
+  }
+}
 patch('js/loaders/tools.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 /* 三个单文件工具页里引用的共享脚本（双语层 + 主题皮肤）也要跟着换串，否则一直吃旧缓存 */
 for (const f of ['html/tools/math.html', 'html/tools/ca.html', 'html/tools/decompiler.html']) {
