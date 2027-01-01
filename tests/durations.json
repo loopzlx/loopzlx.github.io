@@ -1,5 +1,4 @@
 {
-  "_comment": "各浏览器用例在 CI（4 vCPU）上的实测秒数（2026-12-26 实测），用于分片均衡与并发时「长的先跑」（LPT）；新增用例可不填（默认 15s）。",
   "01-smoke.py": 10,
   "02-shell.py": 13,
   "03-editor.py": 13,
@@ -36,5 +35,8 @@
   "34-celeste-idle.py": 22,
   "35-celeste-props.py": 25,
   "36-celeste-1a-full.py": 30,
-  "37-madeline-site.py": 50
+  "37-madeline-site.py": 50,
+  "38-boot-lock.py": 32,
+  "39-toy-fallback.py": 26,
+  "_comment": "各浏览器用例在 CI（4 vCPU）上的实测秒数（2026-12-26 实测），用于分片均衡与并发时「长的先跑」（LPT）；新增用例可不填（默认 15s）。"
 }
