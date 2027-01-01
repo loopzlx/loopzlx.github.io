@@ -1,5 +1,5 @@
-/* 生成物，别手改：npm run build:critical（python3 tools/build-critical.py）
-   来源 css/app.css(v=7f59238557) + css/tailwind.local.css(v=7348c869ab) */
+/* 生成物，别手改：npm run build:critical（python3 tools/build-critical.py --only=home）
+   目标页 index.html · 来源 css/app.css(v=7f59238557) + css/tailwind.local.css(v=7348c869ab) */
 @font-face { font-family: Inter; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../assets/fonts/inter-var.woff2") format("woff2"); }
 @font-face { font-family: Orbitron; font-weight: 400 900; font-style: normal; font-display: swap; src: url("../assets/fonts/orbitron-var.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal; font-display: swap; src: url("../assets/fonts/space-grotesk-var.woff2") format("woff2"); }
@@ -1300,6 +1300,7 @@ html body::before, html body::after{display: none !important; background: none !
 #shuffle-btn, #repeat-btn, #vol-btn{display: none !important;}
 }
 #lzx-lyr-center{position: fixed; left: 0px; right: 0px; bottom: var(--lzx-lyric-anchor, 112px); z-index: 60; display: flex; justify-content: center; padding: 0px 24px; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.5s cubic-bezier(0.22, 0.8, 0.2, 1), transform 0.5s cubic-bezier(0.22, 0.8, 0.2, 1), visibility 0.5s;}
+body:not(.player-revealed) #lzx-lyr-center{opacity: 0; visibility: hidden; transform: translateY(10px);}
 .lzx-lc-box{width: min(760px, 100%); padding: 0px; text-align: center; background: transparent; color: var(--text-main); border: 0px; border-radius: 0px; box-shadow: none;}
 .lzx-lc-kicker{display: none;}
 .lzx-lc-prev, .lzx-lc-next{min-height: 20px; font-size: clamp(12px, min(9px + 0.35vw, 1.9vh), 15px); line-height: 1.55; color: var(--text-main); opacity: 0.34; text-shadow: rgba(0, 0, 0, 0.9) 0px 1px 2px, rgba(0, 0, 0, 0.78) 0px 1px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}

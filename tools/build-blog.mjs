@@ -4,6 +4,7 @@
 //      node tools/build-blog.mjs --check    只校验，不写文件
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -15,6 +16,61 @@ const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'))
 const SITE = String(CFG.siteUrl || 'https://example.com/').replace(/\/?$/, '/');
 /* 专栏 / 系列：frontmatter 里写 series: "<key>"，同一 key 的文章自动聚成一辑（按日期从旧到新） */
 const SERIES = { buildlog: { zh: '建站实录', en: 'Building LOOPZLX' } };
+/* 首屏样式：css/critical-blog.css（tools/build-critical.py --only=blog 的产物）内联兜住首帧，
+   css/app.css 由阻塞转成 preload，解析完由 js/blog/blog-css-defer.js 激活成样式表。
+   产物不存在（本地第一次 / CI 没跑 critical）就退回阻塞加载的 app.css（也顺带把原来
+   分开请求的 fonts / style / icons 三份合成一份，5 个往返 → 3 个）。 */
+const APP_V = (() => {
+  try {
+    return crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'css/app.css'))).digest('hex').slice(0, 10);
+  } catch (e) { return '0'; }
+})();
+const CRIT_BLOG = (() => {
+  try { return fs.readFileSync(path.join(ROOT, 'css/critical-blog.css'), 'utf8').trim(); } catch (e) { return ''; }
+})();
+/* rel = 页面到仓库根的相对前缀（'../' 或 '../../'） */
+function cssHead(rel) {
+  if (!CRIT_BLOG) {
+    return [
+      '<link rel="stylesheet" href="' + rel + 'css/app.css?v=' + APP_V + '">',
+      '<link rel="stylesheet" href="' + rel + 'css/blog.css">',
+      '<link rel="stylesheet" href="' + rel + 'css/responsive.css">'
+    ].join('\n');
+  }
+  /* 三份全走 preload：首帧的样式由下面内联的 critical 撑住（它已经含有这几份里
+     首屏命中的规则），解析完再一起激活。没有 JS 的浏览器由 noscript 兜底成阻塞加载。 */
+  return [
+    '<script src="' + rel + 'js/blog/blog-css-defer.js" defer></script>',
+    '<link rel="preload" as="style" data-lzx-defer-css href="' + rel + 'css/app.css?v=' + APP_V + '">',
+    '<link rel="preload" as="style" data-lzx-defer-css href="' + rel + 'css/blog.css">',
+    '<link rel="preload" as="style" data-lzx-defer-css href="' + rel + 'css/responsive.css">',
+    '<noscript>',
+    '<link rel="stylesheet" href="' + rel + 'css/app.css?v=' + APP_V + '">',
+    '<link rel="stylesheet" href="' + rel + 'css/blog.css">',
+    '<link rel="stylesheet" href="' + rel + 'css/responsive.css">',
+    '</noscript>',
+    '<style id="lzx-critical">',
+    CRIT_BLOG,
+    '</style>'
+  ].join('\n');
+}
+
+/* 列表页 blog/index.html 是手写的（不是本脚本生成），但首屏样式段必须跟文章页同一份：
+   用两个注释标记划出一块，跑本脚本时整块重写，别手改块内内容。 */
+function syncBlogIndexCss() {
+  const p = path.join(OUT, 'index.html');
+  if (!fs.existsSync(p)) return '（没有 blog/index.html，跳过）';
+  const src = fs.readFileSync(p, 'utf8');
+  const re = /<!-- lzx-css:start -->[\s\S]*?<!-- lzx-css:end -->/;
+  if (!re.test(src)) return '（列表页里没找到 lzx-css 标记块，跳过）';
+  const block = '<!-- lzx-css:start -->\n<!-- 块内由 tools/build-blog.mjs 生成，别手改 -->\n'
+    + cssHead('../') + '\n<!-- lzx-css:end -->';
+  const out = src.replace(re, block);
+  if (out === src) return '（列表页样式段无变化）';
+  fs.writeFileSync(p, out);
+  return '（列表页样式段已同步）';
+}
+
 /* 复用站点自己的 marked（js/vendor/marked.min.js），静态页和阅读器渲染出来完全一致 */
 const require = createRequire(import.meta.url);
 const { marked } = require(path.join(ROOT, 'js/vendor/marked.min.js'));
@@ -195,11 +251,7 @@ function staticPage(p, html, toc, prev, next, rel, series) {
 <meta name="twitter:image" content="${img}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script src="../../js/blog/blog-theme-init.js"></script>
-<link rel="stylesheet" href="../../css/fonts.css">
-<link rel="stylesheet" href="../../css/style.css">
-<link rel="stylesheet" href="../../css/icons.css">
-<link rel="stylesheet" href="../../css/blog.css">
-<link rel="stylesheet" href="../../css/responsive.css">
+${cssHead('../../')}
 </head>
 <body class="bl-static">
 <div class="bl-progress" id="bl-read" aria-hidden="true"></div>
@@ -332,4 +384,5 @@ const idx = [
 const outDir = path.join(ROOT, 'data');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, 'search-index.json'), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), items: idx }));
+console.log('  ' + syncBlogIndexCss());
 console.log(`→ data/search-index.json（${idx.length} 条：${index.filter((p) => !p.draft).length} 篇文章 + ${pages.length} 个页面）`);

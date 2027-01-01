@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """把 B 站 Toy 版蔚蓝的原始房间（content/original-maps/*.json，raw deflate 压缩）
-转换成本站的关卡数据（JS），输出 js/celeste/celeste-level-1a.js。
+转换成本站的关卡数据（JS），输出 archive/celeste-1a/js/celeste-level-1a.js。
 
 用法：
   python3 tools/gen-1a.py <原图 .dat> <房间名,逗号分隔> <输出 .js>
@@ -227,7 +227,7 @@ def main():
     multi = '--multi' in sys.argv[1:]
     rooms = rooms_of(load(args[0] if args else SRC))
     names = (args[1] if len(args) > 1 else 'lvl_1,lvl_2,lvl_3').split(',')
-    out = args[2] if len(args) > 2 else 'js/celeste/celeste-level-1a.js'
+    out = args[2] if len(args) > 2 else 'archive/celeste-1a/js/celeste-level-1a.js'
     if multi:
         d = build_multi(rooms, names, '1A 完整 · %d 房间' % len(names))
         d['id'] = '1a-orig'

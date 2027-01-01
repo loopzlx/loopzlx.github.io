@@ -55,6 +55,28 @@
         }
     }, 800);
 
+    /* MADELINE 的引擎是 496KB 单文件：点了卡才开始搬会白一屏。
+       GameHub 停够 2 秒就趁空闲预取一次（同源 link prefetch → 进 HTTP 缓存，不进预缓存清单），
+       用户真去点的时候基本是秒开。只做一次，失败也无所谓。 */
+    var mdPrefetched = false;
+    function prefetchMadeline() {
+        if (mdPrefetched) return;
+        mdPrefetched = true;
+        [['./html/celeste/madeline.html', ''], ['./html/celeste/madeline.js', 'script']].forEach(function (it) {
+            var l = document.createElement('link');
+            l.rel = 'prefetch';
+            l.href = it[0];
+            if (it[1]) l.as = it[1];
+            document.head.appendChild(l);
+        });
+    }
+    function scheduleMadelinePrefetch() {
+        setTimeout(function () {
+            if (window.requestIdleCallback) window.requestIdleCallback(prefetchMadeline, { timeout: 3000 });
+            else prefetchMadeline();
+        }, 2000);
+    }
+
     GH.show = function (name) {
         if (!GH.views[name]) name = 'hub';
         if (name !== 'toy') GH.unloadToy();
@@ -68,6 +90,7 @@
         var back = $('gh-top-back');
         if (back) back.style.display = name === 'hub' ? 'none' : '';
         if (name !== 'hub') { try { GH.log('OPEN · ' + name); } catch (e) {} }
+        else scheduleMadelinePrefetch();   /* 停在卡片墙两秒后，趁空闲把 MADELINE 引擎先搬回来 */
         /* 只让当前游戏跑循环，其余停表 */
         if (GH.G2048 && GH.G2048.onShow) GH.G2048.onShow(name === 'g2048');
         if (GH.Mines && GH.Mines.onShow) GH.Mines.onShow(name === 'mines');
@@ -184,8 +207,9 @@
         'madeline': {
             name: 'MADELINE · 原版机制',
             nameEn: 'MADELINE · ORIGINAL MECHANICS',
-            url: './html/celeste/madeline.html?v=2.1.6',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
-            local: true              /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
+            url: './html/celeste/madeline.html?v=2.1.7',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
+            local: true,             /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
+            detail: './html/projects/project-celeste.html'   /* 玩具栏上的「详情 ↗」：打通 GameHub 与作品页 */
         },
         'rhythm-vocaloid': {
             name: 'RHYTHM VOCALOID',

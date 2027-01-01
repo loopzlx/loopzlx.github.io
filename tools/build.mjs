@@ -14,16 +14,19 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   execFileSync(process.execPath, [path.join(ROOT, 'tools/build-css.mjs')], { stdio: 'inherit' });
   /* 首屏内联的关键 CSS 是本地用 Chromium 扫出来的产物（tools/build-critical.py），CI 不跑它。
      这里只比一下「它记录的 app.css 版本」和当前的 app.css 是否还对得上，对不上就提醒重跑。 */
-  try {
-    const crit = fs.readFileSync(path.join(ROOT, 'css/critical.css'), 'utf8');
-    const app = fs.readFileSync(path.join(ROOT, 'css/app.css'));
-    const want = /css\/app\.css\(v=([0-9a-f]{10})\)/.exec(crit);
-    const now = crypto.createHash('sha256').update(app).digest('hex').slice(0, 10);
-    if (want && want[1] !== now) {
-      console.warn('⚠ css/critical.css 是基于旧版 app.css 生成的（' + want[1] + ' ≠ ' + now + '）：'
-        + '跑了 npm run build:critical 才能把新样式内联进首屏');
-    }
-  } catch (e) { console.warn('· 没有 css/critical.css，首屏回退成阻塞加载 app.css'); }
+  /* 两份 critical：首页那份内联进 index.html，博客那份内联进 blog/ 的每一页（build-blog 改写） */
+  const app = fs.readFileSync(path.join(ROOT, 'css/app.css'));
+  const now = crypto.createHash('sha256').update(app).digest('hex').slice(0, 10);
+  for (const f of ['css/critical.css', 'css/critical-blog.css']) {
+    try {
+      const crit = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      const want = /css\/app\.css\(v=([0-9a-f]{10})\)/.exec(crit);
+      if (want && want[1] !== now) {
+        console.warn('⚠ ' + f + ' 是基于旧版 app.css 生成的（' + want[1] + ' ≠ ' + now + '）：'
+          + '跑了 npm run build:critical 才能把新样式内联进首屏');
+      }
+    } catch (e) { console.warn('· 没有 ' + f + '，对应页面回退成阻塞加载 app.css'); }
+  }
   execFileSync(process.execPath, [path.join(ROOT, 'tools/build-index.mjs')], { stdio: 'inherit' });
 }
 
@@ -249,7 +252,7 @@ patch('blog/data/config.json', (s) => {
 });
 
 /* 2) 预缓存清单：全站静态文件（不含测试 / 工具 / 文档 / 构建产物） */
-const skipDir = new Set(['content', 'node_modules', 'tests', 'tools', '_site', '.git', '.github']);
+const skipDir = new Set(['content', 'node_modules', 'tests', 'tools', '_site', '.git', '.github', 'archive']);
 const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'version-archive.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', '.gitignore', '.nojekyll', 'oauth-worker.js']);
 /* 预缓存只放"首屏与小体积"文件：大件（wiki 正文、音频编解码器、osu 模式大图、分享图）
    留给运行时缓存，第一次用到才下载，SW 安装时不再一次拉 4MB。 */
@@ -258,7 +261,7 @@ const BUNDLED = /^\.\/js\/(app\/(ui\/)?(achievements|effects|site-nav|oauth|save
 /* 已并进 css/app.css：这三份不再单独预缓存（线上仍留着当兜底，个别页面万一漏改也能跑） */
 const MERGED_CSS = /^\.\/css\/(style|fonts|icons)\.css$/;
 /* critical.css 是内联用的源，页面不直接请求它，别塞进预缓存 */
-const SKIP_CRIT = /^\.\/css\/critical\.css$/;
+const SKIP_CRIT = /^\.\/css\/critical(-blog)?\.css$/;
 const LAZY_MIN = 100 * 1024;
 const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
 /* 不进预缓存：分享图（只给爬虫看）、用户上传的原件（按需加载）、构建脚本用的清单 */
@@ -328,7 +331,7 @@ if (!fs.existsSync(path.join(ROOT, recentRel)) || rd(recentRel) !== recentStr) {
 const PRELOAD_GROUPS = {
   osu: [/^\.\/html\/osu\//, /^\.\/css\/osu\.css$/, /^\.\/js\/osu\//, /^\.\/js\/mobile-landscape\.js$/, /^\.\/img\/osu\//, /^\.\/js\/vendor\/jszip\.min\.js$/],
   gamehub: [/^\.\/html\/gamehub\//, /^\.\/css\/gamehub(?:-lab)?\.css$/, /^\.\/js\/gamehub\//],
-  celeste: [/^\.\/html\/celeste\//, /^\.\/css\/celeste\.css$/, /^\.\/js\/celeste\//],
+  madeline: [/^\.\/html\/celeste\/madeline\.(?:html|js)$/],
   tools: [/^\.\/html\/tools\//, /^\.\/css\/tools\//, /^\.\/css\/tools\.css$/, /^\.\/js\/tools\//, /^\.\/js\/vendor\/(?:jszip|lame)\.min\.js$/],
   glyph: [/^\.\/html\/glyph\//],
   photos: [/^\.\/html\/photos\//, /^\.\/css\/photos\.css$/, /^\.\/js\/photos\.js$/, /^\.\/img\/photos\//],

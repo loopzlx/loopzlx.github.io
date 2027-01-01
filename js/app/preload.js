@@ -10,7 +10,7 @@
   var MODULES = [
     { id: 'osu', zh: 'osu! 音游', en: 'osu!' },
     { id: 'gamehub', zh: 'GameHub 游戏中心', en: 'GameHub' },
-    { id: 'celeste', zh: 'Celeste 桌面 / 关卡', en: 'Celeste' },
+    { id: 'madeline', zh: 'MADELINE 蔚蓝移植', en: 'MADELINE' },
     { id: 'tools', zh: 'Tools 工具箱', en: 'Tools' },
     { id: 'glyph', zh: 'Glyph Engine 字符引擎', en: 'Glyph Engine' },
     { id: 'photos', zh: '照片墙', en: 'Photographs' },

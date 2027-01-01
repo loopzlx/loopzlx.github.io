@@ -253,7 +253,7 @@ body.widget-mode #stage{cursor:grab}
 #toast{background:var(--panel2)!important}
 #settings{background:color-mix(in srgb, var(--bg) 84%, transparent)!important;backdrop-filter:blur(10px)}
 #settings .shead,#settings .foot{background:var(--panel)!important}
-#dpad,#settings,.tbtn{backdrop-filter:blur(6px)}
+#settings{backdrop-filter:blur(6px)}
 .lzx-light #settings{background:color-mix(in srgb,#fff 88%,transparent)!important}
 .lzx-light #dpad,.lzx-light .tbtn{background:color-mix(in srgb,var(--bg) 90%,var(--txt))!important}
 .lzx-light #toast{background:color-mix(in srgb,var(--bg) 92%,var(--txt))!important}
@@ -264,6 +264,21 @@ body.widget-mode #stage{cursor:grab}
 .lzx-light #hint kbd{background:color-mix(in srgb,var(--bg) 92%,var(--txt))!important;border-color:color-mix(in srgb,var(--bg) 70%,var(--txt))!important}
 .lzx-brutal .btn,.lzx-brutal .srow select,.lzx-brutal #settings .stabs button{border-radius:0!important}
 .lzx-brutal .brand b,.lzx-brutal .btn{letter-spacing:.06em}
+/* 移动端手柄：跟站点 .gh-btn 同一套语言（细线 + 8px 圆角 + monospace 大写小字 + 主色点亮），
+   不再是一堆圆形按钮；玩法、位置、拖动改键全部不动 */
+#dpad{border-radius:var(--r);background:color-mix(in srgb,var(--bg) 78%,var(--txt));border-color:var(--line2)}
+#dpad i{font-size:calc(11px * var(--tsize));letter-spacing:.12em}
+#dpad .knob{border-radius:calc(var(--r) - 2px);background:color-mix(in srgb,var(--txt) 12%,transparent);border-color:var(--line2)}
+#dpad.on .knob{background:color-mix(in srgb,var(--primary,var(--txt)) 20%,transparent);border-color:var(--primary,var(--txt))}
+.tbtn{border-radius:var(--r);border-color:var(--line2);
+  background:color-mix(in srgb,var(--bg) 78%,var(--txt));
+  font-size:calc(11.5px * var(--tsize));font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.tbtn.on{background:color-mix(in srgb,var(--primary,var(--txt)) 20%,transparent);border-color:var(--primary,var(--txt))}
+.lzx-brutal #dpad,.lzx-brutal #dpad .knob,.lzx-brutal .tbtn{border-radius:0!important}
+@media (pointer:coarse){
+  /* 拇指按到就行，别做成一整块实心圆 */
+  .tbtn{box-shadow:0 1px 0 color-mix(in srgb,var(--bg) 60%,var(--txt))}
+}
 /* 手机竖屏：顶栏四个按钮会把字挤到换行，收一下间距 */
 @media (max-width:560px){
   header{gap:6px;padding:8px 10px;flex-wrap:wrap;row-gap:6px}
@@ -284,6 +299,7 @@ body.widget-mode #stage{cursor:grab}
     <button class="btn ghost" id="btnInfo">说明</button>
     <button class="btn" id="btnAssets">替换资产</button>
     <button class="btn primary" id="btnReset">重开</button>
+    <a class="btn ghost" id="btnProject" href="../projects/project-celeste.html">作品详情</a>
   </header>
   <main>
     <canvas id="stage"></canvas>
@@ -627,6 +643,7 @@ body.widget-mode #stage{cursor:grab}
   var SENT = {
     '网页挂件 · 物理移植原型': 'WEB PORT OF THE PHYSICS',
     '按键设置': 'CONTROLS', '说明': 'HELP', '替换资产': 'ASSETS', '重开': 'RESET',
+    '作品详情': 'PROJECT',
     '把 Celeste 的图集接进来': 'Plug Celeste’s atlases in',
     '无资产预览': 'Preview without assets', '空白场景（自由试手感）': 'Blank stage (free play)',
     '选择文件夹': 'Pick folder', '选择文件': 'Pick files',

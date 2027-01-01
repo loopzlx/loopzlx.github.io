@@ -1,5 +1,5 @@
 {
- "generated": "2.1.6",
+ "generated": "2.1.7",
  "modules": {
   "osu": {
    "files": [
@@ -47,29 +47,14 @@
     "js/gamehub/games/game-snake.js",
     "js/gamehub/games/game-wasm.js"
    ],
-   "bytes": 216781
+   "bytes": 218201
   },
-  "celeste": {
+  "madeline": {
    "files": [
-    "css/celeste.css",
-    "html/celeste/celeste.html",
     "html/celeste/madeline.html",
-    "html/celeste/madeline.js",
-    "js/celeste/celeste-boot.js",
-    "js/celeste/celeste-core.js",
-    "js/celeste/celeste-editor.js",
-    "js/celeste/celeste-entities.js",
-    "js/celeste/celeste-i18n.js",
-    "js/celeste/celeste-idlemoves.js",
-    "js/celeste/celeste-level-1a.js",
-    "js/celeste/celeste-level.js",
-    "js/celeste/celeste-player.js",
-    "js/celeste/celeste-render.js",
-    "js/celeste/celeste-settings.js",
-    "js/celeste/celeste-sfx.js",
-    "js/celeste/celeste-ui.js"
+    "html/celeste/madeline.js"
    ],
-   "bytes": 881961
+   "bytes": 561026
   },
   "tools": {
    "files": [
@@ -168,6 +153,7 @@
     "css/blog.css",
     "js/blog/blog-app.js",
     "js/blog/blog-comments.js",
+    "js/blog/blog-css-defer.js",
     "js/blog/blog-i18n.js",
     "js/blog/blog-theme-init.js",
     "js/blog/blog-track.js",
@@ -175,7 +161,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 405815
+   "bytes": 457168
   },
   "wiki": {
    "files": [

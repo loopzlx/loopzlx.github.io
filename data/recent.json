@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "2.1.6",
+    "version": "2.1.7",
     "line": "2.1",
     "date": "2027-01-01",
-    "note": "接 2.1.5 收尾：自检面板里那项「module:celeste 已挂载」去掉了（层都没了，留着它必报失败），控制台自检回到 12 项全 ok；成就墙断言从 22 收到 18；又把最后两个依赖老引擎的用例（34 待机招式、35 物件行为）一起停用，CI 用例从 43 减到 36",
-    "noteEn": "Finishing 2.1.5: the diag panel no longer lists 'module:celeste mounted' (the overlay is gone, so that row could only fail) and the self-check is back to 12 OK; the achievement-wall assertion drops from 22 to 18; the last two tests depending on the old engine (34 idle moves, 35 object behaviour) are retired too, taking the suite from 43 to 36 cases."
+    "note": "预取与归档：GameHub 空闲时预取 MADELINE 引擎；老引擎搬进 archive/celeste-1a 并写下线复盘；预加载组 celeste 改名 madeline；MADELINE 与作品页双向直达；博客首屏改内联 critical（省掉 90KB 阻塞 CSS）；手机手柄统一成站点语言；CI 6 片并到 5 片",
+    "noteEn": "Prefetch and archive: GameHub warms the MADELINE engine while idle; the retired engine moves to archive/celeste-1a with a post-mortem; the preload group is renamed; MADELINE and its project page link both ways; the blog inlines its own critical CSS (drops ~90KB of blocking CSS); the mobile pad matches the site language; CI goes from 6 shards to 5"
   }
 }

@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 OWN = json.load(open("/tmp/cel/grids-own.json"))  # 由 tools/dump-grids.js 生成
 ORIG = json.load(open("/tmp/cel/grid-1a.json"))
 OWN["1a-orig"] = {"cols": ORIG["cols"], "rows": ORIG["rows"], "fg": ORIG["fg"], "bg": ORIG["bg"]}
-DEST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "img", "celeste")
+DEST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "archive", "celeste-1a", "img")
 
 async def main():
     os.makedirs(DEST, exist_ok=True)

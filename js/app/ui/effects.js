@@ -1192,15 +1192,15 @@
 
     /* B 方案：语言占比 + 最近提交（全部来自真实数据，不再写死） */
     var STACK_FILES = [
-        'css/celeste.css', 'css/gamehub.css', 'css/osu.css',
-        'css/style.css', 'html/celeste/celeste.html', 'html/gamehub/gamehub.html',
+        'archive/celeste-1a/celeste.css', 'css/gamehub.css', 'css/osu.css',
+        'css/style.css', 'archive/celeste-1a/celeste.html', 'html/gamehub/gamehub.html',
         'html/home/home.html', 'html/osu/osu.html',
-        'index.html', 'js/celeste/celeste-boot.js', 'js/celeste/celeste-core.js',
-        'js/celeste/celeste-editor.js', 'js/celeste/celeste-level.js', 'js/celeste/celeste-player.js',
-        'js/celeste/celeste-render.js', 'js/celeste/celeste-settings.js', 'js/celeste/celeste-ui.js',
+        'index.html', 'archive/celeste-1a/js/celeste-boot.js', 'archive/celeste-1a/js/celeste-core.js',
+        'archive/celeste-1a/js/celeste-editor.js', 'archive/celeste-1a/js/celeste-level.js', 'archive/celeste-1a/js/celeste-player.js',
+        'archive/celeste-1a/js/celeste-render.js', 'archive/celeste-1a/js/celeste-settings.js', 'archive/celeste-1a/js/celeste-ui.js',
         'js/gamehub/games/game-2048.js', 'js/gamehub/gamehub-core.js', 'js/gamehub/gamehub-i18n.js', 'js/gamehub/game-lab-lang.js',
         'js/gamehub/games/game-minesweeper.js', 'js/gamehub/games/game-snake.js', 'js/app/ui/achievements.js',
-        'js/app/ui/audio-player.js', 'js/loaders/celeste.js', 'js/loaders/gamehub.js',
+        'js/app/ui/audio-player.js', 'js/loaders/gamehub.js',
         'js/app/main.js',
         'js/loaders/osu.js', 'js/app/savecode.js', 'js/app/ui/effects.js',
         'js/osu/osu-audio.js', 'js/osu/osu-beatmap.js', 'js/osu/osu-boot.js',
