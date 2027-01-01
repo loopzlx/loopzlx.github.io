@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v2.1.5 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v2.1.6 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/achievements.js、js/app/rum.js、js/app/oauth.js、js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js、js/app/ui/cmdk.js */
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2856,7 +2856,7 @@
         catch (e) { add('localStorage', 'fail', L('不可写（可能是隐私模式 / 配额满）', 'not writable (private mode / quota full)')); }
 
         /* 2. 模块 */
-        [['osu', window.OsuWarp], ['gamehub', window.GameHubWarp], ['celeste', window.CelesteWarp], ['achievements', window.LZXAch], ['theme', window.CyberTheme], ['player', window.CyberAudioPlayer]].forEach(function (p) {
+        [['osu', window.OsuWarp], ['gamehub', window.GameHubWarp], ['achievements', window.LZXAch], ['theme', window.CyberTheme], ['player', window.CyberAudioPlayer]].forEach(function (p) {
             add('module:' + p[0], p[1] ? 'ok' : 'fail', p[1] ? '' : L('未挂载', 'not mounted'));
         });
 
