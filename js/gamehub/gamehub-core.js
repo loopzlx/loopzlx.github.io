@@ -184,7 +184,7 @@
         'madeline': {
             name: 'MADELINE · 原版机制',
             nameEn: 'MADELINE · ORIGINAL MECHANICS',
-            url: './html/celeste/madeline.html',
+            url: './html/celeste/madeline.html?v=8.3',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
             local: true              /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
         },
         'rhythm-vocaloid': {
@@ -205,9 +205,56 @@
         if (st) st.classList.remove('is-ready');
         clearTimeout(toySlowTimer);
         var load = $('gh-toy-load');
-        if (load) load.classList.remove('is-slow');
+        if (load) { load.classList.remove('is-slow'); load.classList.remove('is-fail'); }
         GH.toy = '';
     };
+
+    /* 载入横幅的文案：本地同源页 vs 外站 toy 两套；失败后可能被 toyFail 改过，重试/就绪时要还原 */
+    function setToyCopy(local) {
+        var load = $('gh-toy-load');
+        if (!load) return;
+        var lb = load.querySelector('b'), lt = load.querySelector('.gh-toy-load-tip');
+        if (lb) lb.setAttribute('data-i18n', local ? 'toy.loadingLocal' : 'toy.loading');
+        if (lt) lt.setAttribute('data-i18n', local ? 'toy.loadingTipLocal' : 'toy.loadingTip');
+        var lh = document.querySelector('#gamehub-app .gh-toy-hint');
+        if (lh) lh.setAttribute('data-i18n', local ? 'toy.hintLocal' : 'toy.hint');
+        if (GH.i18n && GH.i18n.apply) GH.i18n.apply();
+    }
+
+    /* 载入失败：环停下、换成人话、露出重试 + 新标签，别留一片空白让人以为整站坏了。
+       同源页（madeline）可以在设 src 前 HEAD 预检，CDN 边缘 5xx / 超时都能提前抓住；
+       外站跨域拿不到状态，就靠 iframe 的 error 事件与页面自己 postMessage 兜。 */
+    function toyFail() {
+        var load = $('gh-toy-load');
+        if (!load) return;
+        load.classList.remove('is-slow');
+        load.classList.add('is-fail');
+        var lb = load.querySelector('b'), lt = load.querySelector('.gh-toy-load-tip');
+        if (lb) lb.setAttribute('data-i18n', 'toy.loadFail');
+        if (lt) lt.setAttribute('data-i18n', 'toy.loadFailTip');
+        if (GH.i18n && GH.i18n.apply) GH.i18n.apply();
+    }
+    function toyReady() {
+        var st = toyStage(), load = $('gh-toy-load');
+        if (st) st.classList.add('is-ready');
+        if (load) { load.classList.remove('is-slow'); load.classList.remove('is-fail'); }
+        clearTimeout(toySlowTimer);
+        var t = (GH.toys || {})[GH.toy];
+        setToyCopy(!!(t && t.local));                     /* 失败后再起来的，把文案还原成「正在载入」 */
+    }
+    GH.toyFail = toyFail;
+    GH.toyReady = toyReady;
+
+    /* 变电站内页面自己报「世界起来了」：iframe 的 load 只表示文档到齐，
+       真正可玩的时刻（进世界、画布起了）要靠这条消息，否则覆盖层要么关太早、要么白等。 */
+    window.addEventListener('message', function (e) {
+        if (!e || e.origin !== location.origin) return;
+        var fr = toyFrame();
+        if (!fr || e.source !== fr.contentWindow) return;
+        var d = e.data || {};
+        if (d.type === 'lzx-toy-ready') toyReady();
+        else if (d.type === 'lzx-toy-error') toyFail();
+    });
 
     GH.openToy = function (id) {
         var t = (GH.toys || {})[id];
@@ -226,26 +273,32 @@
         if (load) load.classList.remove('is-slow');
         if (loadOpen) loadOpen.href = t.url;
         /* 本地整页（madeline）不走「拉 B 站资源」那句：换成站点自己的加载文案 */
-        if (load) {
-            var lb = load.querySelector('b'), lt = load.querySelector('.gh-toy-load-tip');
-            if (lb) lb.setAttribute('data-i18n', t.local ? 'toy.loadingLocal' : 'toy.loading');
-            if (lt) lt.setAttribute('data-i18n', t.local ? 'toy.loadingTipLocal' : 'toy.loadingTip');
-            var lh = document.querySelector('#gamehub-app .gh-toy-hint');
-            if (lh) lh.setAttribute('data-i18n', t.local ? 'toy.hintLocal' : 'toy.hint');
-            if (GH.i18n && GH.i18n.apply) GH.i18n.apply();
-        }
+        if (load) setToyCopy(!!t.local);
         if (f) {
             f.onload = function () {
                 if (st) st.classList.add('is-ready');
-                if (load) load.classList.remove('is-slow');
+                if (load) { load.classList.remove('is-slow'); load.classList.remove('is-fail'); }
+                clearTimeout(toySlowTimer);
             };
-            f.src = t.url;                                          /* 不加 ?v=：外站地址原样使用 */
+            f.onerror = function () { if (GH.toy === id) toyFail(); };
+            if (t.local) {
+                /* 同源页先 HEAD 预检：CDN 边缘偶发 4s 超时返回 5xx 时，直接给重试比留白好 */
+                var probe = fetch(t.url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+                    return r && r.ok ? t.url : null;
+                }).catch(function () { return null; });
+                probe.then(function (ok) {
+                    if (GH.toy !== id) return;                       /* 预检期间已经切走了 */
+                    if (ok) f.src = ok; else toyFail();
+                });
+            } else {
+                f.src = t.url;                                          /* 不加 ?v=：外站地址原样使用 */
+            }
         }
-        /* 8 秒还没出来，就把「在新标签打开」露出来，别让人干等 */
+        /* 本地同源页正常一两秒就出来，3 秒没动静就算慢；外站要拉 B 站资源，给 8 秒 */
         clearTimeout(toySlowTimer);
         toySlowTimer = setTimeout(function () {
-            if (GH.view === 'toy' && load) load.classList.add('is-slow');
-        }, 8000);
+            if (GH.view === 'toy' && load && !load.classList.contains('is-fail')) load.classList.add('is-slow');
+        }, t.local ? 3000 : 8000);
         GH.show('toy');
         GH.log('TOY · ' + id);
     };
@@ -256,7 +309,12 @@
         if (!t || !f) return;
         if (st) st.classList.remove('is-ready');
         var load = $('gh-toy-load');
-        if (load) load.classList.remove('is-slow');
+        if (load) { load.classList.remove('is-slow'); load.classList.remove('is-fail'); }
+        setToyCopy(!!t.local);                            /* 重试：把失败文案换回「正在载入」再拉一次 */
+        clearTimeout(toySlowTimer);
+        toySlowTimer = setTimeout(function () {
+            if (GH.view === 'toy' && load && !load.classList.contains('is-fail')) load.classList.add('is-slow');
+        }, t.local ? 3000 : 8000);
         f.src = 'about:blank';
         setTimeout(function () { f.src = t.url; }, 80);
         GH.log('TOY · reload');
@@ -361,6 +419,7 @@
             if (id === 'gh-lang') { if (GH.i18n) GH.i18n.toggle(); return; }
             if (id === 'gh-toy-back') { GH.show('hub'); return; }
             if (id === 'gh-toy-reload') { GH.reloadToy(); return; }
+            if (id === 'gh-toy-load-retry') { GH.reloadToy(); return; }
             if (id === 'gh-toy-full') { GH.toyFullscreen(); return; }
             if (id === 'gh-toy-unlock') { toggleUnlock(true); return; }
             if (id === 'gh-unlock-x') { toggleUnlock(false); return; }

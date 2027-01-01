@@ -1,7 +1,7 @@
 {
  "name": "loopzlx-site",
  "private": true,
- "version": "8.2.2",
+ "version": "8.3.0",
  "description": "LOOPZLX cyber portfolio（纯静态站）。版本号以 version.json 为准。",
  "scripts": {
   "build:css": "node tools/build-tailwind.mjs",
@@ -25,6 +25,7 @@
   "build:cmdk": "node tools/build-cmdk.mjs",
   "build:bundles": "node tools/build-bundles.mjs",
   "release": "node tools/release.mjs",
+  "ship": "node tools/ship.mjs",
   "test:theme": "python3 tests/31-theme-matrix.py",
   "check:a11y": "python3 tools/a11y-audit.py",
   "check:perf": "python3 tools/perf-audit.py",

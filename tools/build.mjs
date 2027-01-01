@@ -57,6 +57,8 @@ patch('index.html', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 patch('js/app/boot-load.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 patch('js/loaders/osu.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 patch('js/loaders/gamehub.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
+/* GameHub 里 madeline 那页的地址也带版本串：它是 555KB 的单页，改了不换串就等于没改 */
+patch('js/gamehub/gamehub-core.js', (s) => s.replace(/madeline\.html\?v=[\w.-]+/g, 'madeline.html?v=' + VERSION));
 patch('js/loaders/tools.js', (s) => s.replace(/\?v=[\w.-]+/g, '?v=' + VERSION));
 /* 三个单文件工具页里引用的共享脚本（双语层 + 主题皮肤）也要跟着换串，否则一直吃旧缓存 */
 for (const f of ['html/tools/math.html', 'html/tools/ca.html', 'html/tools/decompiler.html']) {

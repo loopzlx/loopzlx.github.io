@@ -1,27 +1,27 @@
 {
-  "version": "27w53t",
-  "line": "8.2",
+  "version": "8.3",
+  "line": "8.3",
   "items": [
     {
-      "version": "27w53t",
-      "line": "8.2",
+      "version": "8.3",
+      "line": "8.3",
       "date": "2027-01-01",
-      "note": "加载动画真的锁住了：之前 boot-load.js 在 head 里跑，那时 body 还没建出来，锁滚动那段直接空跑返回（线上实测加载中 body 无样式、滚轮能滚到 1011px）。现在等 body 就绪再上锁，同时给 lzx-booting 补 touch-action:none 与 body 的 overflow 兜底，加载期拖拽/滚轮一律不动，进站后位置不跳",
-      "noteEn": "The landing loader actually locks now: boot-load.js runs in head, where body does not exist yet, so the scroll lock silently returned early (measured live: no body style, wheel scrolled to 1011px mid-load). It now waits for body, and lzx-booting also gets touch-action:none plus a body overflow guard, so drags and wheel do nothing while loading and the page does not jump on entry"
+      "note": "把「发版这事本身」做可靠，然后把 27w53 这一串快照收成一个里程碑：①新增 npm run ship，把构建→关键CSS→升版本→发布包自检→推送固化成一条命令（顺序错会悄悄发坏包，之前 index.html 的 ?v=0.0.0 就是单跑 build-index 留下的）②构建体检新增缓存串断言：入口页与 madeline 地址的 ?v= 必须等于 version.json，且不许出现 0.0.0 ③新增 tests/38-boot-lock 回归：慢网下在加载动画上拖拽/滚轮必须一动不动、解锁后不留 fixed（这个 bug 当时 37 个用例全绿也没抓到）④GameHub 的 MADELINE 加了失败兜底：同源页先 HEAD 预检，边缘 5xx 不再是黑板，环停下给一句人话 + 重试，3 秒慢提示、页面自己 postMessage 报就绪/出错，地址也带版本串不再吃旧缓存；新增 tests/39-toy-fallback ⑤madeline 页自身：竖屏提示横屏、脚本异常上报宿主、6 秒没进世界就报警 ⑥本批 17 条快照并入版本归档，更新日志回到可读状态",
+      "noteEn": "Making the release process itself reliable, and folding the 27w53 snapshots into one milestone: (1) npm run ship now runs build → critical CSS → version bump → package self-check → push in one command, because a wrong order ships a broken build silently (the ?v=0.0.0 in index.html came from running build-index alone). (2) The build check now asserts every ?v= on the entry pages and on the madeline address equals version.json and is never 0.0.0. (3) New tests/38-boot-lock: under a slow network, dragging or wheeling on the landing animation must not move the page, and no fixed body may be left behind — the original bug shipped with all 37 tests green. (4) MADELINE inside GameHub gets a real failure path: same-origin HEAD probe, so an edge 5xx is no longer a black board; the ring stops, says what happened and offers RETRY, a 3s slow hint, the page posts ready/error to its host, and its address carries a version string. New tests/39-toy-fallback covers it. (5) The madeline page itself: a rotate-for-more-room hint in portrait, script errors reported to the host, and a 6s alarm if the world never starts. (6) The 17 snapshots from this batch move into the version archive so the changelog reads again."
     },
     {
-      "version": "27w53s",
+      "version": "27w53c",
       "line": "8.2",
-      "date": "2027-01-01",
-      "note": "补上一版漏掉的对比度：Wiki 里那批小字/徽章/下载按钮在深底上只有 3.6–1.9，全部提到 4.5 以上（灰阶不动、只调明暗），六个主题的无障碍体检 0 问题",
-      "noteEn": "Fixes the contrast the previous release missed: the small labels, badges and download buttons on Wiki sat at 3.6–1.9 against the dark base; all raised above 4.5 by adjusting lightness only, and the audit is clean across all six themes"
+      "date": "2026-12-31",
+      "note": "蔚蓝换成 up主 madeline 复刻那套机制：待机招式库（原版 IdleMoves 17 种 · 导演按地形挑，闲着自己耍、一碰键交还）+ 新的合成音效引擎（振荡器与噪声现场合成，跳/墙跳/冲刺/落地/死亡/重生/抓墙/爬跳/羽毛/梦境/入水/草莓/水晶/弹簧/通关全覆盖，音量与开关进设置）；冲刺方向与移动拆成两条线，蹲冲与斜冲按招式走；顺手修掉落地与冲刺双响、死亡无声",
+      "noteEn": "Celeste now runs on the madeline-replica mechanics: the original 17 IdleMoves with a terrain-aware director (it goofs around when you idle and hands control back on any key), plus a new synthesised sound engine (oscillators and noise, covering jump / wall jump / dash / land / death / respawn / grab / climb hop / feather / dream / water / berry / crystal / spring / clear, with volume and toggle in settings). Dash aim is now separate from movement so crouch-dash and diagonals follow the move script; landing and dash no longer double-fire and death is audible again."
     },
     {
-      "version": "27w53r",
+      "version": "27w53b",
       "line": "8.2",
-      "date": "2027-01-01",
-      "note": "三件事：①首页加载期真锁滚动（body fixed + 手势拦截，iOS 也拦得住，进站后还原；原来只靠 html overflow:hidden，iOS 上滑得动）②MADELINE 在 GameHub 里不再显示「正在把 B 站的游戏拉进来」，它本来就是本站同源页面，换成「正在载入 MADELINE / 一两秒就出来」，B 站那两张卡文案不动 ③Celeste Wiki 换成本人仓库 github-repo-editor 那套 CSS：纯黑白灰变量、1px 细线、6/8px 圆角、零阴影零渐变，代码与数字走等宽字体，去掉表格斑马纹与侧栏条目边框，深浅两套都补齐",
-      "noteEn": "Three fixes: (1) the landing loader really locks scrolling now — body fixed plus gesture blocking, which iOS cannot sneak past, restored on entry; html overflow:hidden alone was not enough there. (2) MADELINE no longer claims to be pulling the Bilibili game in — it is a same-origin page, so it says Loading MADELINE, up in a second or two; the two Bilibili cards keep their old copy. (3) Celeste Wiki now uses the CSS from loopzlx/github-repo-editor: pure greyscale variables, 1px hairlines, 6/8px radii, no shadows or gradients, monospace for code and figures, no table zebra and no per-item sidebar borders, in both light and dark"
+      "date": "2026-12-31",
+      "note": "三个工具页引用的共享样式脚本（主题皮肤 / 双语层）之前停在 26w53w，改版后浏览器一直吃旧缓存，现在纳入发版统一换串",
+      "noteEn": "The shared script behind the three Tools pages (theme skin + bilingual layer) was stuck at 26w53w, so browsers kept serving a stale cached copy; it is now versioned by the release itself."
     }
   ]
 }

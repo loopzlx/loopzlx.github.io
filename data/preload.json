@@ -1,5 +1,5 @@
 {
- "generated": "27w53t",
+ "generated": "8.3",
  "modules": {
   "osu": {
    "files": [
@@ -47,7 +47,7 @@
     "js/gamehub/games/game-snake.js",
     "js/gamehub/games/game-wasm.js"
    ],
-   "bytes": 212680
+   "bytes": 217452
   },
   "celeste": {
    "files": [
@@ -68,7 +68,7 @@
     "js/celeste/celeste-sfx.js",
     "js/celeste/celeste-ui.js"
    ],
-   "bytes": 878116
+   "bytes": 881586
   },
   "tools": {
    "files": [
@@ -112,7 +112,7 @@
     "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 1288965
+   "bytes": 1288956
   },
   "glyph": {
    "files": [

@@ -38,6 +38,27 @@ for (const [k, v] of [['site', cfg.site], ['comments.oauth.origin', cfg.comments
   if (v && new URL(v).origin !== ORIGIN) errs.push(`blog/data/config.json: ${k}=${v} 与 siteUrl 不一致（运行 node tools/build.mjs）`);
 }
 
+/* ---- 缓存串一致性：入口页里的 ?v= 必须就是 version.json 的版本，且不许留 0.0.0 占位 ----
+   坑在哪：index.html 由 tools/build-index.mjs 生成，占位写的是 ?v=0.0.0，靠随后跑 build.mjs 统一替换。
+   谁单独跑一次 build-index.mjs（或中途改坏顺序），线上就把启动脚本钉死在 ?v=0.0.0 ——
+   那串永远不变、浏览器永远吃旧缓存，boot-load.js 的修复根本送不到用户手里（27w53r 就是栽在这）。
+   版本不一致同理：页面引用旧串 = 用户拿到旧的 JS/CSS。 */
+const VER = JSON.parse(rd('version.json')).version;
+for (const f of ['index.html', 'load.html']) {
+  const s = rd(f);
+  const vs = [...s.matchAll(/\?v=([\w.-]+)/g)].map((m) => m[1]);
+  if (!vs.length) errs.push(`${f}: 没有任何 ?v= 缓存串（入口页应该带版本号）`);
+  const bad = [...new Set(vs.filter((v) => v !== VER))];
+  if (bad.length) errs.push(`${f}: 缓存串与 version.json(${VER}) 不一致 → ${bad.join(', ')}（先跑完整的 npm run build）`);
+}
+/* GameHub 里 madeline 的地址串同理：它是 555KB 单页，串不换用户就一直在用旧页面 */
+{
+  const gh = rd('js/gamehub/gamehub-core.js');
+  const m = /madeline\.html\?v=([\w.-]+)/.exec(gh);
+  if (!m) errs.push('js/gamehub/gamehub-core.js: madeline 的地址没带 ?v= 版本串');
+  else if (m[1] !== VER) errs.push(`js/gamehub/gamehub-core.js: madeline ?v=${m[1]} 与 version.json(${VER}) 不一致（先跑 npm run build）`);
+}
+
 /* ---- 性能预算：包体积 gzip / Service Worker 预缓存总量（超了直接失败，防止悄悄变胖） ---- */
 const BUDGETS = [
   /* core 是首屏门禁，卡得比原来紧（96→80）：cmdk / oauth 已经挪到 deferred，别再把首帧用不到的东西塞回来。

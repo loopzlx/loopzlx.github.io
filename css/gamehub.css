@@ -521,6 +521,16 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 .gh-toy-load-open { display: none; margin-top: 2px; height: 30px; font-size: 10.5px; letter-spacing: 0.04em; }
 .gh-toy-load.is-slow .gh-toy-load-open { display: inline-flex; }
 .gh-toy-load.is-slow .gh-toy-ring i { animation-duration: 1.5s; }
+/* 载入失败（同源页 HEAD 预检没过 / iframe 报错）：环停下来、给一句人话和重试，别留一片空白让人以为站坏了 */
+.gh-toy-load-retry { display: none; margin-top: 2px; height: 30px; font-size: 10.5px; letter-spacing: 0.04em; }
+.gh-toy-load.is-fail .gh-toy-load-retry { display: inline-flex; }
+.gh-toy-load.is-fail .gh-toy-load-open { display: inline-flex; }
+.gh-toy-load.is-fail .gh-toy-ring i {
+  animation: none;
+  border-top-color: color-mix(in srgb, var(--text-main, #fff) 26%, transparent);
+  border-right-color: transparent;
+}
+.gh-toy-load.is-fail .gh-toy-ring::before { border-color: color-mix(in srgb, var(--text-main, #fff) 18%, transparent); }
 
 /* ---- Toy 解锁说明弹层 ---- */
 .gh-btn-unlock { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 42%, transparent); }

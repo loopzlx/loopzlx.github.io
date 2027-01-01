@@ -1,6 +1,125 @@
 {
   "changelog": [
     {
+      "version": "27w53t",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "加载动画真的锁住了：之前 boot-load.js 在 head 里跑，那时 body 还没建出来，锁滚动那段直接空跑返回（线上实测加载中 body 无样式、滚轮能滚到 1011px）。现在等 body 就绪再上锁，同时给 lzx-booting 补 touch-action:none 与 body 的 overflow 兜底，加载期拖拽/滚轮一律不动，进站后位置不跳",
+      "noteEn": "The landing loader actually locks now: boot-load.js runs in head, where body does not exist yet, so the scroll lock silently returned early (measured live: no body style, wheel scrolled to 1011px mid-load). It now waits for body, and lzx-booting also gets touch-action:none plus a body overflow guard, so drags and wheel do nothing while loading and the page does not jump on entry"
+    },
+    {
+      "version": "27w53s",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "补上一版漏掉的对比度：Wiki 里那批小字/徽章/下载按钮在深底上只有 3.6–1.9，全部提到 4.5 以上（灰阶不动、只调明暗），六个主题的无障碍体检 0 问题",
+      "noteEn": "Fixes the contrast the previous release missed: the small labels, badges and download buttons on Wiki sat at 3.6–1.9 against the dark base; all raised above 4.5 by adjusting lightness only, and the audit is clean across all six themes"
+    },
+    {
+      "version": "27w53r",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "三件事：①首页加载期真锁滚动（body fixed + 手势拦截，iOS 也拦得住，进站后还原；原来只靠 html overflow:hidden，iOS 上滑得动）②MADELINE 在 GameHub 里不再显示「正在把 B 站的游戏拉进来」，它本来就是本站同源页面，换成「正在载入 MADELINE / 一两秒就出来」，B 站那两张卡文案不动 ③Celeste Wiki 换成本人仓库 github-repo-editor 那套 CSS：纯黑白灰变量、1px 细线、6/8px 圆角、零阴影零渐变，代码与数字走等宽字体，去掉表格斑马纹与侧栏条目边框，深浅两套都补齐",
+      "noteEn": "Three fixes: (1) the landing loader really locks scrolling now — body fixed plus gesture blocking, which iOS cannot sneak past, restored on entry; html overflow:hidden alone was not enough there. (2) MADELINE no longer claims to be pulling the Bilibili game in — it is a same-origin page, so it says Loading MADELINE, up in a second or two; the two Bilibili cards keep their old copy. (3) Celeste Wiki now uses the CSS from loopzlx/github-repo-editor: pure greyscale variables, 1px hairlines, 6/8px radii, no shadows or gradients, monospace for code and figures, no table zebra and no per-item sidebar borders, in both light and dark"
+    },
+    {
+      "version": "27w53q",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页面锁 60 帧：物理本来就走固定 1/60 步，但高刷屏让 rAF 一秒画 110+ 次（截图里的 116fps）；现在绘制节流到每 16.67ms 一帧，60/120/144/240Hz 实测都稳定 60fps、游戏时间与 60Hz 一致，HUD 的 fps 也改成按真实时间算（原来会把节流后的帧率算成两倍）",
+      "noteEn": "MADELINE is now frame-locked to 60: physics already ran on a fixed 1/60 step, but high-refresh displays let rAF paint 110+ times a second (the 116fps in your screenshot). Drawing is throttled to one frame per 16.67ms, measured at a steady 60fps on 60/120/144/240Hz with game time matching the 60Hz run, and the HUD fps counter now uses real elapsed time instead of over-reporting"
+    },
+    {
+      "version": "27w53p",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 角色改回原版无资产剪影：红圆柱剪影 + IdleMoves 待机招式默认打开（空闲时自己耍），我画的像素小人整套撤掉，HUD 无资产时写回「剪影模式」",
+      "noteEn": "MADELINE goes back to the project's own assetless silhouette: the red capsule figure plus the IdleMoves idle director on by default, the pixel sprite is removed entirely, and the HUD says silhouette again"
+    },
+    {
+      "version": "27w53o",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 角色上了帧动画：跑动迈步交替、站立呼吸眨眼、起跳蜷腿、下落分腿、冲刺收腿",
+      "noteEn": "MADELINE character gets frame animation: alternating steps, breathing and blinking, tucked legs on jump, spread on fall, pulled in on dash"
+    },
+    {
+      "version": "27w53n",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页的角色有了真正的帧动画（madeline-master 那份 zip 里只有 index.html 和测试脚本、没有角色图集，所以按它那套帧名的状态自己画帧）：跑起来两条腿交替迈步、站久了整格呼吸还会眨眼、起跳蜷腿、下落伸腿分叉、冲刺收腿、蹲下换矮帧，像素严格贴在 0.5 网格上（亚像素不画，免得糊）；想换成原版 sprite 就点右上「替换资产」导入带图集的包，会自动切到真帧",
+      "noteEn": "The MADELINE character finally animates: the madeline-master zip ships index.html and tests only — no character atlas — so frames are drawn per state, the way its frame names are organised. Running alternates the two legs, standing breathes a whole pixel and blinks, jumping tucks the legs, falling spreads them, dashing pulls them in, ducking swaps to the short frame. Pixels snap strictly to the half-pixel grid so nothing blurs. To use the real sprites, hit ASSETS and import a bundle that carries the atlas and it switches to true frames."
+    },
+    {
+      "version": "27w53m",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页的角色退回 CELESTE 页那套像素小人：16×22 像素图（红毛衣/蓝裤/背包）+ 像素马尾逐点画，一格 0.5 像素正好铺满 8×11 判定框，冲刺有淡蓝晶体光晕、蹲下换矮帧；浅色主题补一圈淡描边免得糊在白底上",
+      "noteEn": "The MADELINE character is back to the pixel sprite from the CELESTE page: a 16×22 pixel sheet (red sweater, blue jeans, backpack) with a pixel-by-pixel ponytail, half-pixel cells covering the 8×11 hitbox, a pale blue crystal glow on dash and a short frame when ducking; light themes get a faint outline so it does not dissolve into white"
+    },
+    {
+      "version": "27w53l",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页删掉整套 1A 关卡：不再载房间数据、不再有 38 间房和紫砖地图，打开就是一个空白场景（只有地面），角色动画回到原来网站上的那套程序化跑跳（红毛衣蓝发、头发跟着速度飘），按钮改成「空白场景（自由试手感）」",
+      "noteEn": "The whole 1A map is gone from MADELINE: no room data, no 38 rooms of purple bricks. The page now opens on a blank stage with just the ground, and the character is back to the site's original procedural animation (red sweater, blue hair that trails with speed). The button now says Blank stage (free play)"
+    },
+    {
+      "version": "27w53k",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页的 1A 换成原版那套紫：深紫砖块 + 亮紫描边 + 白刺 + 紫黑底，不再是极简灰砖；浅色主题（Swiss/Brutal 等）自动换成中性灰阶，不跟白底打架",
+      "noteEn": "The 1A in MADELINE now uses the original palette — deep purple bricks, bright purple edges, white spikes and a purple-black ground instead of the grey bricks; light themes fall back to neutral greys so it does not fight a white page"
+    },
+    {
+      "version": "27w53j",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页（原版物理那套）不再停在文件窗口沙盒：打开就直接进完整 1A，38 间房一路打下去，越出房间边框自动切下一间；地形按站点极简砖块画（跟六套主题走），没有原版图集也能看到一排排尖刺、21 颗草莓按房间摆、草莓总数跨房不归零",
+      "noteEn": "The MADELINE page no longer opens on the file-window sandbox: it drops you straight into the full 1A and you can play all 38 rooms, walking off a room edge carries you into the next one. Terrain is drawn as plain site-themed bricks, spikes show up even without the original atlases, and the 21 strawberries sit in their real rooms with a cross-room total"
+    },
+    {
+      "version": "27w53i",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "蔚蓝默认直接进原版完整 1A：38 房间逐房加载，关卡列表里它排第一并标「原版」",
+      "noteEn": "Celeste now opens straight into the full original 1A (38 rooms, loaded one at a time); it sits first in the level list and is tagged original"
+    },
+    {
+      "version": "27w53h",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 画布控件与载入面板跟主题走；完整 1A 改成 38 房间逐房加载（原版形态）",
+      "noteEn": "MADELINE canvas widgets and loading panel follow the site theme; full 1A now loads room-by-room (38 rooms, original behaviour)"
+    },
+    {
+      "version": "27w53g",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "蔚蓝三件事：MADELINE 页不再只是整页照搬——配色跟着站点六套主题走、中英双语（顶栏/面板/HUD/按键提示一起翻）、没导入原版图集时也有真人动作（程序化角色会跑会跳会冲刺会爬墙，发色跟冲刺数变），不再只是一块色块；1A 换成完整地图，38 个原版房间按原始坐标拼成 525×424 格（4200×3392px），21 颗草莓、189 处尖刺、77 块单向板、4 个检查点、24 座拉链平台、15 块碎裂块，终点在 lvl_end；草莓 HUD 总数跟着关卡走，不再写死 /3",
+      "noteEn": "Three things for Celeste: the MADELINE page is no longer just a lift — its colours follow the site's six themes, its header/panels/HUD/key hints switch to English with the site language, and it shows a real character even when no original atlases are imported (a procedural Madeline that runs, jumps, dashes and climbs, with hair colour tracking your dashes) instead of one flat blob; 1A is now the complete map, all 38 original rooms stitched at their true coordinates into 525×424 tiles (4200×3392px) with 21 strawberries, 189 spike strips, 77 jump-thrus, 4 checkpoints, 24 zip movers and 15 crumble blocks, ending in lvl_end; the strawberry HUD reads its total from the level instead of a hard-coded /3"
+    },
+    {
+      "version": "27w53f",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "修回归 flaky：34-celeste-idle 的「会换招」不再靠现场等 10 秒（CI 四并发掉帧时只演得一招就误判），改成直接连选 10 次、断言出现的招式 ≥3 种且相邻不重复，断言更硬也快 10 秒",
+      "noteEn": "De-flake the regression: 34-celeste-idle no longer waits 10 seconds in real time for an idle-move change (under 4-way CI load it could only show one move and misjudge). It now drives the chooser 10 times and asserts at least 3 distinct moves with no repeat back-to-back — stricter and 10s faster."
+    },
+    {
+      "version": "27w53e",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "新增 MADELINE 整页照搬版：GameHub 多一张卡（CELESTE 卡隔壁），点开就是 madeline 复刻原样的 480×270 桌面场景——26 类物件、17 种 IdleMoves、辅助/异变面板、图集与 FMOD bank 导入全都在，代码一字未改，只在文件头加了来源注释；原版素材仍走它自带的本地导入（存 IndexedDB，不上传、不进仓库），这份 524KB 页面不进预缓存，打开才按需拉，双击卡与全屏、新标签入口跟 B 站 toy 一致",
+      "noteEn": "Added MADELINE as a full-page lift: a new GameHub card next to CELESTE opens the madeline replica exactly as it is — 480×270 desktop stage, 26 object types, all 17 IdleMoves, the assist/variants panel, atlas and FMOD bank import — not one line of code changed, only a provenance comment at the top. Original assets still go through its own local import (stored in IndexedDB, never uploaded, never in the repo), and the 524KB page stays out of the precache, fetched only when opened. Reload, fullscreen and new-tab behave like the Bilibili toy cards."
+    },
+    {
+      "version": "27w53d",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "蔚蓝机制补第二批：玩家侧接上被弹飞（ExplodeLaunch / LaunchUpdate，280 速度、向上补到 -150、掉到 220 以下交还控制）与冲刺回弹（Rebound，撞推不动的面飞回来）；新增三件机关——弹球（命中弹飞、0.6s 冷却）、云（踩顶弹起 -200 不吃冲刺，粉云弹一次消失 2.5s 后回来）、碎裂块（站 0.6s 塌、2s 复位，塌着不挡人），三件都带合成音效，机制演示关里各摆一处",
+      "noteEn": "Celeste mechanics batch 2: the player now knows how to be launched (ExplodeLaunch / LaunchUpdate — 280 speed, snapped to -150 upward, control back under 220) and how to rebound off un-pushable faces; three new objects land too — bumper (launches you, 0.6s cooldown), cloud (bounce -200 without eating a dash, pink variant vanishes for 2.5s), and crumble blocks (shake for 0.6s, fall, come back after 2s). All three have synthesised sounds and sit in the mechanism lab."
+    },
+    {
       "version": "26w53s",
       "line": "8.2",
       "date": "2026-12-31",
