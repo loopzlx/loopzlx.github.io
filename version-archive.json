@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53r",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "首屏关键 CSS 内联：首页只内联实际用到的规则子集（css/critical.css，8 主题+4 种面板交互态采集），app.css/tailwind 退成 preload 在首帧后补齐，首屏不用等那 71KB 往返；critical 由 npm run build:critical 本地生成",
+      "noteEn": "Inline critical CSS on the landing page: only the rules the home page actually uses are inlined (css/critical.css, sampled across 8 themes and 4 open-overlay states); app.css and tailwind become preloads applied right after first paint, so the landing page no longer waits on that 71KB round-trip. Regenerate with npm run build:critical"
+    },
+    {
       "version": "26w53q",
       "line": "8.2",
       "date": "2026-12-31",

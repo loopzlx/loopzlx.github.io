@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53r",
+    "version": "27w53s",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "三件事：①首页加载期真锁滚动（body fixed + 手势拦截，iOS 也拦得住，进站后还原；原来只靠 html overflow:hidden，iOS 上滑得动）②MADELINE 在 GameHub 里不再显示「正在把 B 站的游戏拉进来」，它本来就是本站同源页面，换成「正在载入 MADELINE / 一两秒就出来」，B 站那两张卡文案不动 ③Celeste Wiki 换成本人仓库 github-repo-editor 那套 CSS：纯黑白灰变量、1px 细线、6/8px 圆角、零阴影零渐变，代码与数字走等宽字体，去掉表格斑马纹与侧栏条目边框，深浅两套都补齐",
-    "noteEn": "Three fixes: (1) the landing loader really locks scrolling now — body fixed plus gesture blocking, which iOS cannot sneak past, restored on entry; html overflow:hidden alone was not enough there. (2) MADELINE no longer claims to be pulling the Bilibili game in — it is a same-origin page, so it says Loading MADELINE, up in a second or two; the two Bilibili cards keep their old copy. (3) Celeste Wiki now uses the CSS from loopzlx/github-repo-editor: pure greyscale variables, 1px hairlines, 6/8px radii, no shadows or gradients, monospace for code and figures, no table zebra and no per-item sidebar borders, in both light and dark"
+    "note": "补上一版漏掉的对比度：Wiki 里那批小字/徽章/下载按钮在深底上只有 3.6–1.9，全部提到 4.5 以上（灰阶不动、只调明暗），六个主题的无障碍体检 0 问题",
+    "noteEn": "Fixes the contrast the previous release missed: the small labels, badges and download buttons on Wiki sat at 3.6–1.9 against the dark base; all raised above 4.5 by adjusting lightness only, and the audit is clean across all six themes"
   }
 }

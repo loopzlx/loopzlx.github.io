@@ -1,5 +1,5 @@
 {
- "generated": "27w53r",
+ "generated": "27w53s",
  "modules": {
   "osu": {
    "files": [
@@ -183,7 +183,7 @@
     "html/wiki/playersrc.txt",
     "html/wiki/wiki.html"
    ],
-   "bytes": 623284
+   "bytes": 623472
   },
   "about": {
    "files": [
