@@ -70,6 +70,8 @@ patch('js/gamehub/gamehub-core.js', (s) => s.replace(/madeline\.html\?v=[\w.-]+/
   if (fs.existsSync(mdJs)) {
     const h = crypto.createHash('sha256').update(fs.readFileSync(mdJs)).digest('hex').slice(0, 10);
     patch('html/celeste/madeline.html', (s) => s.replace(/madeline\.js\?v=[\w.-]+/g, 'madeline.js?v=' + h));
+    /* 预取地址必须与页面里真正的引擎地址一致，否则会多下一份 496KB */
+    patch('js/gamehub/gamehub-core.js', (s) => s.replace(/madeline\.js\?v=[\w.-]+/g, 'madeline.js?v=' + h));
   } else {
     console.warn('⚠ html/celeste/madeline.js 不存在：madeline.html 会拉不到引擎');
   }

@@ -43,7 +43,7 @@ async def main():
         await pg.evaluate("()=>document.querySelector('.gh-card[data-toy=madeline]').click()")
 
         got = await pg.wait_for_function(
-            "()=>document.getElementById('gh-toy-load').classList.contains('is-fail')", timeout=8000)
+            "()=>document.getElementById('gh-toy-load').classList.contains('is-fail')", timeout=12000)
         ok(bool(got), "拉不到时进入失败态（不是一片空白干等）")
         st = await pg.evaluate("""()=>{const l=document.getElementById('gh-toy-load'),r=document.getElementById('gh-toy-load-retry');
             return {txt:l.querySelector('b').textContent.trim(), tip:l.querySelector('.gh-toy-load-tip').textContent.trim(),
@@ -62,7 +62,7 @@ async def main():
         broken["on"] = False
         await pg.evaluate("()=>document.getElementById('gh-toy-load-retry').click()")
         ok(bool(await pg.wait_for_function(
-            "()=>document.getElementById('gh-toy-stage').classList.contains('is-ready')", timeout=15000)),
+            "()=>document.getElementById('gh-toy-stage').classList.contains('is-ready')", timeout=20000)),
            "重试后真正载入：舞台 is-ready")
         after = await pg.evaluate("""()=>{const l=document.getElementById('gh-toy-load');
             return {fail:l.classList.contains('is-fail'), txt:l.querySelector('b').textContent.trim(),

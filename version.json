@@ -1,7 +1,14 @@
 {
-  "version": "2.1.7",
+  "version": "2.1.8",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "2.1.8",
+      "line": "2.1",
+      "date": "2027-01-01",
+      "note": "修 GameHub 打开 MADELINE 的时序：HEAD 预检不再挡在 iframe 前面（慢网下白等几十秒）、预取地址改成和页面同一个引擎哈希（不然会多下一份 496KB）、预取降为低优先级；CI 每片并发 3→2，MADELINE 两个用例的等待放宽",
+      "noteEn": "Fix GameHub opening MADELINE: the HEAD probe no longer blocks the iframe (it could stall for tens of seconds on slow links), the prefetch URL now uses the same engine hash as the page (otherwise it downloaded the 496KB twice) and is low priority; CI runs 2 parallel jobs per shard instead of 3 with longer waits in the two MADELINE tests"
+    },
     {
       "version": "2.1.7",
       "line": "2.1",

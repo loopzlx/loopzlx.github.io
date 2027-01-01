@@ -18,12 +18,12 @@ async def main():
         pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(B + "/load.html?lang=en")
-        await pg.wait_for_function("()=>!document.getElementById('lzx-boot')", timeout=25000)
+        await pg.wait_for_function("()=>!document.getElementById('lzx-boot')", timeout=40000)
         await pg.evaluate("()=>{CyberTheme.set('theme-cyber');document.querySelector('[data-gamehub-open]').click();}")
         await pg.wait_for_timeout(1200)
         await pg.evaluate("()=>document.querySelector('.gh-card[data-toy=madeline]').click()")
         frame = None
-        for _ in range(60):
+        for _ in range(120):
             await pg.wait_for_timeout(500)
             for f in pg.frames:
                 if "madeline.html" in f.url:

@@ -102,7 +102,7 @@ jobs:
     env:
       SHARD_INDEX: ${{ matrix.shard }}
       SHARD_TOTAL: 5
-      TEST_JOBS: 3
+      TEST_JOBS: 2
     steps:
       - uses: actions/download-artifact@v8
         with: { name: site-build, path: . }

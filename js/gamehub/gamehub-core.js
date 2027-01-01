@@ -56,25 +56,33 @@
     }, 800);
 
     /* MADELINE 的引擎是 496KB 单文件：点了卡才开始搬会白一屏。
-       GameHub 停够 2 秒就趁空闲预取一次（同源 link prefetch → 进 HTTP 缓存，不进预缓存清单），
-       用户真去点的时候基本是秒开。只做一次，失败也无所谓。 */
+       在卡片墙停够 3 秒后，趁浏览器空闲预取一次（同源 link prefetch → 进 HTTP 缓存，不进预缓存清单）。
+       两条地址必须跟页面真正请求的一模一样（html 带版本串、引擎带内容哈希），
+       否则等于多下一份 496KB；省流模式与 2G 直接跳过。只做一次，失败也无所谓。 */
     var mdPrefetched = false;
     function prefetchMadeline() {
         if (mdPrefetched) return;
         mdPrefetched = true;
-        [['./html/celeste/madeline.html', ''], ['./html/celeste/madeline.js', 'script']].forEach(function (it) {
+        var c = navigator.connection || {};
+        if (c.saveData || /^(slow-)?2g$/.test(String(c.effectiveType || ''))) return;
+        var t = (GH.toys || {})['madeline'];
+        if (!t) return;
+        [[t.url, ''], [t.engine, 'script']].forEach(function (it) {
+            if (!it[0]) return;
             var l = document.createElement('link');
             l.rel = 'prefetch';
             l.href = it[0];
+            l.fetchPriority = 'low';   /* 真有人在玩别的游戏时，别跟它们抢带宽 */
             if (it[1]) l.as = it[1];
             document.head.appendChild(l);
         });
     }
     function scheduleMadelinePrefetch() {
         setTimeout(function () {
-            if (window.requestIdleCallback) window.requestIdleCallback(prefetchMadeline, { timeout: 3000 });
+            if (document.visibilityState && document.visibilityState !== 'visible') return;
+            if (window.requestIdleCallback) window.requestIdleCallback(prefetchMadeline, { timeout: 4000 });
             else prefetchMadeline();
-        }, 2000);
+        }, 3000);
     }
 
     GH.show = function (name) {
@@ -207,9 +215,10 @@
         'madeline': {
             name: 'MADELINE · 原版机制',
             nameEn: 'MADELINE · ORIGINAL MECHANICS',
-            url: './html/celeste/madeline.html?v=2.1.7',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
+            url: './html/celeste/madeline.html?v=2.1.8',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
             local: true,             /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
-            detail: './html/projects/project-celeste.html'   /* 玩具栏上的「详情 ↗」：打通 GameHub 与作品页 */
+            detail: './html/projects/project-celeste.html',  /* 玩具栏上的「详情 ↗」：打通 GameHub 与作品页 */
+            engine: './html/celeste/madeline.js?v=362e7e23bd'   /* 占位：build.mjs 换成引擎内容哈希，预取才不重复下载 */
         },
         'rhythm-vocaloid': {
             name: 'RHYTHM VOCALOID',
@@ -306,14 +315,19 @@
             };
             f.onerror = function () { if (GH.toy === id) toyFail(); };
             if (t.local) {
-                /* 同源页先 HEAD 预检：CDN 边缘偶发 4s 超时返回 5xx 时，直接给重试比留白好 */
-                var probe = fetch(t.url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-                    return r && r.ok ? t.url : null;
-                }).catch(function () { return null; });
-                probe.then(function (ok) {
-                    if (GH.toy !== id) return;                       /* 预检期间已经切走了 */
-                    if (ok) f.src = ok; else toyFail();
-                });
+                /* 同源页立刻开下：HEAD 只当「边缘 5xx 时提前给重试」的探测，绝不能挡在 src 前面
+                   —— 一旦这条 HEAD 排队（单线程静态服务 / 弱网），整块页面会白等几十秒 */
+                f.src = t.url;
+                /* HEAD 只用来「早点给结论」：边缘 5xx / 断网时还来得及换成重试，不用干等 iframe。
+                   iframe 自己 load 成功的话会把 is-fail 清掉，所以这里误判也能自愈。 */
+                var probeFail = function () {
+                    if (GH.toy !== id) return;
+                    var stp = toyStage();
+                    if (stp && !stp.classList.contains('is-ready')) toyFail();
+                };
+                fetch(t.url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+                    if (!(r && r.ok)) probeFail();
+                }).catch(probeFail);
             } else {
                 f.src = t.url;                                          /* 不加 ?v=：外站地址原样使用 */
             }
