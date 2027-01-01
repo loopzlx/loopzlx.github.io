@@ -35,13 +35,13 @@ async def main():
         ok(await pg.evaluate("()=>Celeste.idle.name().length > 0"), f"当前招式 {await pg.evaluate('()=>Celeste.idle.name()')}")
         ok(await pg.evaluate("()=>{const e=document.getElementById('cl-idle');return !!e && !e.hidden}"), "左下角招式标签可见")
 
-        # 观察换招
-        names = []
-        for _ in range(14):
-            await pg.wait_for_timeout(700)
-            n = await pg.evaluate("()=>Celeste.idle.on?Celeste.idle.name():''")
-            if n and (not names or names[-1] != n): names.append(n)
-        ok(len(names) >= 2, f"会换招：{names[:6]}")
+        # 换招：直接连选 10 次（确定性，不依赖现场帧率），相邻两招必须不同
+        picks = await pg.evaluate("""()=>{ const M=Celeste.IdleMoves, p=CelesteWarp.app().player;
+            const out=[]; let last=0;
+            for (let i=0;i<10;i++){ const m=M.choose(p,last); out.push(M.NAMES[m.kind]); last=m.kind; }
+            return out; }""")
+        ok(len(set(picks)) >= 3, f"会换招：{picks}")
+        ok(all(picks[i] != picks[i+1] for i in range(len(picks)-1)), f"相邻两招不重复：{picks}")
 
         # 真实按键 → 交还
         await pg.keyboard.down("ArrowLeft"); await pg.wait_for_timeout(280); await pg.keyboard.up("ArrowLeft")

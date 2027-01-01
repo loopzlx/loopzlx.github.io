@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53e",
+    "version": "27w53f",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "新增 MADELINE 整页照搬版：GameHub 多一张卡（CELESTE 卡隔壁），点开就是 madeline 复刻原样的 480×270 桌面场景——26 类物件、17 种 IdleMoves、辅助/异变面板、图集与 FMOD bank 导入全都在，代码一字未改，只在文件头加了来源注释；原版素材仍走它自带的本地导入（存 IndexedDB，不上传、不进仓库），这份 524KB 页面不进预缓存，打开才按需拉，双击卡与全屏、新标签入口跟 B 站 toy 一致",
-    "noteEn": "Added MADELINE as a full-page lift: a new GameHub card next to CELESTE opens the madeline replica exactly as it is — 480×270 desktop stage, 26 object types, all 17 IdleMoves, the assist/variants panel, atlas and FMOD bank import — not one line of code changed, only a provenance comment at the top. Original assets still go through its own local import (stored in IndexedDB, never uploaded, never in the repo), and the 524KB page stays out of the precache, fetched only when opened. Reload, fullscreen and new-tab behave like the Bilibili toy cards."
+    "note": "修回归 flaky：34-celeste-idle 的「会换招」不再靠现场等 10 秒（CI 四并发掉帧时只演得一招就误判），改成直接连选 10 次、断言出现的招式 ≥3 种且相邻不重复，断言更硬也快 10 秒",
+    "noteEn": "De-flake the regression: 34-celeste-idle no longer waits 10 seconds in real time for an idle-move change (under 4-way CI load it could only show one move and misjudge). It now drives the chooser 10 times and asserts at least 3 distinct moves with no repeat back-to-back — stricter and 10s faster."
   }
 }

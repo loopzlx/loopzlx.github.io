@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53e",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "访问次数上万后缩写成 K / M：1000 → 1K、12345 → 12K、1234567 → 1.2M，鼠标停在数字上仍能看到精确值，不再拉出一长串",
+      "noteEn": "Visitor counters now shorten past a thousand: 1000 → 1K, 12345 → 12K, 1234567 → 1.2M, with the exact figure kept in the tooltip and in the data attribute."
+    },
+    {
       "version": "26w53d",
       "line": "8.2",
       "date": "2026-12-31",
