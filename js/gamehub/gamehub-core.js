@@ -184,7 +184,7 @@
         'madeline': {
             name: 'MADELINE · 原版机制',
             nameEn: 'MADELINE · ORIGINAL MECHANICS',
-            url: './html/celeste/madeline.html?v=2.1.3',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
+            url: './html/celeste/madeline.html?v=2.1.4',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
             local: true              /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
         },
         'rhythm-vocaloid': {

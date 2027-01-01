@@ -8,13 +8,13 @@
 
     const T = {
         en: {
-            title: 'Changelog', sub: (n, a, b) => `${n} releases, ${a} → ${b}`, latest: 'LATEST', chan: { snap: 'SNAPSHOT', rel: 'RELEASE' },
+            title: 'Changelog', sub: (n, a, b) => `${n} releases, ${a} → ${b}`, latest: 'LATEST', chan: { snap: 'SNAPSHOT', rel: 'RELEASE', patch: 'PATCH' },
             all: 'All', search: 'Filter versions or words…', empty: 'Nothing matches that filter.',
             home: '← Home', tags: { theme: 'Theme', tools: 'Tools', wiki: 'Wiki', game: 'Game', site: 'Site' },
             snapSeries: 'snapshot series', entries: 'entries', more: (n) => `Load more · ${n} groups left`,
         },
         zh: {
-            title: '更新日志', sub: (n, a, b) => `共 ${n} 个版本，${a} → ${b}`, latest: '最新', chan: { snap: '快照', rel: '里程碑' },
+            title: '更新日志', sub: (n, a, b) => `共 ${n} 个版本，${a} → ${b}`, latest: '最新', chan: { snap: '快照', rel: '里程碑', patch: '补丁' },
             all: '全部', search: '筛选版本号或关键词…', empty: '没有匹配的版本。',
             home: '← 主页', tags: { theme: '主题', tools: '工具', wiki: '百科', game: '游戏', site: '站务' },
             snapSeries: '快照系列', entries: '条', more: (n) => `继续加载 · 还有 ${n} 组`,
@@ -39,8 +39,14 @@
         v = String(v || '');
         if (/^\d{2}w\d{2}[a-z]$/.test(v)) return 'snap';
         if (/^\d+\.\d+$/.test(v)) return 'rel';
-        const line = String((data && data.line) || '');
-        if (/^\d+\.\d+\.\d+$/.test(v) && line && v.indexOf(line + '.') === 0) return 'rel';
+        /* 三段号要看它属于谁：当前线上的 x.y.0 是里程碑，x.y.1 起是「补丁」——
+           补丁也标成里程碑会让 2.1.1 / 2.1.2 / 2.1.3 三连看着像三次结构性升级。 */
+        const m3 = /^(\d+\.\d+)\.(\d+)$/.exec(v);
+        if (m3) {
+            if (m3[2] === '0') return 'rel';                       /* x.y.0 就是里程碑（不管还是不是当前线） */
+            const line = String((data && data.line) || '');
+            return (line && m3[1] === line) ? 'patch' : '';        /* 当前线上的 x.y.1+ 是补丁 */
+        }
         return '';
     };
 
