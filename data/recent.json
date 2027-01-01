@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "2.1.1",
+    "version": "2.1.2",
     "line": "2.1",
     "date": "2027-01-01",
-    "note": "修一处更新提示条带来的误伤：那条提示贴在视口顶端、整条都吃点击，会把下面的按钮挡成点不到（CI 里 03-editor 点编辑器按钮时被它截住，报 subtree intercepts pointer events）。现在条本身 pointer-events:none 只当告知，只有「刷新」和「✕」两个按钮吃点击",
-    "noteEn": "Fix a self-inflicted bug in the update bar: it sat on top of the viewport and swallowed clicks, so buttons underneath could not be clicked (CI's 03-editor failed with 'subtree intercepts pointer events'). The bar is now pointer-events:none and only its Reload and dismiss buttons take clicks."
+    "note": "更新提示条彻底改掉：上一版只让它不拦点击，可那条提示上的「刷新」按钮本身还是会盖住页面顶部的东西（CI 里 03-editor 又被截住）。现在它不再是 fixed 覆盖层，而是插进 body 最前、占一行 34px，把导航往下推——不盖任何控件、不拦任何点击，往下滚它自己滚走。顺带把 41 号测试里写死的版本总数改成从页头现算，免得每发一版都要改测试",
+    "noteEn": "The update bar is reworked for good: the previous fix only stopped the bar itself from eating clicks, but its Reload button still sat on top of page content (CI's 03-editor got intercepted again). It is no longer a fixed overlay: it is inserted as the first child of body, takes one 34px row and pushes the nav down — covering no controls and blocking no clicks, and it scrolls away with the page. Also un-hardcoded the release count in test 41 by reading it from the page header."
   }
 }

@@ -543,7 +543,7 @@
                 if (e.data && e.data.type === 'lzx-version' && e.data.version) newVer = e.data.version;
             });
             /* 新版本提示条：新版在后台已经装好（SW install 阶段就预热了新资源），这里只告知，不打断。
-               整条贴视口顶端，出现时用 html.lzx-has-update 把整页下推，所以不压导航；
+               整条插在 body 最前、走正常文档流（不是 fixed），所以既贴在上方又不会挡住任何按钮；
                「刷新」才真正换到新版，「✕」把这次的新版本号记进 sessionStorage，同一版不再打扰。 */
             function promptUpdate() {
                 if (shown || document.getElementById('lzx-update')) return;
@@ -581,7 +581,8 @@
                     document.documentElement.classList.remove('lzx-has-update');
                 };
                 bar.appendChild(span); bar.appendChild(go); bar.appendChild(x);
-                document.body.appendChild(bar);
+                /* 插成 body 的第一个子元素：占一行、把页面整体往下推，但不覆盖任何控件 */
+                document.body.insertBefore(bar, document.body.firstChild);
                 document.documentElement.classList.add('lzx-has-update');
             }
             navigator.serviceWorker.addEventListener('controllerchange', promptUpdate);

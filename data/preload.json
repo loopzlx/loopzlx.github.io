@@ -1,5 +1,5 @@
 {
- "generated": "2.1.1",
+ "generated": "2.1.2",
  "modules": {
   "osu": {
    "files": [
@@ -175,7 +175,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 405815
+   "bytes": 405814
   },
   "wiki": {
    "files": [

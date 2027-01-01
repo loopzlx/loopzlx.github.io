@@ -66,7 +66,9 @@ async def main():
                 xLabel: (bar.querySelector('.lzx-up-x') || {}).getAttribute ? bar.querySelector('.lzx-up-x').getAttribute('aria-label') : '',
                 pushed: document.documentElement.classList.contains('lzx-has-update'),
                 bodyPad: cs.paddingTop,
-                isButton: bar.tagName === 'BUTTON'
+                isButton: bar.tagName === 'BUTTON',
+                pos: getComputedStyle(bar).position,
+                firstChild: document.body.firstElementChild === bar
             };
         }""")
         ok(not st.get("none"), "更新提示条出现")
@@ -76,7 +78,8 @@ async def main():
         ok(st.get("hasGo") and st.get("hasX"), "有「刷新」与 ✕")
         ok(bool(st.get("xLabel")), f"✕ 有可访问名（{st.get('xLabel')}）")
         ok("新版本" in (st.get("text") or ""), f"文案说清是新版本（{st.get('text')}）")
-        ok(st.get("pushed") and st.get("bodyPad", "").startswith("34"), f"整页被下推不压导航（body padding-top={st.get('bodyPad')}）")
+        ok(st.get("pos") != "fixed" and st.get("firstChild"),
+           f"条在文档流首位、不是 fixed 覆盖层（position={st.get('pos')}，body 首个子元素={st.get('firstChild')}）")
         ok(not st.get("isButton"), "不再是整块可点的大按钮")
 
         # 点「刷新」要真的走 navigator reload（先测这个：一旦 reload，当前页的 shown 标志就没了）
@@ -108,11 +111,12 @@ async def main():
             gone: !document.getElementById('lzx-update'),
             cls: document.documentElement.classList.contains('lzx-has-update'),
             pad: getComputedStyle(document.body).paddingTop,
+            firstIsBar: document.body.firstElementChild && document.body.firstElementChild.id === 'lzx-update',
             dismissed: sessionStorage.getItem('lzx.pwa.update.dismissed')
         })""")
         ok(after["gone"], "点 ✕ 后条消失")
         ok(not after["cls"], "点 ✕ 后撤销 lzx-has-update")
-        ok(after["pad"] in ("0px", ""), "点 ✕ 后页面恢复原位（padding-top=" + str(after["pad"]) + "）")
+        ok(after["firstIsBar"] is False, "点 ✕ 后条从文档流里摘掉，页面立刻归位")
         ok(after["dismissed"] is not None, "本会话记住了被关掉的版本（sessionStorage）")
 
         # 再派发一次：同一版本不该再打扰

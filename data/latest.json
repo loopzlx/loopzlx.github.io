@@ -1,7 +1,14 @@
 {
-  "version": "2.1.1",
+  "version": "2.1.2",
   "line": "2.1",
   "items": [
+    {
+      "version": "2.1.2",
+      "line": "2.1",
+      "date": "2027-01-01",
+      "note": "更新提示条彻底改掉：上一版只让它不拦点击，可那条提示上的「刷新」按钮本身还是会盖住页面顶部的东西（CI 里 03-editor 又被截住）。现在它不再是 fixed 覆盖层，而是插进 body 最前、占一行 34px，把导航往下推——不盖任何控件、不拦任何点击，往下滚它自己滚走。顺带把 41 号测试里写死的版本总数改成从页头现算，免得每发一版都要改测试",
+      "noteEn": "The update bar is reworked for good: the previous fix only stopped the bar itself from eating clicks, but its Reload button still sat on top of page content (CI's 03-editor got intercepted again). It is no longer a fixed overlay: it is inserted as the first child of body, takes one 34px row and pushes the nav down — covering no controls and blocking no clicks, and it scrolls away with the page. Also un-hardcoded the release count in test 41 by reading it from the page header."
+    },
     {
       "version": "2.1.1",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "六件一起落地：①core 瘦身——统计上报与成就 toast 挪到首帧之后，首屏包 76.1→69.1KB gzip ②更新日志不再一次性铺 322 条：连续快照折成「27w53 系列 / 26w53 系列」可展开横条（组内惰性渲染），首屏只有 21 个节点，滚到底自动续、也可点「继续加载」，筛选与搜索时自动摊平成结果 ③MADELINE 拆包：559KB 单页拆成 51KB 骨架 + 496KB 引擎脚本，引擎用内容哈希当缓存串，引擎没改就不用跟着每次发版重下 ④更新提示不再弹居中的大按钮，改成贴顶的细条（整页下推、不压导航），「✕」把这一版记进本会话，右下 aria-live 播报 ⑤线上巡检扩探针：madeline / gamehub / wiki / changelog / app.css 都要 200，并且真在 GameHub 里开一次 MADELINE 断言 stage is-ready；Vercel 侧给 5 次重试，不把链路抖动当故障 ⑥无障碍覆盖到反编译工作台与 MADELINE 页，顺手修了留言数用纯主题主色（深底对比 3.52）的老问题。另外版本快照保留：semver 线上随时可以用 --snapshot 插一条 27w53u 这种号，下一条 semver 版本照旧往后算",
       "noteEn": "Six things at once: (1) core bundle slimmed — analytics and the achievement toast moved past first paint, first-screen payload 76.1 to 69.1KB gzip. (2) The changelog no longer dumps all 322 entries: runs of snapshots collapse into expandable '27w53 series / 26w53 series' bars with lazy inner rendering, so the first paint holds just 21 nodes; scrolling or 'Load more' continues, and filtering/search flattens automatically. (3) MADELINE split: the 559KB single page became a 51KB shell plus a 496KB engine script keyed by a content hash, so an unchanged engine is not re-downloaded on every release. (4) The update notice is no longer a centered button: it is a thin bar pinned to the top that pushes the page down instead of covering the nav, with a dismiss that remembers the version for this session and an aria-live announcement. (5) Uptime gained probes for madeline / gamehub / wiki / changelog / app.css and actually opens MADELINE inside GameHub to assert the stage reaches is-ready; Vercel gets five retries so link flakiness is not reported as an outage. (6) Accessibility now covers the decompiler workbench and MADELINE, and the guestbook count no longer uses the raw theme colour (3.52 contrast on dark). Snapshot numbering is still alive too: --snapshot can drop a 27w53u-style id on the semver line without disturbing it."
-    },
-    {
-      "version": "2.0.0",
-      "line": "2.0",
-      "date": "2027-01-01",
-      "note": "版本线重新起算：从 2.0.0 开始，日常发版走 patch（2.0.1、2.0.2…），--release 抬 minor（2.1.0），--major 抬 major（3.0.0）。之前那批 27w53 快照与 8.x 里程碑一条不删，全部留在更新日志里。顺带修了 package.json 的版本逻辑：原来只增不减，重置到 2.0.0 时会卡在 8.3.0，现在直接跟 line 走",
-      "noteEn": "Version line starts over from 2.0.0: routine releases bump the patch (2.0.1, 2.0.2…), --release lifts the minor (2.1.0) and --major the major (3.0.0). None of the earlier 27w53 snapshots or 8.x milestones are deleted — they all stay in the changelog. Also fixed package.json's version logic, which used to be increase-only and would have stuck at 8.3.0 on the reset."
     }
   ]
 }

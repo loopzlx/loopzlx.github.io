@@ -4409,21 +4409,20 @@ html.theme-paper .footer-stats b { color: #0a0a0a; }
    整条贴视口顶端，出现时 html.lzx-has-update 把整页下推，所以压不到导航；
    「刷新」换到新版，「✕」结束本次提醒（记在 sessionStorage）。 */
 #lzx-update {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100003;
+    /* 插在 <body> 第一个位置、走正常文档流：它会占一行 34px，把导航往下推，
+       但绝不盖在任何东西上面 —— 贴在视口顶端做 fixed 会把下面的按钮挡成点不到
+       （CI 里 03-editor 点编辑器按钮时被这条截住，两张版本都栽在这）。
+       滚动后它自己会滚出视野，本来也不需要一直停着。 */
+    position: relative;
     box-sizing: border-box;
-    height: calc(34px + env(safe-area-inset-top, 0px));
-    padding: 0 10px 0 14px; padding-top: env(safe-area-inset-top, 0px);
+    min-height: calc(34px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 10px 0 14px;
     display: flex; align-items: center; gap: 8px;
-    background: var(--bg-base); border-bottom: 1px solid var(--primary);
+    background: color-mix(in srgb, var(--primary) 6%, var(--bg-base));
+    border-bottom: 1px solid var(--primary);
     font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: .02em;
     color: var(--text-main);
-    /* 条本身不吃点击：它只是一句告知，不能把下面的导航/按钮挡成点不到（真的踩过：
-       自动化点编辑器按钮时被这条盖住，Playwright 报「subtree intercepts pointer events」）。
-       两个按钮单独放开指针事件，该点的还是能点。 */
-    pointer-events: none;
 }
-#lzx-update .lzx-up-go,
-#lzx-update .lzx-up-x { pointer-events: auto; }
 #lzx-update .lzx-up-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #lzx-update .lzx-up-go,
 #lzx-update .lzx-up-x {
@@ -4440,7 +4439,6 @@ html.theme-paper .footer-stats b { color: #0a0a0a; }
 #lzx-update .lzx-up-x:focus-visible { opacity: 1; }
 #lzx-update .lzx-up-go:hover,
 #lzx-update .lzx-up-go:focus-visible { background: var(--primary); color: var(--bg-base); }
-html.lzx-has-update body { padding-top: calc(34px + env(safe-area-inset-top, 0px)); }
 @media (max-width: 520px) { #lzx-update { font-size: 11px; padding-left: 10px; } }
 
 /* ===== css/icons.css ===== */

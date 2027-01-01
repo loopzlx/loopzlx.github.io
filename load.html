@@ -32,28 +32,28 @@
      adaptive.css 由 adaptive.js 运行时插入，所以必须 preload，否则要等首次布局才开下载（又是 400ms）。 -->
 <!-- 首页片段提前下：boot-load.js 在 body 末尾，HTML 解析到它才发这个请求（慢网白等 0.7s 以上），
      用 preload as=fetch 让解析起点就开下，boot-load 的 fetch 会直接吃这份（同 URL / 同模式）。 -->
-<link rel="preload" as="fetch" href="html/home/home.html?v=2.1.1" crossorigin="anonymous">
-<link rel="preload" as="script" href="js/app/theme-load.js?v=2.1.1">
-<link rel="preload" as="script" href="js/app/boot-load.js?v=2.1.1" fetchpriority="high">
-<link rel="preload" as="script" href="js/app/boot-index.js?v=2.1.1">
-<link rel="preload" as="script" href="js/bundles/core.js?v=2.1.1" fetchpriority="high">
-<link rel="prefetch" as="script" href="js/bundles/loaders.js?v=2.1.1">
-<link rel="preload" as="style" href="css/app.css?v=2.1.1">
-<link rel="preload" as="style" href="css/tailwind.local.css?v=2.1.1">
-<link rel="preload" as="style" href="css/adaptive.css?v=2.1.1">
+<link rel="preload" as="fetch" href="html/home/home.html?v=2.1.2" crossorigin="anonymous">
+<link rel="preload" as="script" href="js/app/theme-load.js?v=2.1.2">
+<link rel="preload" as="script" href="js/app/boot-load.js?v=2.1.2" fetchpriority="high">
+<link rel="preload" as="script" href="js/app/boot-index.js?v=2.1.2">
+<link rel="preload" as="script" href="js/bundles/core.js?v=2.1.2" fetchpriority="high">
+<link rel="prefetch" as="script" href="js/bundles/loaders.js?v=2.1.2">
+<link rel="preload" as="style" href="css/app.css?v=2.1.2">
+<link rel="preload" as="style" href="css/tailwind.local.css?v=2.1.2">
+<link rel="preload" as="style" href="css/adaptive.css?v=2.1.2">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-var.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/share-tech-mono.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-var.woff2" crossorigin>
-<script src="js/app/theme-load.js?v=2.1.1"></script>
-<link rel="stylesheet" href="css/app.css?v=2.1.1">
+<script src="js/app/theme-load.js?v=2.1.2"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.2">
 
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成）：必须在 app.css 之后（原 CDN 注入层的顺序），
      只有根目录这 8 个页面用它，所以没并进 app.css（类名与 .fa-* 不重叠，前后都能覆盖） -->
-<link rel="stylesheet" href="css/tailwind.local.css?v=2.1.1">
+<link rel="stylesheet" href="css/tailwind.local.css?v=2.1.2">
 
 <!-- 自适应层：先算出 --vw / --vh / --gutter，再上样式，避免首帧按默认宽度排版 -->
-<script src="js/app/adaptive.js?v=2.1.1"></script>
-<link rel="stylesheet" href="css/adaptive.css?v=2.1.1">
+<script src="js/app/adaptive.js?v=2.1.2"></script>
+<link rel="stylesheet" href="css/adaptive.css?v=2.1.2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://loopzlx.github.io/#person","name":"LOOPZLX","url":"https://loopzlx.github.io/","image":"https://loopzlx.github.io/assets/og.png","sameAs":["https://github.com/loopzlx"]},{"@type":"WebSite","@id":"https://loopzlx.github.io/#website","url":"https://loopzlx.github.io/","name":"LOOPZLX","alternateName":"loopzlx","inLanguage":["zh-CN","en"],"description":"Cyber portfolio: osu! kernel, game hub, Celeste layer.","publisher":{"@id":"https://loopzlx.github.io/#person"}}]}
 </script>
@@ -154,6 +154,6 @@ html.theme-brutal .lzx-skel { background: #f5f3ee; }
   <div class="lzx-ldr" aria-hidden="true"><div class="lzx-ldr-sq"><i></i></div></div>
   <span class="lzx-skel-sr">Loading</span>
 </div>
-<script src="js/app/boot-load.js?v=2.1.1"></script>
+<script src="js/app/boot-load.js?v=2.1.2"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
    3) 展开状态在重排后保持，可访问属性 aria-expanded 跟着变，焦点留在原按钮上；
    4) 搜索时自动取消折叠、直接给扁平结果（用户是来找东西的，不该再多点一次）；
    5) 「继续加载」按钮能把后面的组接上，计数始终显示 命中/总数。"""
-import asyncio, os
+import asyncio, os, re
 from playwright.async_api import async_playwright
 
 PORT = os.environ.get("PORT", "8770")
@@ -39,8 +39,13 @@ async def main():
         ok(first["folds"] >= 1, f"快照已折叠成 {first['folds']} 个系列组")
         ok(first["items"] < 60, f"首屏单条 {first['items']} 条")
 
-        ok("/322" in first["total"], f"计数仍显示命中/总数（{first['total']}）")
-        ok("322" in first["sub"], f"页头仍是全量统计（{first['sub']}）")
+        # 总数会随每次发版变（322 → 324 …），所以不写死数字：从页头解析出总条数再比
+        m = re.search(r"(\d+)", first["sub"].replace("共", "").strip())
+        total = m.group(1) if m else ""
+        ok(total.isdigit() and first["total"].endswith("/" + total),
+           f"计数显示「命中/总数」（{first['total']}，页头总数 {total}）")
+        ok(total.isdigit() and int(total) >= 300, f"页头仍是全量统计（{first['sub']}）")
+        ok(first["nodes"] < 60, "首屏没有按总数铺满（下面按总数校验）")
 
         # 惰性：未展开的组内部没有任何 .cl-item
         lazy = await pg.evaluate("() => document.querySelectorAll('#cl-list .cl-fold-body .cl-item').length")
