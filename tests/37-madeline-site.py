@@ -30,13 +30,15 @@ async def main():
                     frame = f; break
             if frame:
                 try:
-                    if await frame.evaluate("()=>!!window.LZX_MADELINE"): break
+                    if await frame.evaluate("()=>!!window.enterWorld || !!document.getElementById('stage')"): break
                 except Exception:
                     pass
         ok(frame is not None, "GameHub 里打开了 MADELINE 页")
         if not frame:
             await b.close(); return
-        ok(await frame.evaluate("()=>typeof window.LZX_MADELINE === 'function'"), "程序化角色已挂上（LZX_MADELINE）")
+        # 角色走原项目自带的「无资产剪影」+ 待机招式（不再接 loopzlx 的程序化像素小人）
+        ok(await frame.evaluate("()=>typeof window.LZX_MADELINE === 'undefined'"), "程序化像素小人已撤掉（走原版剪影）")
+        ok(await frame.evaluate("()=>!!assist.autonomy"), "空闲自主行动默认打开（IdleMoves）")
 
         father_bg = await pg.evaluate("()=>getComputedStyle(document.documentElement).getPropertyValue('--bg-base').trim()")
         fbg = await frame.evaluate("()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()")
@@ -50,12 +52,13 @@ async def main():
         await pg.wait_for_timeout(2200)
         hud = await frame.evaluate("()=>document.getElementById('hud').textContent.replace(/\\s+/g,' ').trim()")
         ok("stamina" in hud and "体力" not in hud, f"HUD 英文：{hud[:70]}")
+        ok(("silhouette" in hud) or ("剪影" in hud), f"HUD 无资产时写剪影模式：{hud[-24:]}")
 
         red = await frame.evaluate("""()=>{const c=document.getElementById('stage');if(!c)return -1;
             const g=c.getContext('2d'), d=g.getImageData(0,0,c.width,c.height).data;
             let n=0; for(let i=0;i<d.length;i+=4){ if(Math.abs(d[i]-201)<26&&Math.abs(d[i+1]-79)<28&&Math.abs(d[i+2]-90)<28) n++; }
             return n;}""")
-        ok(red > 60, f"画布上有人物毛衣红像素 {red}")
+        ok(red > 20, f"画布上有剪影红像素 {red}")
 
         # 换主题：paper（纯白）→ 页面底色必须跟着变
         await pg.evaluate("()=>CyberTheme.set('theme-paper')")
