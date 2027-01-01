@@ -31,11 +31,14 @@
         const blob = c.note + ' ' + (c.noteEn || '');
         return RULES.filter(([, rx]) => rx.test(blob)).map(([k]) => k);
     };
-    /* 通道标签：26w52a 这类是 SNAPSHOT，8.3 这类两位里程碑是 RELEASE，旧的 8.2.2 不标 */
+    /* 通道标签：26w52a 这类是 SNAPSHOT；两段里程碑 8.3 与新 semver 线（2.0.0 / 2.0.1）都是 RELEASE，
+       旧的 8.2.2 那批三段版本不标——所以三段要看它是不是当前 line 的版本 */
     const chanOf = (v) => {
         v = String(v || '');
         if (/^\d{2}w\d{2}[a-z]$/.test(v)) return 'snap';
         if (/^\d+\.\d+$/.test(v)) return 'rel';
+        const line = String((data && data.line) || '');
+        if (/^\d+\.\d+\.\d+$/.test(v) && line && v.indexOf(line + '.') === 0) return 'rel';
         return '';
     };
 
@@ -104,7 +107,8 @@
             fetch('../../version-archive.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { changelog: [] })).catch(() => ({ changelog: [] }))
         ])
             .then(([d, a]) => {
-                data = { version: d.version, changelog: [...(d.changelog || []), ...((a && a.changelog) || [])] };
+                /* line 一起带进来，chanOf 才能认出「2.0.0 / 2.0.1 属于当前里程碑线」 */
+                data = { version: d.version, line: d.line, changelog: [...(d.changelog || []), ...((a && a.changelog) || [])] };
                 paintChrome(); render();
             })
             .catch(() => { $('#cl-list').innerHTML = '<li class="cl-empty">version.json 读取失败</li>'; });

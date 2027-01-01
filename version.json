@@ -1,7 +1,14 @@
 {
-  "version": "8.3",
+  "version": "2.0.0",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "2.0.0",
+      "line": "2.0",
+      "date": "2027-01-01",
+      "note": "版本线重新起算：从 2.0.0 开始，日常发版走 patch（2.0.1、2.0.2…），--release 抬 minor（2.1.0），--major 抬 major（3.0.0）。之前那批 27w53 快照与 8.x 里程碑一条不删，全部留在更新日志里。顺带修了 package.json 的版本逻辑：原来只增不减，重置到 2.0.0 时会卡在 8.3.0，现在直接跟 line 走",
+      "noteEn": "Version line starts over from 2.0.0: routine releases bump the patch (2.0.1, 2.0.2…), --release lifts the minor (2.1.0) and --major the major (3.0.0). None of the earlier 27w53 snapshots or 8.x milestones are deleted — they all stay in the changelog. Also fixed package.json's version logic, which used to be increase-only and would have stuck at 8.3.0 on the reset."
+    },
     {
       "version": "8.3",
       "line": "8.3",
@@ -66,6 +73,7 @@
       "noteEn": "Fix invisible icons: the inlined landing-page CSS is only the subset of rules collected at build time, so icons that appear later (repeat / shuffle, the previous-track button) were left with a transparent background and rendered blank. Added a high-specificity fallback and baked it into the critical-CSS generator; the in-order arrow is now solid instead of a 24px stroked glyph shrunk to 10px, and the repeat-one badge got weight"
     }
   ],
-  "date": "2026-12-12",
-  "line": "8.3"
+  "date": "2027-01-01",
+  "line": "2.0",
+  "channel": "semver"
 }

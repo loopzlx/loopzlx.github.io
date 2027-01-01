@@ -26,9 +26,10 @@ const val = (f, d = '') => {
 const VJ = path.join(ROOT, 'version.json');
 const cfg = JSON.parse(fs.readFileSync(VJ, 'utf8'));
 
-/* ---------- 1. 算新版本号（Minecraft 式双通道） ----------
-   日常发版 = 快照号 26w52a（年两位 + ISO 周 + 当日序号 a/b/c…），patch 位数永远不会涨；
-   里程碑 = --release，把 line 抬一位（8.2 → 8.3），这一版就叫 8.3。
+/* ---------- 1. 算新版本号（两条通道，version.json 的 channel 决定走哪条） ----------
+   semver（2027-01-01 起的默认）：2.0.0 → 2.0.1 → 2.1.0 → 3.0.0，默认 patch，--release 抬 minor；
+   snapshot（老通道，仍可用）：日常发版 = 快照号 26w52a（年两位 + ISO 周 + 当日序号 a/b/c…），
+   --release 把 line 抬一位（8.2 → 8.3），那一版就叫 8.3。
    version.json 的 version 始终是唯一缓存串（?v= / SW 缓存名都取它），line 只表示当前里程碑线。
    --patch / --minor 老用法保留：--minor 等同 --release，--patch 等同默认快照。 */
 const lineMatch = /^(\d+)\.(\d+)/.exec(String(cfg.line || cfg.version));
@@ -58,20 +59,41 @@ function snapshotId() {
 }
 
 const milestone = has('--release') || has('--minor') || has('--major');
-const line = has('--major') ? `${lineMaj + 1}.0` : (milestone ? `${lineMaj}.${lineMin + 1}` : `${lineMaj}.${lineMin}`);
-const next = milestone ? line : snapshotId();
+const channel = String(cfg.channel || 'snapshot');
+let line, next;
 
-/* 线号冷却：里程碑只该给结构性改动。距上个里程碑不足 60 天就提醒一句，但不阻断 */
-if (milestone) {
-  const prevMile = (cfg.changelog || []).find((e) => /^\d+\.\d+$/.test(String(e.version)));
-  if (prevMile && prevMile.date) {
-    const days = Math.round((Date.parse(today) - Date.parse(prevMile.date)) / 86400000);
-    if (days >= 0 && days < 60) {
-      console.warn(`[提示] 距上个里程碑 ${prevMile.version}（${prevMile.date}）仅 ${days} 天。按约定线号只留给结构性改动/值得写博客的版本，日常发版请用快照。`);
+if (channel === 'semver') {
+    /* semver 通道（2027-01-01 起从 2.0.0 重新起算）：
+       默认派发 patch（2.0.0 → 2.0.1）；--release / --minor 抬 minor（→ 2.1.0）；--major 抬 major（→ 3.0.0）。
+       这条线上不再用「27w53a」那种周序号快照，但它仍然可读可排序，`?v=2.0.1` 照样当缓存串。 */
+    const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(cfg.version));
+    const sv = m ? { maj: +m[1], min: +m[2], pat: +m[3] } : { maj: lineMaj, min: lineMin, pat: 0 };
+    if (has('--major')) { next = `${sv.maj + 1}.0.0`; line = `${sv.maj + 1}.0`; }
+    else if (milestone) { next = `${sv.maj}.${sv.min + 1}.0`; line = `${sv.maj}.${sv.min + 1}`; }
+    else { next = `${sv.maj}.${sv.min}.${sv.pat + 1}`; line = `${sv.maj}.${sv.min}`; }
+} else {
+    line = has('--major') ? `${lineMaj + 1}.0` : (milestone ? `${lineMaj}.${lineMin + 1}` : `${lineMaj}.${lineMin}`);
+    next = milestone ? line : snapshotId();
+
+    /* 线号冷却（只对快照通道有意义）：里程碑只该给结构性改动 */
+    if (milestone) {
+        const today0 = new Date().toISOString().slice(0, 10);
+        const prevMile = (cfg.changelog || []).find((e) => /^\d+\.\d+$/.test(String(e.version)));
+        if (prevMile && prevMile.date) {
+            const days = Math.round((Date.parse(today0) - Date.parse(prevMile.date)) / 86400000);
+            if (days >= 0 && days < 60) {
+                console.warn(`[提示] 距上个里程碑 ${prevMile.version}（${prevMile.date}）仅 ${days} 天。按约定线号只留给结构性改动/值得写博客的版本，日常发版请用快照。`);
+            }
+        }
     }
-  }
 }
 cfg.line = line;
+
+/* --dry：只算将要用的版本号，不写文件、不构建。想确认「这一下会发成 2.0.1 还是 2.1.0」时用它 */
+if (has('--dry')) {
+    console.log(`[dry] 通道 ${channel} → 下一个版本 ${next}（line ${line}），当前 ${cfg.version}`);
+    process.exit(0);
+}
 
 function sh(cmd, argv, opts = {}) {
     return execFileSync(cmd, argv, { cwd: ROOT, encoding: 'utf8', stdio: opts.quiet ? 'pipe' : 'inherit', ...opts });

@@ -84,8 +84,8 @@ def check_version(base, label):
         add_problem(f"{label} version.json 不是合法 JSON：{e}")
         return None
     v = str(j.get("version") or "")
-    # 版本号两种格式都合法：快照 26w52g / 里程碑 8.2（与 tools/build.mjs 门禁保持一致）
-    if not re.fullmatch(r"\d{2}w\d{2}[a-z]|\d+\.\d+", v):
+    # 版本号三种格式都合法：semver 2.0.1 / 快照 26w52g / 里程碑 8.2（与 tools/build.mjs 门禁保持一致）
+    if not re.fullmatch(r"\d{2}w\d{2}[a-z]|\d+\.\d+|\d+\.\d+\.\d+", v):
         add_problem(f"{label} version.json 缺少合法 version：{v!r}")
     ch = j.get("changelog") or []
     if ch and str(ch[0].get("version")) != v:

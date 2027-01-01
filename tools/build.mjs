@@ -30,11 +30,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
 const VERSION = CFG.version;
 
-/* 版本号格式门禁：快照 26w52a，或两位里程碑 8.3。写错直接让构建失败（CI 同样受此约束） */
+/* 版本号格式门禁：semver 三段 2.0.0，或快照 26w52a，或两位里程碑 8.3。写错直接让构建失败（CI 同样受此约束） */
 const SNAP_RX = /^\d{2}w\d{2}[a-z]$/;
+const SEM_RX = /^\d+\.\d+\.\d+$/;
 const LINE_RX = /^\d+\.\d+$/;
-if (!SNAP_RX.test(VERSION) && !LINE_RX.test(VERSION)) {
-  console.error(`[version] 非法版本号 "${VERSION}" —— 快照须形如 26w52a，里程碑须形如 8.3`);
+if (!SNAP_RX.test(VERSION) && !LINE_RX.test(VERSION) && !SEM_RX.test(VERSION)) {
+  console.error(`[version] 非法版本号 "${VERSION}" —— semver 须形如 2.0.1，快照须形如 26w52a，里程碑须形如 8.3`);
   process.exit(1);
 }
 if (CFG.line && !LINE_RX.test(String(CFG.line))) {
@@ -66,18 +67,14 @@ for (const f of ['html/tools/math.html', 'html/tools/ca.html', 'html/tools/decom
 }
 patch('js/loaders/celeste.js', (s) => s.replace(/var VER = '\?v=[\w.-]+'/, "var VER = '?v=" + VERSION + "'"));
 patch('html/home/home.html', (s) => s.replace(/KERNEL_V[\w.-]+_OS/, 'KERNEL_V' + VERSION + '_OS'));
-/* package.json 必须是合法 semver（CI 要跑 npm ci），所以写里程碑线的 x.y.0，不写快照号 */
-/* 只增不减：快照期不回头改小，里程碑 8.3 时自然抬到 8.3.0 */
+/* package.json 必须是合法 semver（CI 要跑 npm ci）：跟随 version.json 的 line，写成 x.y.0。
+   老规矩「只增不减」是为了防止快照期把 8.3.0 写回 8.2.0；2027-01-01 版本线整体重置到 2.0.0 之后，
+   line 就是唯一真源——它变了（含调小）就照写，不再拿 package.json 的旧值兜底。 */
 const curPkgVer = (() => { try { return JSON.parse(rd('package.json')).version || '0.0.0'; } catch { return '0.0.0'; } })();
-const semverCmp = (a, b) => {
-    const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number);
-    for (let i = 0; i < 3; i++) if ((A[i] || 0) !== (B[i] || 0)) return (A[i] || 0) - (B[i] || 0);
-    return 0;
-};
 const PKG_VER = (() => {
-    const want = /^\d+\.\d+$/.test(String(CFG.line || '')) ? CFG.line + '.0'
-        : (/^\d+\.\d+\.\d+/.test(VERSION) ? VERSION : '0.0.0');
-    return semverCmp(want, curPkgVer) > 0 ? want : curPkgVer;
+    if (/^\d+\.\d+$/.test(String(CFG.line || ''))) return CFG.line + '.0';
+    const m = /^(\d+\.\d+\.\d+)/.exec(String(VERSION));
+    return m ? m[1] : curPkgVer;
 })();
 patch('package.json', (s) => s.replace(/("version":\s*")[^"]*(")/, '$1' + PKG_VER + '$2'));
 

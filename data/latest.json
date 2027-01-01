@@ -1,7 +1,14 @@
 {
-  "version": "8.3",
-  "line": "8.3",
+  "version": "2.0.0",
+  "line": "2.0",
   "items": [
+    {
+      "version": "2.0.0",
+      "line": "2.0",
+      "date": "2027-01-01",
+      "note": "版本线重新起算：从 2.0.0 开始，日常发版走 patch（2.0.1、2.0.2…），--release 抬 minor（2.1.0），--major 抬 major（3.0.0）。之前那批 27w53 快照与 8.x 里程碑一条不删，全部留在更新日志里。顺带修了 package.json 的版本逻辑：原来只增不减，重置到 2.0.0 时会卡在 8.3.0，现在直接跟 line 走",
+      "noteEn": "Version line starts over from 2.0.0: routine releases bump the patch (2.0.1, 2.0.2…), --release lifts the minor (2.1.0) and --major the major (3.0.0). None of the earlier 27w53 snapshots or 8.x milestones are deleted — they all stay in the changelog. Also fixed package.json's version logic, which used to be increase-only and would have stuck at 8.3.0 on the reset."
+    },
     {
       "version": "8.3",
       "line": "8.3",
@@ -15,13 +22,6 @@
       "date": "2026-12-31",
       "note": "蔚蓝换成 up主 madeline 复刻那套机制：待机招式库（原版 IdleMoves 17 种 · 导演按地形挑，闲着自己耍、一碰键交还）+ 新的合成音效引擎（振荡器与噪声现场合成，跳/墙跳/冲刺/落地/死亡/重生/抓墙/爬跳/羽毛/梦境/入水/草莓/水晶/弹簧/通关全覆盖，音量与开关进设置）；冲刺方向与移动拆成两条线，蹲冲与斜冲按招式走；顺手修掉落地与冲刺双响、死亡无声",
       "noteEn": "Celeste now runs on the madeline-replica mechanics: the original 17 IdleMoves with a terrain-aware director (it goofs around when you idle and hands control back on any key), plus a new synthesised sound engine (oscillators and noise, covering jump / wall jump / dash / land / death / respawn / grab / climb hop / feather / dream / water / berry / crystal / spring / clear, with volume and toggle in settings). Dash aim is now separate from movement so crouch-dash and diagonals follow the move script; landing and dash no longer double-fire and death is audible again."
-    },
-    {
-      "version": "27w53b",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "三个工具页引用的共享样式脚本（主题皮肤 / 双语层）之前停在 26w53w，改版后浏览器一直吃旧缓存，现在纳入发版统一换串",
-      "noteEn": "The shared script behind the three Tools pages (theme skin + bilingual layer) was stuck at 26w53w, so browsers kept serving a stale cached copy; it is now versioned by the release itself."
     }
   ]
 }
