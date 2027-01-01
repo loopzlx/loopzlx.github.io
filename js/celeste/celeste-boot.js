@@ -39,6 +39,10 @@
     Celeste.pbAll = pbLoad;
 
     App.prototype.init = function () {
+        /* 默认直接进原版完整 1A（38 房间，一次一间，和原版一样）。
+           多房间数据不能直接塞给 Level()，所以先用自造的 1A 把
+           level / player / renderer / ui 都建好，最后再 loadLevel 切过去。 */
+        var pick = (Celeste.LEVELS || []).filter(function (x) { return x.id === '1a-orig'; })[0];
         var data = Celeste.LEVEL;
         this.level = new Celeste.Level(data);
         this.particles = new Celeste.Particles(260);
@@ -55,6 +59,7 @@
         this.bindKeys();
         this.renderer.snapCam(this.player, this.level.map);
         this.resize();
+        if (pick) this.loadLevel(pick.data);
         window.addEventListener('resize', this.resize.bind(this));
     };
 
@@ -110,7 +115,7 @@
         document.addEventListener('keydown', this.keyHandler);
         this.lastTs = performance.now();
         this.raf = requestAnimationFrame(this.loop);
-        this.log('CELESTE · FORSAKEN CITY 1A 已载入（60fps 固定步长）');
+        this.log('CELESTE · ' + (this.levelName || 'FORSAKEN CITY 1A') + ' 已载入（60fps 固定步长）');
     };
 
     App.prototype.stop = function () {

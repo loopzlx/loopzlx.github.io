@@ -1,7 +1,14 @@
 {
-  "version": "27w53h",
+  "version": "27w53i",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53i",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "蔚蓝默认直接进原版完整 1A：38 房间逐房加载，关卡列表里它排第一并标「原版」",
+      "noteEn": "Celeste now opens straight into the full original 1A (38 rooms, loaded one at a time); it sits first in the level list and is tagged original"
+    },
     {
       "version": "27w53h",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "蔚蓝三件事：MADELINE 页不再只是整页照搬——配色跟着站点六套主题走、中英双语（顶栏/面板/HUD/按键提示一起翻）、没导入原版图集时也有真人动作（程序化角色会跑会跳会冲刺会爬墙，发色跟冲刺数变），不再只是一块色块；1A 换成完整地图，38 个原版房间按原始坐标拼成 525×424 格（4200×3392px），21 颗草莓、189 处尖刺、77 块单向板、4 个检查点、24 座拉链平台、15 块碎裂块，终点在 lvl_end；草莓 HUD 总数跟着关卡走，不再写死 /3",
       "noteEn": "Three things for Celeste: the MADELINE page is no longer just a lift — its colours follow the site's six themes, its header/panels/HUD/key hints switch to English with the site language, and it shows a real character even when no original atlases are imported (a procedural Madeline that runs, jumps, dashes and climbs, with hair colour tracking your dashes) instead of one flat blob; 1A is now the complete map, all 38 original rooms stitched at their true coordinates into 525×424 tiles (4200×3392px) with 21 strawberries, 189 spike strips, 77 jump-thrus, 4 checkpoints, 24 zip movers and 15 crumble blocks, ending in lvl_end; the strawberry HUD reads its total from the level instead of a hard-coded /3"
-    },
-    {
-      "version": "27w53f",
-      "line": "8.2",
-      "date": "2027-01-01",
-      "note": "修回归 flaky：34-celeste-idle 的「会换招」不再靠现场等 10 秒（CI 四并发掉帧时只演得一招就误判），改成直接连选 10 次、断言出现的招式 ≥3 种且相邻不重复，断言更硬也快 10 秒",
-      "noteEn": "De-flake the regression: 34-celeste-idle no longer waits 10 seconds in real time for an idle-move change (under 4-way CI load it could only show one move and misjudge). It now drives the chooser 10 times and asserts at least 3 distinct moves with no repeat back-to-back — stricter and 10s faster."
     }
   ]
 }

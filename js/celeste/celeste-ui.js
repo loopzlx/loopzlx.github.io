@@ -613,7 +613,12 @@
         function refresh() {
             if (!box) return;
             var pbs = Celeste.pbAll ? Celeste.pbAll() : {};
-            var built = Celeste.LEVELS || [];
+            var built = (Celeste.LEVELS || []).slice().sort(function (a, b) {
+                /* 原版完整 1A 永远排第一：现在默认载入的就是它 */
+                var rank = function (x) { return x.id === '1a-orig' ? 0 : 1; };
+                var d = rank(a) - rank(b);
+                return d || 0;
+            });
             var custom = null;
             try {
                 var raw = window.localStorage.getItem('celeste.custom.v1');
@@ -625,8 +630,9 @@
             var cur = nameOfLevel();
             var rows = built.map(function (lv) {
                 var pb = pbs[lv.name];
+                var tag = lv.id === '1a-orig' ? '<i>原版</i>' : '<i>内置</i>';
                 return '<button type="button" class="cl-row cl-lv-row' + (lv.name === cur ? ' on' : '') +
-                    '" data-lv="' + esc(lv.id) + '"><span>' + esc(lv.name) + ' <i>内置</i></span><b>' +
+                    '" data-lv="' + esc(lv.id) + '"><span>' + esc(lv.name) + ' ' + tag + '</span><b>' +
                     (pb ? fmtTime(pb.t) : '—') + '</b></button>';
             });
             if (custom) rows.push('<div class="cl-row"><span>' + esc(custom.name) + ' <i>自定义</i></span><b>' +

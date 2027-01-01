@@ -25,6 +25,10 @@ async def main():
         await pg.evaluate("()=>document.querySelector('.gh-card-cel').click()")
         await pg.wait_for_function("()=>window.Celeste && CelesteWarp.app() && CelesteWarp.app().player", timeout=25000)
         await pg.wait_for_timeout(600)
+        # 这个用例量的是待机招式与音效，跟用哪张图无关：统一换成自造的 1A 演示图（平地宽、出生就站在地上），
+        # 免得受默认关卡（原版 38 房间，出生在空中、房间高度不一）影响
+        await pg.evaluate("()=>{const a=CelesteWarp.app(); a.loadLevel(Celeste.LEVEL); a.start();}")
+        await pg.wait_for_timeout(700)
 
         ok(await pg.evaluate("()=>!!Celeste.idle && !!Celeste.Sfx"), "待机导演与音效类都在")
         ok(await pg.evaluate("()=>Object.keys(Celeste.IdleMoves.MOVE).length === 17"), "招式库 17 种")
@@ -55,12 +59,23 @@ async def main():
         # 音效：hook 一层记录调用
         await pg.evaluate("""()=>{const a=CelesteWarp.app();window.__sfx=[];const o=a.sfx.play.bind(a.sfx);
             a.sfx.play=function(n){window.__sfx.push(n);return o(n);};}""")
-        # 先回到出生点：贴着墙起跳会判成墙跳，这里要的是普通跳
+        # 先回到出生点：贴着墙起跳会判成墙跳，这里要的是普通跳。
+        # 默认关卡现在是原版 38 房间 1A，出生点在房间顶部，会先自由落体一小段，
+        # 所以要等他真正站上地面（onGround）再开始计数，否则跳按了也不发声音。
         await pg.evaluate("""()=>{const p=CelesteWarp.app().player;
-            p.x=p.spawnAt.x; p.y=p.spawnAt.y; p.Speed.x=0; p.Speed.y=0; p.onGround=true;}""")
-        await pg.wait_for_timeout(260)
+            p.x=p.spawnAt.x; p.y=p.spawnAt.y; p.vx=0; p.vy=0; p.onGround=false;}""")
+        await pg.wait_for_function("()=>{const p=CelesteWarp.app().player;return p.onGround&&!p.dead}", timeout=6000)
+        await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>{window.__sfx.length=0;}")   # 落地那声不算
+        await pg.wait_for_timeout(120)
         await pg.keyboard.down("Space"); await pg.wait_for_timeout(120); await pg.keyboard.up("Space")
-        await pg.wait_for_timeout(600)
+        await pg.wait_for_timeout(200)
+        # 跳完等他自己落回地面再收账（房间变高了，固定 600ms 不保险）
+        try:
+            await pg.wait_for_function("()=>{const p=CelesteWarp.app().player;return p.onGround||p.dead}", timeout=5000)
+        except Exception:
+            pass
+        await pg.wait_for_timeout(150)
         got = await pg.evaluate("()=>window.__sfx.slice()")
         ok(got.count("jump") == 1, f"跳只响一次 {got}")
         ok(got.count("land") == 1, f"落地只响一次 {got}")

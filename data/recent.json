@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53h",
+    "version": "27w53i",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "MADELINE 画布控件与载入面板跟主题走；完整 1A 改成 38 房间逐房加载（原版形态）",
-    "noteEn": "MADELINE canvas widgets and loading panel follow the site theme; full 1A now loads room-by-room (38 rooms, original behaviour)"
+    "note": "蔚蓝默认直接进原版完整 1A：38 房间逐房加载，关卡列表里它排第一并标「原版」",
+    "noteEn": "Celeste now opens straight into the full original 1A (38 rooms, loaded one at a time); it sits first in the level list and is tagged original"
   }
 }

@@ -1,7 +1,14 @@
 {
-  "version": "27w53h",
+  "version": "27w53i",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53i",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "蔚蓝默认直接进原版完整 1A：38 房间逐房加载，关卡列表里它排第一并标「原版」",
+      "noteEn": "Celeste now opens straight into the full original 1A (38 rooms, loaded one at a time); it sits first in the level list and is tagged original"
+    },
     {
       "version": "27w53h",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "轻提示条位置往上挪一点，别压住页脚那行运行状态；手机端同步收紧字号",
       "noteEn": "Move the toast up so it no longer sits on the footer status line; smaller type on phones."
-    },
-    {
-      "version": "26w53h",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "歌单里 ELECTRONIC 之前是写死高亮（第一组默认带 active-group，看着像被选中）：改成开播后跟着当前曲目所在的组高亮，刚打开面板谁都不亮。R 键切播放模式、S 键开睡眠定时，切模式会弹一行轻提示并给读屏播报；命令面板的 /play 现在直接起播（不再转发到终端），另加 /mode、/sleep、/next、/prev、/pause。访问计数接口 3 秒拿不到就放弃，退回上次的真实值并在 title 注 cached，不再无限挂着 ···",
-      "noteEn": "The ELECTRONIC group was highlighted because the first group was hard-coded as active; the highlight now follows the playing track and nothing is marked before playback starts. R cycles play mode and S opens the sleep timer, with a one-line toast and a screen-reader announcement. In the command palette /play starts the track directly instead of forwarding to the terminal, joined by /mode, /sleep, /next, /prev and /pause. The view counter gives up after 3s and falls back to the last real value marked cached."
     }
   ],
   "date": "2026-12-12",
