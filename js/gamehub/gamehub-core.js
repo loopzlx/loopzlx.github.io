@@ -215,7 +215,7 @@
         'madeline': {
             name: 'MADELINE · 原版机制',
             nameEn: 'MADELINE · ORIGINAL MECHANICS',
-            url: './html/celeste/madeline.html?v=2.1.8',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
+            url: './html/celeste/madeline.html?v=2.1.9',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
             local: true,             /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
             detail: './html/projects/project-celeste.html',  /* 玩具栏上的「详情 ↗」：打通 GameHub 与作品页 */
             engine: './html/celeste/madeline.js?v=362e7e23bd'   /* 占位：build.mjs 换成引擎内容哈希，预取才不重复下载 */
@@ -295,6 +295,12 @@
         GH.toy = id;
         var f = toyFrame(), st = toyStage(), title = $('gh-toy-title'), open = $('gh-toy-open');
         if (title) title.textContent = (document.documentElement.lang === 'en' && t.nameEn) ? t.nameEn : t.name;
+        /* 玩具栏上的「详情」只在有对应作品页时才露面（MADELINE 有，B 站那几个没有） */
+        var det = $('gh-toy-detail');
+        if (det) {
+            if (t.detail) { det.href = t.detail; det.hidden = false; }
+            else { det.hidden = true; det.href = '#'; }
+        }
         /* 本地整页（madeline）不显示 B 站那条版权说明 */
         var cred = document.querySelector('#gamehub-app .gh-toy-credit');
         if (cred) cred.style.display = t.local ? 'none' : '';

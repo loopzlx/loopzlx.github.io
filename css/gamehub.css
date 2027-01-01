@@ -60,6 +60,7 @@ html.theme-paper .gh-brand b, html.theme-brutal .gh-brand b { color: #111; }
 .gh-btn:active { transform: translateY(1px); }
 .gh-btn:focus-visible, .gh-card:focus-visible { outline: 2px solid var(--gh-accent, #8a2be2); outline-offset: 2px; }
 .gh-btn[disabled] { opacity: .35; pointer-events: none; }
+.gh-btn[hidden] { display: none; }
 
 /* 视图 */
 .gh-view {

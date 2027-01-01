@@ -1,7 +1,14 @@
 {
-  "version": "2.1.8",
+  "version": "2.1.9",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "2.1.9",
+      "line": "2.1",
+      "date": "2027-01-01",
+      "note": "补齐 GameHub 玩具栏的「详情」入口：上一版只写了数据没接线，按钮一直是隐藏的；顺带让 .gh-btn[hidden] 真的隐藏，并在 39 用例里钉死这条入口",
+      "noteEn": "Wire up the toy bar's DETAIL link: the previous build shipped the data but never bound it, so the button stayed hidden; .gh-btn[hidden] now truly hides, and test 39 pins this entry"
+    },
     {
       "version": "2.1.8",
       "line": "2.1",

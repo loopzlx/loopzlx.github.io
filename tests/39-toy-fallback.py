@@ -58,6 +58,12 @@ async def main():
         src = await pg.evaluate("()=>document.getElementById('gh-toy-open').getAttribute('href')")
         ok("madeline.html?v=" in src, f"新标签地址带版本串 {src}")
 
+        det = await pg.evaluate("""()=>{const d=document.getElementById('gh-toy-detail');
+            return {hidden:d.hidden, href:d.getAttribute('href'),
+                    vis:getComputedStyle(d).display!=='none'}}""")
+        ok(det["vis"] and not det["hidden"] and "project-celeste.html" in (det["href"] or ""),
+           f"玩具栏的「详情」指向作品页 {det}")
+
         # 网络恢复 → 点重试
         broken["on"] = False
         await pg.evaluate("()=>document.getElementById('gh-toy-load-retry').click()")
