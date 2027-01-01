@@ -1,7 +1,14 @@
 {
-  "version": "2.1.2",
+  "version": "2.1.3",
   "line": "2.1",
   "items": [
+    {
+      "version": "2.1.3",
+      "line": "2.1",
+      "date": "2027-01-01",
+      "note": "线上巡检的 MADELINE 探针修正：上一版把探针挂在 gamehub.html 上，可那个文件是没有脚本的片段，单独打开时 window.GH 根本不存在，于是每次都报「打不开」——是假失败。现在从首页走：点 GameHub 入口 → openToy → 等 stage is-ready，链路和用户真实点击完全一致",
+      "noteEn": "Fixed the MADELINE probe in uptime: it was attached to gamehub.html, which is a script-less fragment where window.GH does not exist, so it reported a false failure every run. It now starts from the home page, clicks the GameHub entry, calls openToy and waits for the stage to reach is-ready — the same path a real user takes."
+    },
     {
       "version": "2.1.2",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "修一处更新提示条带来的误伤：那条提示贴在视口顶端、整条都吃点击，会把下面的按钮挡成点不到（CI 里 03-editor 点编辑器按钮时被它截住，报 subtree intercepts pointer events）。现在条本身 pointer-events:none 只当告知，只有「刷新」和「✕」两个按钮吃点击",
       "noteEn": "Fix a self-inflicted bug in the update bar: it sat on top of the viewport and swallowed clicks, so buttons underneath could not be clicked (CI's 03-editor failed with 'subtree intercepts pointer events'). The bar is now pointer-events:none and only its Reload and dismiss buttons take clicks."
-    },
-    {
-      "version": "2.1.0",
-      "line": "2.1",
-      "date": "2027-01-01",
-      "note": "六件一起落地：①core 瘦身——统计上报与成就 toast 挪到首帧之后，首屏包 76.1→69.1KB gzip ②更新日志不再一次性铺 322 条：连续快照折成「27w53 系列 / 26w53 系列」可展开横条（组内惰性渲染），首屏只有 21 个节点，滚到底自动续、也可点「继续加载」，筛选与搜索时自动摊平成结果 ③MADELINE 拆包：559KB 单页拆成 51KB 骨架 + 496KB 引擎脚本，引擎用内容哈希当缓存串，引擎没改就不用跟着每次发版重下 ④更新提示不再弹居中的大按钮，改成贴顶的细条（整页下推、不压导航），「✕」把这一版记进本会话，右下 aria-live 播报 ⑤线上巡检扩探针：madeline / gamehub / wiki / changelog / app.css 都要 200，并且真在 GameHub 里开一次 MADELINE 断言 stage is-ready；Vercel 侧给 5 次重试，不把链路抖动当故障 ⑥无障碍覆盖到反编译工作台与 MADELINE 页，顺手修了留言数用纯主题主色（深底对比 3.52）的老问题。另外版本快照保留：semver 线上随时可以用 --snapshot 插一条 27w53u 这种号，下一条 semver 版本照旧往后算",
-      "noteEn": "Six things at once: (1) core bundle slimmed — analytics and the achievement toast moved past first paint, first-screen payload 76.1 to 69.1KB gzip. (2) The changelog no longer dumps all 322 entries: runs of snapshots collapse into expandable '27w53 series / 26w53 series' bars with lazy inner rendering, so the first paint holds just 21 nodes; scrolling or 'Load more' continues, and filtering/search flattens automatically. (3) MADELINE split: the 559KB single page became a 51KB shell plus a 496KB engine script keyed by a content hash, so an unchanged engine is not re-downloaded on every release. (4) The update notice is no longer a centered button: it is a thin bar pinned to the top that pushes the page down instead of covering the nav, with a dismiss that remembers the version for this session and an aria-live announcement. (5) Uptime gained probes for madeline / gamehub / wiki / changelog / app.css and actually opens MADELINE inside GameHub to assert the stage reaches is-ready; Vercel gets five retries so link flakiness is not reported as an outage. (6) Accessibility now covers the decompiler workbench and MADELINE, and the guestbook count no longer uses the raw theme colour (3.52 contrast on dark). Snapshot numbering is still alive too: --snapshot can drop a 27w53u-style id on the semver line without disturbing it."
     }
   ]
 }

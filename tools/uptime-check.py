@@ -28,13 +28,13 @@ REQUIRED = [
 # (名称, 路径, 等待毫秒, 必须存在的选择器, 最少数量[, 附加检查 kind])
 # kind="toy"：进 GameHub 后再真开一次 MADELINE，断言 iframe 报回 is-ready（这是「点开就坏」的高发点）
 BROWSER_PAGES = [
-    ("home", "load.html", 2600, "h1", 1),
+    ("home", "load.html", 2600, "h1", 1, "toy"),
     ("blog", "blog/index.html", 1800, "body", 1),
     ("photos", "html/photos/index.html", 2200, "#filters .hud-filter", 4),
     ("wiki", "html/wiki/wiki.html", 1600, "body", 1),
     ("changelog", "html/changelog/changelog.html", 1400, "body", 1),
     ("about", "html/about/about.html", 1800, "#ab-guest", 1),
-    ("gamehub", "html/gamehub/gamehub.html", 2000, "[data-toy]", 3, "toy"),
+    ("gamehub", "html/gamehub/gamehub.html", 2000, "[data-toy]", 3),
     ("madeline", "html/celeste/madeline.html", 3000, "body.ready", 1),
 ]
 
@@ -213,13 +213,18 @@ async def check_browser(base):
                     add_problem(f"页面 {name} JS/控制台报错：{errors[0][:180]}")
                     notes.append(f"{name} errors: " + " | ".join(errors[:3]))
                 if kind == "toy" and not bad_local and not errors:
-                    # 真把 MADELINE 打开一次：GameHub 预检 → iframe 载入 → 页面回传 ready，一条链都得通
-                    # （「首页好着、点进去坏」是这套静态站最容易漏的一类故障，只查 HTTP 200 看不出来）
+                    # 真把 MADELINE 打开一次：首页 → GameHub 覆盖层 → openToy → iframe 载入 → 回传 ready。
+                    # 注意必须从首页走：gamehub.html 是没有 <script> 的片段，单独打开时 window.GH 根本不存在，
+                    # 直接在那儿调 openToy 永远是假失败（踩过）。
                     ok_toy = False
                     for _try in range(2):
                         try:
-                            await page.evaluate("window.GH && window.GH.openToy('madeline')")
-                            await page.wait_for_timeout(3200)
+                            await page.evaluate("() => { const b = document.querySelector('[data-gamehub-open]'); if (b) b.click(); }")
+                            await page.wait_for_timeout(2600)
+                            if not await page.evaluate("() => !!(window.GH && window.GH.openToy)"):
+                                break
+                            await page.evaluate("window.GH.openToy('madeline')")
+                            await page.wait_for_timeout(3400)
                             ok_toy = await page.evaluate(
                                 "(() => { var s = document.getElementById('gh-toy-stage');"
                                 " var f = s && s.querySelector('iframe');"
@@ -232,7 +237,7 @@ async def check_browser(base):
                     if ok_toy:
                         lines.append("- ✅ GameHub 里 MADELINE 能打开（stage is-ready，iframe 带版本串）")
                     else:
-                        add_problem("GameHub 里 MADELINE 打不开：stage 没进 is-ready，或 iframe 地址缺版本串")
+                        add_problem("GameHub 里 MADELINE 打不开：首页进不去 GameHub，或 stage 没进 is-ready、iframe 地址缺版本串")
                 if not problems or not any(name in x for x in problems[-5:]):
                     lines.append(f"- ✅ 页面 `{name}` 正常（{title[:40]}，{selector} × {cnt}）")
             except Exception as e:
