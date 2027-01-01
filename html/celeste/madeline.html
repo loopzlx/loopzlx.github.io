@@ -492,7 +492,7 @@ body.widget-mode #stage{cursor:grab}
         <div class="actions">
           <button class="btn primary" id="btnPickDir">选择 Celeste 文件夹</button>
           <button class="btn" id="btnPickFiles">直接选文件</button>
-          <button class="btn ghost" id="btnDemo">完整 1A（38 房间）</button>
+          <button class="btn ghost" id="btnDemo">空白场景（自由试手感）</button>
         </div>
         <div class="dropbox" id="dropbox">
           也可以把 <b>Atlases</b> 文件夹、<code>Gameplay.data</code>+<code>.meta</code>，
@@ -1349,19 +1349,12 @@ function celCheck(){
   p.y = Math.min(p.y, ph - 1);
 }
 
+/* 空白场景：只有一块地面，不做关卡。1A 的相关代码留着，但默认不启用。 */
 async function startCeleste(){
-  CEL.on = false;                     // 先让 enterWorld 按沙盒初始化一遍（动画缓存 / 头发 / 音频都靠它）
-  CEL.idx = 0; CEL.taken = {}; CEL.gotBase = 0;
-  if (typeof straw !== "undefined" && straw){ straw.got = 0; straw.total = 21; }
+  CEL.on = false;
   ASSETS.spriteCount = ASSETS.spriteCount || 0;
   if (!ASSETS.source) ASSETS.source = "程序化渲染";
   enterWorld();
-  try {
-    await celLoad();
-    celEnter(0);
-  } catch (e){
-    if (typeof log === "function") log("1A 关卡没载入（" + e.message + "），先用沙盒", "err");
-  }
 }
 
 function solidRect(x, y, w, h, kind){
@@ -1373,30 +1366,12 @@ function overlap(ax, ay, aw, ah, b){
 }
 
 function layoutWorld(){
-  if (CEL.on){ layoutCelRoom(); return; }   /* 1A 模式：地形完全由房间数据决定 */
   const W = world.W, H = world.H;
   const cards = world.solids.filter(s => s.kind === "window");
   world.solids = [solidRect(0, H - 12, W, 12, "floor")];
   if (WIDGET.on) return;      // 挂件模式只留地面，窗口平台 / 编辑器 / 道具碰撞都不参与
 
-  // 三段平台 + 三张可拖动“窗口”
-  // 以地面为基准排布，屏幕再高也不会把平台吹到天上
-  const floorTop = H - 12;
-  const defs = [
-    { fx: 0.06, dy: 36,  fw: 0.28, title: "notes.md" },
-    { fx: 0.36, dy: 80,  fw: 0.30, title: "atlases/" },
-    { fx: 0.68, dy: 124, fw: 0.26, title: "save.celeste" },
-  ];
-  defs.forEach((d, i) => {
-    const old = cards[i];
-    const w = clamp(Math.round(W * d.fw), 40, 120);
-    const s = solidRect(
-      clamp(Math.round(W * d.fx), 2, Math.max(2, W - w - 2)),
-      floorTop - d.dy, w, 15, "window");
-    s.title = d.title;
-    if (old && !old.dragging){ s.x = old.x; s.y = old.y; s.w = old.w; s.h = old.h; }
-    world.solids.push(s);
-  });
+  // 空白场景：只有地面，不再预置那三张可拖动窗口
   // 编辑器里画的方块（存在 localStorage，跟着窗口一起重建）
   for (const r of editSolids) world.solids.push(solidRect(r.x, r.y, r.w, r.h, "edit"));
   // 梦境块（kind dream）与凯文（kind kevin）也进碰撞列表
@@ -1470,18 +1445,6 @@ function resizeCanvas(){
   // 先把世界宽度定下来，再由画布宽高比反推高度，保证 1 个世界像素 = scale 设备像素
   const W = clamp(Math.round(rect.width / base), 180, 460);
   world.W = W;
-  /* 1A 模式：世界尺寸 = 当前房间，按「等比铺满、整间可见」缩放 */
-  if (CEL.on && CEL.room){
-    const RW = CEL.room.w * 8, RH = CEL.room.h * 8;
-    world.W = RW; world.H = RH;
-    world.scale = Math.min(cv.width / RW, cv.height / RH);
-    world.offsetX = Math.round((cv.width - RW * world.scale) / 2);
-    world.offsetY = Math.round((cv.height - RH * world.scale) / 2);
-    layoutWorld();
-    player.x = clamp(player.x, 6, world.W - 6);
-    player.y = Math.min(player.y, world.H - 1);
-    return;
-  }
   let H = Math.max(120, Math.round(W * rect.height / rect.width));
   if (H > 240){                       // 竖屏太高：把场景压成一条横带，上下留黑边
     H = 240;
@@ -9344,13 +9307,6 @@ function frame(t){
     Chase.record(player);
     updateStaminaMeter(step);
     updateEntities(step);
-    if (CEL.on){
-      // 记住本房间已吃掉的草莓（切房回来不再复活）
-      if (typeof straw !== "undefined" && straw.list){
-        for (const st of straw.list) if (st.taken && st._k && !CEL.taken[st._k]) CEL.taken[st._k] = 1;
-      }
-      celCheck();
-    }
     updateStrawberries(step);
     updateParticles(step);
     updateTrails(step);
@@ -9566,10 +9522,10 @@ function enterWorld(){
 
 document.getElementById("btnDemo").onclick = () => {
   ASSETS.spriteCount = 0; ASSETS.source = "程序化渲染";
-  startCeleste();          /* 主按钮直接进原版完整 1A（38 房间） */
+  startCeleste();          /* 主按钮：进空白场景 */
 };
 
-/* 打开就直接进 1A：不再停在「把图集接进来」那一步。挂件模式保持原来的小沙盒。 */
+/* 打开就直接进空白场景（不再停在「把图集接进来」那一步）。挂件模式保持原样。 */
 setTimeout(() => {
   try {
     if (document.body.classList.contains("ready")) return;
@@ -10974,7 +10930,7 @@ try { SfxLib.restore(); } catch(e){}
     '网页挂件 · 物理移植原型': 'WEB PORT OF THE PHYSICS',
     '按键设置': 'CONTROLS', '说明': 'HELP', '替换资产': 'ASSETS', '重开': 'RESET',
     '把 Celeste 的图集接进来': 'Plug Celeste’s atlases in',
-    '无资产预览': 'Preview without assets', '完整 1A（38 房间）': 'Full 1A (38 rooms)',
+    '无资产预览': 'Preview without assets', '空白场景（自由试手感）': 'Blank stage (free play)',
     '选择文件夹': 'Pick folder', '选择文件': 'Pick files',
     '操作': 'INPUT', '道具': 'ITEMS', '玩法': 'GAMEPLAY', '外观': 'LOOK', '声音': 'AUDIO', '高级': 'ADVANCED',
     '编辑位置': 'Move pads', '放 Theo 水晶': 'Place Theo', '放 Seeker': 'Place Seeker',

@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53k",
+    "version": "27w53l",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "MADELINE 页的 1A 换成原版那套紫：深紫砖块 + 亮紫描边 + 白刺 + 紫黑底，不再是极简灰砖；浅色主题（Swiss/Brutal 等）自动换成中性灰阶，不跟白底打架",
-    "noteEn": "The 1A in MADELINE now uses the original palette — deep purple bricks, bright purple edges, white spikes and a purple-black ground instead of the grey bricks; light themes fall back to neutral greys so it does not fight a white page"
+    "note": "MADELINE 页删掉整套 1A 关卡：不再载房间数据、不再有 38 间房和紫砖地图，打开就是一个空白场景（只有地面），角色动画回到原来网站上的那套程序化跑跳（红毛衣蓝发、头发跟着速度飘），按钮改成「空白场景（自由试手感）」",
+    "noteEn": "The whole 1A map is gone from MADELINE: no room data, no 38 rooms of purple bricks. The page now opens on a blank stage with just the ground, and the character is back to the site's original procedural animation (red sweater, blue hair that trails with speed). The button now says Blank stage (free play)"
   }
 }

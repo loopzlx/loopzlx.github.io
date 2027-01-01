@@ -1,7 +1,14 @@
 {
-  "version": "27w53k",
+  "version": "27w53l",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53l",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页删掉整套 1A 关卡：不再载房间数据、不再有 38 间房和紫砖地图，打开就是一个空白场景（只有地面），角色动画回到原来网站上的那套程序化跑跳（红毛衣蓝发、头发跟着速度飘），按钮改成「空白场景（自由试手感）」",
+      "noteEn": "The whole 1A map is gone from MADELINE: no room data, no 38 rooms of purple bricks. The page now opens on a blank stage with just the ground, and the character is back to the site's original procedural animation (red sweater, blue hair that trails with speed). The button now says Blank stage (free play)"
+    },
     {
       "version": "27w53k",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "MADELINE 页（原版物理那套）不再停在文件窗口沙盒：打开就直接进完整 1A，38 间房一路打下去，越出房间边框自动切下一间；地形按站点极简砖块画（跟六套主题走），没有原版图集也能看到一排排尖刺、21 颗草莓按房间摆、草莓总数跨房不归零",
       "noteEn": "The MADELINE page no longer opens on the file-window sandbox: it drops you straight into the full 1A and you can play all 38 rooms, walking off a room edge carries you into the next one. Terrain is drawn as plain site-themed bricks, spikes show up even without the original atlases, and the 21 strawberries sit in their real rooms with a cross-room total"
-    },
-    {
-      "version": "27w53i",
-      "line": "8.2",
-      "date": "2027-01-01",
-      "note": "蔚蓝默认直接进原版完整 1A：38 房间逐房加载，关卡列表里它排第一并标「原版」",
-      "noteEn": "Celeste now opens straight into the full original 1A (38 rooms, loaded one at a time); it sits first in the level list and is tagged original"
     }
   ]
 }
