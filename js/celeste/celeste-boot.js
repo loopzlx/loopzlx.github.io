@@ -129,6 +129,9 @@
     /* 换图：重建 level 与 player，其余（渲染/UI/输入/音效）复用 */
     App.prototype.loadLevel = function (data) {
         if (!data) return;
+        /* 逐房间关卡（1A 完整版）：一次只加载一个房间，和原版一致 */
+        if (data.multi && data.rooms && data.rooms.length) { this.loadMulti(data); return; }
+        this.multi = null;
         this.level = new Celeste.Level(data);
         this.particles.list.length = 0;
         this.player = new Celeste.Player(this.level.map, this.particles);
@@ -143,6 +146,96 @@
         if (this.ui) { this.ui.showPause(false); this.ui.overEl.hidden = true; }
         if (this.renderer) this.renderer.snapCam(this.player, this.level.map);
         this.log('CELESTE · 载入关卡 ' + this.levelName);
+    };
+
+    /* ---------- 多房间（原版 1A 就是一次一间、站在边界上切） ---------- */
+    App.prototype.loadMulti = function (data) {
+        this.multi = data;
+        this.multiTime = 0;        /* 已走过房间的合计时间（切房间时结账） */
+        this.multiBerry = 0;       /* 已走过房间的合计草莓 */
+        this.multiDeaths = 0;
+        this.roomIdx = -1;
+        this.levelName = data.name || '1A';
+        this.finishedOnce = null;
+        this.splits = [];
+        this.deadHold = 0; this.flash = 0; this.acc = 0; this.paused = false;
+        if (this.ui) { this.ui.showPause(false); this.ui.overEl.hidden = true; }
+        this.enterRoom(0, null, null, false);
+        this.log('CELESTE · 载入 ' + this.levelName + '（' + data.rooms.length + ' 房间）');
+    };
+
+    App.prototype.enterRoom = function (idx, px, py, keep) {
+        var d = this.multi && this.multi.rooms[idx];
+        if (!d) return;
+        var p = this.player;
+        var vx = keep && p ? p.vx : 0, vy = keep && p ? p.vy : 0;
+        var dashes = keep && p ? p.dashes : null, face = keep && p ? (p.facing || 1) : 1;
+        if (keep && this.level) {          /* 把上一间的时间和草莓结到总账 */
+            this.multiTime += this.level.time;
+            this.multiBerry += this.level.berriesGot;
+            this.multiDeaths += this.level.deaths;
+        }
+        var copy = {};
+        for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k)) copy[k] = d[k];
+        copy.name = this.multi.name;
+        this.level = new Celeste.Level(copy);
+        this.level.map.noFallDeath = true;      /* 掉出房间底边交给 checkRooms 切房间 */
+        if (!p) { this.player = p = new Celeste.Player(this.level.map, this.particles); }
+        else { p.map = this.level.map; }
+        p.spawnAt = { x: d.spawn[0], y: d.spawn[1] };
+        p.x = px == null ? d.spawn[0] : px;
+        p.y = py == null ? d.spawn[1] : py;
+        p.vx = Math.max(-200, Math.min(200, vx));
+        p.vy = Math.max(-200, Math.min(200, vy));
+        if (keep && dashes != null) p.dashes = dashes;
+        p.facing = face;
+        p.state = 'normal'; p.onGround = false; p.dead = false; p.deadTimer = 0;
+        if (p.events) p.events.length = 0;
+        this.roomIdx = idx;
+        this.particles.list.length = 0;
+        this.deadHold = 0; this.flash = 0.35;
+        var subEl = document.querySelector('#celeste-app .cl-sub');
+        if (subEl) subEl.textContent = (this.multi.name || '1A') + ' · 房间 ' + (idx + 1) + '/' + this.multi.rooms.length;
+        if (this.renderer) this.renderer.snapCam(p, this.level.map);
+    };
+
+    /* 玩家中心走出当前房间 → 找那个方向上的房间切过去；外面什么都没有就当隐形墙 */
+    App.prototype.checkRooms = function () {
+        if (!this.multi || !this.level || !this.player) return;
+        var d = this.multi.rooms[this.roomIdx], p = this.player;
+        if (!d) return;
+        var pw = d.w * 8, ph = d.h * 8;
+        var cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+        if (cx >= 0 && cy >= 0 && cx <= pw && cy <= ph) return;   /* 还在本房间内 */
+        var wx = d.ox + cx, wy = d.oy + cy;
+        var cands = [];
+        for (var i = 0; i < this.multi.rooms.length; i++) {
+            if (i === this.roomIdx) continue;
+            var r = this.multi.rooms[i];
+            if (wx >= r.ox && wx <= r.ox + r.w * 8 && wy >= r.oy && wy <= r.oy + r.h * 8) cands.push(i);
+        }
+        /* 优先和当前房间接壤的那个（原版就是靠边界出房间），其次才是索引最近的 */
+        var cur = this.multi.rooms[this.roomIdx];
+        var near = function (r) {
+            var gx = Math.max(r.ox - (cur.ox + cur.w * 8), cur.ox - (r.ox + r.w * 8), 0);
+            var gy = Math.max(r.oy - (cur.oy + cur.h * 8), cur.oy - (r.oy + r.h * 8), 0);
+            return Math.max(gx, gy) <= 10;
+        };
+        var next = -1, bestAbs = 99;
+        for (var ci2 = 0; ci2 < cands.length; ci2++) {
+            var rr = this.multi.rooms[cands[ci2]];
+            if (near(rr)) { next = cands[ci2]; break; }
+            var ab = Math.abs(cands[ci2] - this.roomIdx);
+            if (ab < bestAbs) { bestAbs = ab; next = cands[ci2]; }
+        }
+        if (next < 0) {                      /* 外头确实没房间：当掉进虚空 */
+            p.vx = 0; p.vy = 0;
+            p.kill('fall');
+            return;
+        }
+        /* 进新房间用该房间自带的 player 标记（原版就是这么定入口的），
+           因为相邻两个房间在 .dat 里是从「角」上接壤，几何换算会把玩家塞进墙里 */
+        this.enterRoom(next, null, null, true);
     };
 
     App.prototype.restart = function () {
@@ -343,6 +436,7 @@
         }
 
         var ev = this.level.update(dt, pl, this.particles);
+        if (this.multi) this.checkRooms();
         for (var i = 0; i < ev.length; i++) {
             if (ev[i] === 'crystal') this.sfx.play('crystal');
             if (ev[i] === 'berry') this.sfx.play('berry');

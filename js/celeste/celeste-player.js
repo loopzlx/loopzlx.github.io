@@ -522,7 +522,8 @@
         }
 
         /* 掉出世界底面即死 */
-        if (this.y > this.map.ph - 8) this.kill('fall');
+        /* 多房间模式（1A 完整版）里掉出房间底边是「走进下一个房间」，不是死；交给 App.checkRooms 判断 */
+        if (!(this.map && this.map.noFallDeath) && this.y > this.map.ph - 8) this.kill('fall');
 
         for (var t = 0; t < this.trail.length; t++) this.trail[t].a -= dt * 3.6;
         if (this.trail.length > 7) this.trail.splice(0, this.trail.length - 7);

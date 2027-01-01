@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53g",
+    "version": "27w53h",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "蔚蓝三件事：MADELINE 页不再只是整页照搬——配色跟着站点六套主题走、中英双语（顶栏/面板/HUD/按键提示一起翻）、没导入原版图集时也有真人动作（程序化角色会跑会跳会冲刺会爬墙，发色跟冲刺数变），不再只是一块色块；1A 换成完整地图，38 个原版房间按原始坐标拼成 525×424 格（4200×3392px），21 颗草莓、189 处尖刺、77 块单向板、4 个检查点、24 座拉链平台、15 块碎裂块，终点在 lvl_end；草莓 HUD 总数跟着关卡走，不再写死 /3",
-    "noteEn": "Three things for Celeste: the MADELINE page is no longer just a lift — its colours follow the site's six themes, its header/panels/HUD/key hints switch to English with the site language, and it shows a real character even when no original atlases are imported (a procedural Madeline that runs, jumps, dashes and climbs, with hair colour tracking your dashes) instead of one flat blob; 1A is now the complete map, all 38 original rooms stitched at their true coordinates into 525×424 tiles (4200×3392px) with 21 strawberries, 189 spike strips, 77 jump-thrus, 4 checkpoints, 24 zip movers and 15 crumble blocks, ending in lvl_end; the strawberry HUD reads its total from the level instead of a hard-coded /3"
+    "note": "MADELINE 画布控件与载入面板跟主题走；完整 1A 改成 38 房间逐房加载（原版形态）",
+    "noteEn": "MADELINE canvas widgets and loading panel follow the site theme; full 1A now loads room-by-room (38 rooms, original behaviour)"
   }
 }

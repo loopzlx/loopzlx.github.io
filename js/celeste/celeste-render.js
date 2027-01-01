@@ -279,20 +279,22 @@
             ctx.globalAlpha = 1;
         }
 
-        /* 终点旗 */
-        var gx = level.goal.x - camX, gy = level.goal.y - camY;
-        ctx.fillStyle = pal.goal;
-        ctx.globalAlpha = 0.18 + 0.06 * Math.sin(level.time * 3);
-        ctx.fillRect(gx - 6, gy, 20, level.goal.h + 8);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = pal.tileEdge;
-        ctx.fillRect(gx, gy, 2, level.goal.h);
-        ctx.fillStyle = pal.goal;
-        ctx.beginPath();
-        ctx.moveTo(gx + 2, gy + 2);
-        ctx.lineTo(gx + 14, gy + 8);
-        ctx.lineTo(gx + 2, gy + 15);
-        ctx.closePath(); ctx.fill();
+        /* 终点旗（逐房间 1A 里只有最后一个房间有门） */
+        if (level.goal) {
+            var gx = level.goal.x - camX, gy = level.goal.y - camY;
+            ctx.fillStyle = pal.goal;
+            ctx.globalAlpha = 0.18 + 0.06 * Math.sin(level.time * 3);
+            ctx.fillRect(gx - 6, gy, 20, level.goal.h + 8);
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = pal.tileEdge;
+            ctx.fillRect(gx, gy, 2, level.goal.h);
+            ctx.fillStyle = pal.goal;
+            ctx.beginPath();
+            ctx.moveTo(gx + 2, gy + 2);
+            ctx.lineTo(gx + 14, gy + 8);
+            ctx.lineTo(gx + 2, gy + 15);
+            ctx.closePath(); ctx.fill();
+        }
 
         /* 冲刺残影 */
         if (player.trail) {

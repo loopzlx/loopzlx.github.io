@@ -1,5 +1,5 @@
 {
- "generated": "27w53g",
+ "generated": "27w53h",
  "modules": {
   "osu": {
    "files": [
@@ -68,7 +68,7 @@
     "js/celeste/celeste-sfx.js",
     "js/celeste/celeste-ui.js"
    ],
-   "bytes": 860990
+   "bytes": 874139
   },
   "tools": {
    "files": [

@@ -80,7 +80,8 @@
             return { x: s[0] * C.TILE, y: s[1] * C.TILE, w: s[2] * C.TILE, h: C.TILE };
         });
         this.map.oneway = this.oneway;
-        this.goal = { x: data.goal[0] * C.TILE, y: data.goal[1] * C.TILE, w: 8, h: 32 };
+        /* 逐房间的 1A 里只有最后那个房间带终点门，中间房间给 null */
+        this.goal = data.goal ? { x: data.goal[0] * C.TILE, y: data.goal[1] * C.TILE, w: 8, h: 32 } : null;
         this.time = 0;
         this.deaths = 0;
         this.berriesGot = 0;
@@ -189,7 +190,7 @@
         }
 
         /* 终点 */
-        if (!this.finished && overlap(p, this.goal)) {
+        if (!this.finished && this.goal && overlap(p, this.goal)) {
             this.finished = true;
             this.finishTimer = 0;
             ev.push('finish');

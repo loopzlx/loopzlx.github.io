@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53g",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "补一个右箭头图标：上一版顺序播放模式没有对应字形，按钮是空的；现在顺序态显示 →，列表循环是环形箭头，单曲循环在旁边挂 1，随机是交叉箭头，四种状态都能看出来了",
+      "noteEn": "Added the missing right-arrow glyph. The order-play mode had no icon available in the built-in set, so the button rendered blank; it now shows an arrow, with loop, loop-one (with a 1 badge) and shuffle all legible."
+    },
+    {
       "version": "26w53f",
       "line": "8.2",
       "date": "2026-12-31",

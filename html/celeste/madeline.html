@@ -240,8 +240,16 @@ body.widget-mode #stage{cursor:grab}
 /* ==== 站点主题适配层（loopzlx 加）只看外观：颜色/圆角/字体跟站点六套主题，玩法一行不动 ==== */
 :root{--sans:'Inter','Space Grotesk','Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif}
 .btn{border-radius:var(--r-sm)}
-.btn.primary{color:var(--bg)!important}
-.btn.primary:hover{filter:brightness(.92)}
+.btn:hover{background:var(--panel2);border-color:var(--line2)}
+/* 主按钮直接用站点主色，六套主题一眼就是同一个站点 */
+.btn.primary{background:var(--primary,var(--txt))!important;border-color:var(--primary,var(--txt))!important;color:var(--bg)!important}
+.btn.primary:hover{filter:brightness(.94);background:var(--primary,var(--txt))!important;border-color:var(--primary,var(--txt))!important}
+/* 载入面板原来是一块写死的深色渐变，浅色主题下整页发黑 */
+#loader{background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--bg) 72%,var(--txt)) 0%,var(--bg) 70%)!important}
+.kslot:hover{border-color:var(--line2)!important}
+.srow input[type=range]{accent-color:var(--primary,var(--txt))!important}
+#settings .stabs button.on{border-bottom-color:var(--primary,var(--txt))!important;color:var(--txt)!important}
+.dropbox.hot{border-color:var(--primary,var(--txt))!important;background:color-mix(in srgb,var(--primary,#3fb950) 8%,transparent)!important}
 #toast{background:var(--panel2)!important}
 #settings{background:color-mix(in srgb, var(--bg) 84%, transparent)!important;backdrop-filter:blur(10px)}
 #settings .shead,#settings .foot{background:var(--panel)!important}
@@ -256,6 +264,15 @@ body.widget-mode #stage{cursor:grab}
 .lzx-light #hint kbd{background:color-mix(in srgb,var(--bg) 92%,var(--txt))!important;border-color:color-mix(in srgb,var(--bg) 70%,var(--txt))!important}
 .lzx-brutal .btn,.lzx-brutal .srow select,.lzx-brutal #settings .stabs button{border-radius:0!important}
 .lzx-brutal .brand b,.lzx-brutal .btn{letter-spacing:.06em}
+/* 手机竖屏：顶栏四个按钮会把字挤到换行，收一下间距 */
+@media (max-width:560px){
+  header{gap:6px;padding:8px 10px;flex-wrap:wrap;row-gap:6px}
+  .brand{flex:1 0 100%}
+  .brand span{display:none}
+  .spacer{display:none}
+  header .btn{flex:1 1 auto;justify-content:center;padding:6px 8px;font-size:11.5px;min-height:30px}
+  #settings{padding:10px}
+}
 </style>
 </head>
 <body>
@@ -6608,6 +6625,7 @@ function _themeCanvas(theme, w, h, floor){
 }
 function drawSolids(){
   const solidTheme = (assist.solidTheme | 0);
+  const SK = window.LZX_SKIN || {};   // 站点主题色板：地板/窗口这类"网页控件"跟着主题走，关卡贴图不动
   for (const s of world.solids){
     if (WIDGET.on && s.kind !== "floor") continue;   // 挂件只画地面
     if (solidTheme > 0 && (s.kind === "floor" || (!s.kind || s.kind === "window"))){
@@ -6616,12 +6634,12 @@ function drawSolids(){
       continue;
     }
     if (s.kind === "floor"){
-      ctx.fillStyle = "#151517";
+      ctx.fillStyle = SK.floor || "#151517";
       ctx.fillRect(s.x, s.y, s.w, s.h);
-      ctx.fillStyle = "#333338";
+      ctx.fillStyle = SK.line || "#333338";
       ctx.fillRect(s.x, s.y, s.w, 1);
       // 细网格
-      ctx.fillStyle = "rgba(255,255,255,.03)";
+      ctx.fillStyle = SK.grid || "rgba(255,255,255,.03)";
       for (let x = s.x + 6; x < s.x + s.w; x += 12) ctx.fillRect(Math.round(x), s.y + 4, 1, s.h - 4);
       continue;
     }
@@ -6652,22 +6670,22 @@ function drawSolids(){
       ctx.setLineDash([]);
       continue;
     }
-    // 窗口卡片
-    ctx.fillStyle = s.dragging ? "#1c1c1f" : "#151517";
+    // 窗口卡片（跟着站点主题走：浅色主题下就是一张白窗口，深色主题下和面板同色）
+    ctx.fillStyle = s.dragging ? (SK.winDrag || "#1c1c1f") : (SK.win || "#151517");
     ctx.fillRect(s.x, s.y, s.w, s.h);
-    ctx.strokeStyle = s.dragging ? "#4a4a52" : "#333338";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = s.dragging ? (SK.lineHi || "#4a4a52") : (SK.line || "#333338");
+    ctx.lineWidth = SK.stroke || 1;
     ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
     // 标题栏
-    ctx.fillStyle = "#1c1c1f";
+    ctx.fillStyle = SK.bar || "#1c1c1f";
     ctx.fillRect(s.x + 1, s.y + 1, s.w - 2, 9);
-    ctx.fillStyle = "#3a3a42";
+    ctx.fillStyle = SK.dot || "#3a3a42";
     for (let i = 0; i < 3; i++){
       ctx.beginPath(); ctx.arc(s.x + 7 + i*5, s.y + 5.5, 1.2, 0, Math.PI*2); ctx.fill();
     }
     ctx.save();
     ctx.beginPath(); ctx.rect(s.x + 1, s.y + 1, s.w - 2, 9); ctx.clip();
-    ctx.fillStyle = "#6a6a72";
+    ctx.fillStyle = SK.muted || "#6a6a72";
     ctx.font = "5px ui-monospace,monospace";
     ctx.fillText(s.title || "", s.x + 24, s.y + 7.4);
     ctx.restore();
@@ -9220,7 +9238,7 @@ function updateHud(){
   _hudSet(_hudS2, 2, "草莓 " + straw.got + "/" + straw.total + "  金:" + gt + "  " + fmtRunTime(Run.time) +
     (Run.finished ? "  完成" : "") + (Run.msgT > 0 ? "  " + Run.msg : "") + "  ");
   _hudSet(_hudS3, 3,
-    (sp ? "精灵 " + sp + " · " + ASSETS.source : "无资产 · 剪影模式") +
+    (sp ? "精灵 " + sp + " · " + ASSETS.source : "无资产 · 程序化渲染") +
     "  " + fps + "fps");
 }
 
@@ -9398,7 +9416,7 @@ function enterWorld(){
 }
 
 document.getElementById("btnDemo").onclick = () => {
-  ASSETS.spriteCount = 0; ASSETS.source = "剪影模式";
+  ASSETS.spriteCount = 0; ASSETS.source = "程序化渲染";
   enterWorld();
 };
 
@@ -10685,7 +10703,7 @@ try { SfxLib.restore(); } catch(e){}
     if (!saved){
       // 挂件模式没有「无资产预览」按钮，没存过图集就直接用剪影
       if (WIDGET.on && !document.body.classList.contains("ready")){
-        ASSETS.spriteCount = 0; ASSETS.source = "剪影模式"; enterWorld();
+        ASSETS.spriteCount = 0; ASSETS.source = "程序化渲染"; enterWorld();
       }
       return;
     }
@@ -10695,7 +10713,7 @@ try { SfxLib.restore(); } catch(e){}
     if (n) enterWorld();
   } catch(e){
     if (WIDGET.on && !document.body.classList.contains("ready")){
-      ASSETS.spriteCount = 0; ASSETS.source = "剪影模式"; enterWorld();
+      ASSETS.spriteCount = 0; ASSETS.source = "程序化渲染"; enterWorld();
     }
   }
 })();
@@ -10727,13 +10745,34 @@ try { SfxLib.restore(); } catch(e){}
     } catch (e) { return null; }
   }
 
+  /* 画布只认具体颜色（canvas 的 fillStyle 不认 color-mix），所以这里自己算：
+     解析 #rgb / #rrggbb / rgb(a)()，再按 bg→txt 的比例混出灰阶，交给 drawSolids 用 */
+  function parseColor(c) {
+    if (!c) return null;
+    c = String(c).trim();
+    if (c.charAt(0) === '#') {
+      var h = c.slice(1);
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      if (h.length >= 6) return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+      return null;
+    }
+    var m = c.match(/rgba?\(([^)]+)\)/);
+    if (m) { var p = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number); return [p[0] || 0, p[1] || 0, p[2] || 0]; }
+    return null;
+  }
+  function blend(a, b, t) {
+    if (!a) a = [11, 11, 12];
+    if (!b) b = [244, 244, 245];
+    return 'rgb(' + Math.round(a[0] * (1 - t) + b[0] * t) + ',' + Math.round(a[1] * (1 - t) + b[1] * t) + ',' + Math.round(a[2] * (1 - t) + b[2] * t) + ')';
+  }
+
   function apply(theme, vars) {
     var r = document.documentElement, s = r.style;
     THEMES.forEach(function (t) { r.classList.remove(t); });
     if (theme) r.classList.add(theme);
     r.classList.toggle('lzx-light', !!LIGHT[theme]);
     r.classList.toggle('lzx-brutal', !!BRUTAL[theme]);
-    if (!vars) { window.LZX_BG = '#0b0b0c'; return; }
+    if (!vars) { window.LZX_BG = '#0b0b0c'; window.LZX_SKIN = null; return; }
     var bg = vars.bg || '#0b0b0c', txt = vars.text || '#f4f4f5';
     var mix = function (p) { return 'color-mix(in srgb,' + bg + ' ' + (100 - p) + '%,' + txt + ')'; };
     s.setProperty('--bg', bg);
@@ -10745,10 +10784,26 @@ try { SfxLib.restore(); } catch(e){}
     s.setProperty('--txt', txt);
     s.setProperty('--muted', vars.muted || mix(40));
     s.setProperty('--dim', vars.muted || mix(34));
-    if (vars.primary) s.setProperty('--ok', vars.primary);
+    if (vars.primary) { s.setProperty('--ok', vars.primary); s.setProperty('--primary', vars.primary); }
+    if (vars.secondary) s.setProperty('--secondary', vars.secondary);
     s.setProperty('--r', BRUTAL[theme] ? '0px' : '8px');
     s.setProperty('--r-sm', BRUTAL[theme] ? '0px' : '6px');
     window.LZX_BG = bg;
+    // 画布里的"网页控件"（地板 / 三张可拖动窗口）：浅色主题下变白窗口，深色主题下和面板同色
+    var bgC = parseColor(bg), txC = parseColor(txt), light = !!LIGHT[theme];
+    window.LZX_SKIN = {
+      bg: bg,
+      floor: blend(bgC, txC, 0.07),
+      win: blend(bgC, txC, 0.055),
+      winDrag: blend(bgC, txC, 0.15),
+      bar: blend(bgC, txC, 0.11),
+      line: blend(bgC, txC, BRUTAL[theme] ? 0.62 : 0.24),
+      lineHi: blend(bgC, txC, BRUTAL[theme] ? 0.82 : 0.44),
+      dot: blend(bgC, txC, BRUTAL[theme] ? 0.7 : 0.30),
+      stroke: BRUTAL[theme] ? 2 : 1,
+      grid: light ? 'rgba(0,0,0,.055)' : 'rgba(255,255,255,.03)',
+      muted: vars.muted || blend(bgC, txC, 0.45)
+    };
   }
 
   /* ---------- 语言 ---------- */
@@ -10763,12 +10818,12 @@ try { SfxLib.restore(); } catch(e){}
   };
   /* 词级：整句没命中时用，动态生成的 HUD / 提示也能跟着换 */
   var WORD = [
-    ['无资产 · 剪影模式', 'no assets · silhouette'], ['拖动窗口可以当平台', 'drag windows = platforms'],
+    ['无资产 · 程序化渲染', 'no assets · procedural'], ['拖动窗口可以当平台', 'drag windows = platforms'],
     ['一键蹲冲（Demodash）', 'demodash'], ['一键蹲冲', 'demodash'],
     ['金:待取', 'gold: none'], ['金:已取', 'gold: taken'],
     ['网页控件', 'web widget'], ['物理移植原型', 'physics port'],
     ['体力', 'stamina'], ['速度', 'speed'], ['冲刺', 'dash'], ['草莓', 'berries'],
-    ['剪影模式', 'silhouette'], ['无资产', 'no assets'],
+    ['程序化渲染', 'procedural'], ['无资产', 'no assets'],
     ['移动', 'move'], ['蹲下', 'duck'], ['蹲', 'duck'], ['跳跃', 'jump'], ['跳', 'jump'], ['抓取', 'grab'], ['抓', 'grab'],
     ['左Shift', 'L-Shift'], ['小键盘', 'numpad'], ['空格', 'space'], ['窗口', 'window'], ['可以当平台', '= platform'],
     ['音效', 'sfx'], ['音量', 'volume'], ['皮肤', 'skin'], ['发色', 'hair'], ['粒子', 'particles'],

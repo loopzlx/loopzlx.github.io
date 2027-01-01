@@ -137,6 +137,73 @@ def pick_goal(d, prefer_row=None, box=None):
     return [W - 4, H - 6]
 
 
+
+def build_multi(rooms, names, title):
+    """逐房间版本：原版 1A 是「一次只加载一个房间」，房间之间在 .dat 里本来就互相重叠。
+       拼成一张大图会让重叠区的地形叠在一起（走不通、凭空多出墙），所以这里每个房间单独出一份，
+       再记下它在全局坐标里的位置（ox/oy，像素，y 向下），切换房间时用世界坐标换算，和原版一致。"""
+    picked = [rooms[n] for n in names]
+    minx = min(r['x'] for r in picked)
+    topPx = max(r['y'] + r['h'] for r in picked)
+    W = (max(r['x'] + r['w'] for r in picked) - minx) // 8
+    H = (topPx - min(r['y'] for r in picked)) // 8
+
+    out, total_berries = [], 0
+    for r in picked:
+        w8, h8 = r['w'] // 8, r['h'] // 8
+        rows = [row.ljust(w8, '0')[:w8] for row in r['rows']]
+        rows += ['0' * w8] * (h8 - len(rows))
+        grid = [[c != '0' for c in row] for row in rows]
+        rects = merge(grid, w8, h8)
+
+        spikes, springs, crystals, berries, oneway = [], [], [], [], []
+        objects, cps, lifts = [], [], []
+        spawn = None
+        for e in r['ents']:
+            a, n = e['attrs'], e['name']
+            tx = a.get('x', 0) // 8
+            ty = (r['h'] - a.get('y', 0)) // 8
+            ew = max(1, a.get('width', 8) // 8)
+            eh = max(1, a.get('height', 8) // 8)
+            if n == 'player':
+                if spawn is None:
+                    spawn = [a.get('x', 0), r['h'] - a.get('y', 0) - 11]
+            elif n == 'spikesUp':
+                spikes.append([tx, ty - 1, ew, 'up'])
+            elif n == 'spikesDown':
+                spikes.append([tx, ty - 1, ew, 'down'])
+            elif n == 'spikesLeft':
+                spikes.append([tx, ty, eh, 'left'])
+            elif n == 'spikesRight':
+                spikes.append([tx - 1, ty, eh, 'right'])
+            elif n == 'spring':
+                springs.append([tx, ty - 1])
+            elif n == 'refill':
+                crystals.append([tx, ty])
+            elif n in ('strawberry', 'goldenBerry'):
+                berries.append([tx, ty])
+            elif n == 'jumpThru':
+                oneway.append([tx, ty, ew])
+            elif n == 'crumbleBlock':
+                objects.append(['crumble', tx, ty, ew])
+            elif n in ('checkpoint', 'bonfire'):
+                cps.append([tx, ty])
+            elif n == 'zipMover':
+                lifts.append([tx, ty - eh + 1, ew, eh, 'h', 0, 0])
+
+        d = dict(id=r['name'], ox=r['x'] - minx, oy=topPx - (r['y'] + r['h']),
+                 w=w8, h=h8, spawn=spawn or [4 * 8, h8 * 8 - 11],
+                 rects=rects, spikes=spikes, springs=springs, crystals=crystals,
+                 berries=berries, oneway=oneway, objects=objects,
+                 checkpoints=cps, lifts=lifts)
+        if r['name'] == 'lvl_end':
+            d['goal'] = pick_goal(dict(grid=grid, w=w8, h=h8, spikes=spikes), None,
+                                  (2, w8 - 3, 2, h8 - 2))
+        total_berries += len(berries)
+        out.append(d)
+    return dict(name=title, multi=True, totalBerries=total_berries, w=W, h=H, rooms=out)
+
+
 JS = """/* celeste-level-1a.js —— 1A 原版地图（自动生成，勿手改；要改地图请改 tools/gen-1a.py）
    数据来源：Celeste 原版第一章 Forsaken City（B 站 Toy 版内置的 content/original-maps/1-ForsakenCity）
    逐格 1:1 还原：solids 网格里非 '0' 的格子都是实心，坐标就是原版像素坐标。
@@ -156,10 +223,20 @@ JS = """/* celeste-level-1a.js —— 1A 原版地图（自动生成，勿手改
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else SRC
-    names = (sys.argv[2] if len(sys.argv) > 2 else 'lvl_1,lvl_2,lvl_3').split(',')
-    out = sys.argv[3] if len(sys.argv) > 3 else 'js/celeste/celeste-level-1a.js'
+    args = [a for a in sys.argv[1:] if a != '--multi']
+    multi = '--multi' in sys.argv[1:]
+    src = args[0] if len(args) > 0 else SRC
+    names = (args[1] if len(args) > 1 else 'lvl_1,lvl_2,lvl_3').split(',')
+    out = args[2] if len(args) > 2 else 'js/celeste/celeste-level-1a.js'
     rooms = rooms_of(load(src))
+    if multi:
+        d = build_multi(rooms, names, '1A 完整 · %d 房间' % len(names))
+        d['id'] = '1a-orig'
+        open(out, 'w').write(JS % (', '.join(names), json.dumps(d, ensure_ascii=False, separators=(',', ':'))))
+        tot = sum(len(r['spikes']) for r in d['rooms'])
+        print(f"逐房间 {len(d['rooms'])} 间，世界 {d['w']}×{d['h']} 格，草莓 {d['totalBerries']}，尖刺 {tot}")
+        print('已写', out)
+        return
     d = convert(rooms, names, '1A 完整 · %d 房间' % len(names))
     d['id'] = '1a-orig'
     d['name'] = d['title']

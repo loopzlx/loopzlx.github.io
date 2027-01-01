@@ -956,12 +956,18 @@
     };
 
     UI.prototype.update = function (level, player) {
-        var t = level.time, d = level.deaths, b = level.berriesGot, dash = player.dashes;
+        var app = this.app;
+        var multi = app && app.multi;
+        /* 逐房间的 1A：时间和草莓是跨房间的，按 app 的总账算，别每换一间就归零 */
+        var t = multi ? (app.multiTime + level.time) : level.time;
+        var d = multi ? (app.multiDeaths + level.deaths) : level.deaths;
+        var b = multi ? (app.multiBerry + level.berriesGot) : level.berriesGot;
+        var dash = player.dashes;
         /* 时间只按 10ms 刷新，60fps 下 DOM 写入从每秒 60 次降到 10 次 */
         var tt = Math.floor(t * 100) / 100;
         if (tt !== this.last.t) { this.timeEl.textContent = fmtTime(t); this.last.t = tt; }
         if (d !== this.last.d) { this.deathEl.textContent = d; this.last.d = d; }
-        var tot = (level.berries && level.berries.length) || 3;   /* 草莓总数跟着关卡走（完整 1A 是 21 颗） */
+        var tot = multi ? (app.multi.totalBerries || 21) : ((level.berries && level.berries.length) || 3);
         if (b !== this.last.b || tot !== this.last.bt) { this.berryEl.textContent = b + '/' + tot; this.last.b = b; this.last.bt = tot; }
         if (dash !== this.last.dash) {
             var html = '';
@@ -1007,9 +1013,12 @@
     };
 
     UI.prototype.showOver = function (level, best, isPB, splits) {
-        this.overTime.textContent = fmtTime(level.time);
-        this.overDeaths.textContent = level.deaths;
-        this.overBerries.textContent = level.berriesGot + '/' + ((level.berries && level.berries.length) || 3);
+        var app = this.app, multi = app && app.multi;
+        this.overTime.textContent = fmtTime(multi ? (app.multiTime + level.time) : level.time);
+        this.overDeaths.textContent = multi ? (app.multiDeaths + level.deaths) : level.deaths;
+        this.overBerries.textContent = multi
+            ? ((app.multiBerry + level.berriesGot) + '/' + (app.multi.totalBerries || 21))
+            : (level.berriesGot + '/' + ((level.berries && level.berries.length) || 3));
         if (this.overPB) {
             this.overPB.textContent = best ? fmtTime(best) : '—';
             this.overPB.parentNode.classList.toggle('new', !!isPB);
