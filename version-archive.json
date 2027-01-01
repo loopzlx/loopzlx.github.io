@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53p",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "加载期不再能滑走：首页片段其实早就注入到 #app 了，只是被启动层和骨架屏盖着，之前在上面滑一下会把底层滚走，门帘一掀直接落在页面中间；现在从进站到内容就绪这段时间锁住滚动（html 带 lzx-booting，就绪或出错时解锁，另有 8 秒兜底），内容出来才能滑",
+      "noteEn": "No more scrolling away during the load: the home fragment is injected long before it is visible, so swiping on the boot screen used to scroll the page underneath and the curtain lifted onto the middle of the document. Scrolling is now locked from entry until content is ready (lzx-booting on html, released on ready or on error, with an 8s failsafe)"
+    },
+    {
       "version": "26w53o",
       "line": "8.2",
       "date": "2026-12-31",

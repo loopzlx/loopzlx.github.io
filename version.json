@@ -1,7 +1,14 @@
 {
-  "version": "27w53p",
+  "version": "27w53q",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53q",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页面锁 60 帧：物理本来就走固定 1/60 步，但高刷屏让 rAF 一秒画 110+ 次（截图里的 116fps）；现在绘制节流到每 16.67ms 一帧，60/120/144/240Hz 实测都稳定 60fps、游戏时间与 60Hz 一致，HUD 的 fps 也改成按真实时间算（原来会把节流后的帧率算成两倍）",
+      "noteEn": "MADELINE is now frame-locked to 60: physics already ran on a fixed 1/60 step, but high-refresh displays let rAF paint 110+ times a second (the 116fps in your screenshot). Drawing is throttled to one frame per 16.67ms, measured at a steady 60fps on 60/120/144/240Hz with game time matching the 60Hz run, and the HUD fps counter now uses real elapsed time instead of over-reporting"
+    },
     {
       "version": "27w53p",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "首屏样式合并成单文件 css/app.css（fonts+style+icons），全站 43 个页面改用一条带内容哈希的链接：首屏少 2 个往返、样式改一处全站生效、内容不变就不换缓存串；预缓存同步排除合并源",
       "noteEn": "Merged first-paint CSS into a single css/app.css (fonts + style + icons), referenced site-wide by one content-hashed link: two fewer round-trips on first paint, one place to edit for site-wide styles, and a cache string that only changes when the content does; merged sources dropped from the precache"
-    },
-    {
-      "version": "26w53p",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "加载期不再能滑走：首页片段其实早就注入到 #app 了，只是被启动层和骨架屏盖着，之前在上面滑一下会把底层滚走，门帘一掀直接落在页面中间；现在从进站到内容就绪这段时间锁住滚动（html 带 lzx-booting，就绪或出错时解锁，另有 8 秒兜底），内容出来才能滑",
-      "noteEn": "No more scrolling away during the load: the home fragment is injected long before it is visible, so swiping on the boot screen used to scroll the page underneath and the curtain lifted onto the middle of the document. Scrolling is now locked from entry until content is ready (lzx-booting on html, released on ready or on error, with an 8s failsafe)"
     }
   ],
   "date": "2026-12-12",

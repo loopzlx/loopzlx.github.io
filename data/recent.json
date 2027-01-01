@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53p",
+    "version": "27w53q",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "MADELINE 角色改回原版无资产剪影：红圆柱剪影 + IdleMoves 待机招式默认打开（空闲时自己耍），我画的像素小人整套撤掉，HUD 无资产时写回「剪影模式」",
-    "noteEn": "MADELINE goes back to the project's own assetless silhouette: the red capsule figure plus the IdleMoves idle director on by default, the pixel sprite is removed entirely, and the HUD says silhouette again"
+    "note": "MADELINE 页面锁 60 帧：物理本来就走固定 1/60 步，但高刷屏让 rAF 一秒画 110+ 次（截图里的 116fps）；现在绘制节流到每 16.67ms 一帧，60/120/144/240Hz 实测都稳定 60fps、游戏时间与 60Hz 一致，HUD 的 fps 也改成按真实时间算（原来会把节流后的帧率算成两倍）",
+    "noteEn": "MADELINE is now frame-locked to 60: physics already ran on a fixed 1/60 step, but high-refresh displays let rAF paint 110+ times a second (the 116fps in your screenshot). Drawing is throttled to one frame per 16.67ms, measured at a steady 60fps on 60/120/144/240Hz with game time matching the 60Hz run, and the HUD fps counter now uses real elapsed time instead of over-reporting"
   }
 }

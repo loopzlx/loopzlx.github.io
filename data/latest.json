@@ -1,7 +1,14 @@
 {
-  "version": "27w53p",
+  "version": "27w53q",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53q",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页面锁 60 帧：物理本来就走固定 1/60 步，但高刷屏让 rAF 一秒画 110+ 次（截图里的 116fps）；现在绘制节流到每 16.67ms 一帧，60/120/144/240Hz 实测都稳定 60fps、游戏时间与 60Hz 一致，HUD 的 fps 也改成按真实时间算（原来会把节流后的帧率算成两倍）",
+      "noteEn": "MADELINE is now frame-locked to 60: physics already ran on a fixed 1/60 step, but high-refresh displays let rAF paint 110+ times a second (the 116fps in your screenshot). Drawing is throttled to one frame per 16.67ms, measured at a steady 60fps on 60/120/144/240Hz with game time matching the 60Hz run, and the HUD fps counter now uses real elapsed time instead of over-reporting"
+    },
     {
       "version": "27w53p",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "MADELINE 角色上了帧动画：跑动迈步交替、站立呼吸眨眼、起跳蜷腿、下落分腿、冲刺收腿",
       "noteEn": "MADELINE character gets frame animation: alternating steps, breathing and blinking, tucked legs on jump, spread on fall, pulled in on dash"
-    },
-    {
-      "version": "27w53n",
-      "line": "8.2",
-      "date": "2027-01-01",
-      "note": "MADELINE 页的角色有了真正的帧动画（madeline-master 那份 zip 里只有 index.html 和测试脚本、没有角色图集，所以按它那套帧名的状态自己画帧）：跑起来两条腿交替迈步、站久了整格呼吸还会眨眼、起跳蜷腿、下落伸腿分叉、冲刺收腿、蹲下换矮帧，像素严格贴在 0.5 网格上（亚像素不画，免得糊）；想换成原版 sprite 就点右上「替换资产」导入带图集的包，会自动切到真帧",
-      "noteEn": "The MADELINE character finally animates: the madeline-master zip ships index.html and tests only — no character atlas — so frames are drawn per state, the way its frame names are organised. Running alternates the two legs, standing breathes a whole pixel and blinks, jumping tucks the legs, falling spreads them, dashing pulls them in, ducking swaps to the short frame. Pixels snap strictly to the half-pixel grid so nothing blurs. To use the real sprites, hit ASSETS and import a bundle that carries the atlas and it switches to true frames."
     }
   ]
 }

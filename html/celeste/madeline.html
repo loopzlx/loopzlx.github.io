@@ -9284,10 +9284,16 @@ function updateAutonomy(dt){
 /* =====================================================================
    10. 主循环
    ===================================================================== */
-let lastT = 0, acc = 0, fps = 0, fpsAcc = 0, fpsN = 0;
+let lastT = 0, acc = 0, fps = 0, fpsT0 = 0, fpsN = 0;
 const FIXED = 1/60;
+/* 渲染锁 60fps：物理本来就走固定 1/60 步，但高刷屏（120/144Hz）会让 rAF 一秒画 110+ 次——
+   多出来的绘制既不解算力也看不出差别。这里把绘制节流到每 16.6ms 一次（120Hz 上正好隔一帧画一次），
+   物理步进不受影响，HUD 的 fps 也随之稳定在 60/61。 */
+const RENDER_GAP = 1000 / 60;         // 每个要绘制的帧间隔 ≈16.67ms（60/61fps）
+let nextDraw = 0;                     // 下一次允许绘制的时刻（累加器，避免高刷下掉到 48fps）
 
 function frame(t){
+  requestAnimationFrame(frame);
   const dt = Math.min(0.1, (t - lastT) / 1000 || 0);
   lastT = t;
   acc += dt;
@@ -9313,11 +9319,14 @@ function frame(t){
   }
   // 卡顿时（一帧超过 5 个固定步）丢掉欠账，避免越欠越多进入「死亡螺旋」
   if (acc > FIXED) acc = 0;
+  if (t < nextDraw) return;             // 没到下一帧时刻：只走物理，不重绘
+  nextDraw = Math.max(nextDraw + RENDER_GAP, t - RENDER_GAP);
   draw();
-  fpsAcc += dt; fpsN++;
-  if (fpsAcc > 0.5){ fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+  /* fps 用真实时间算（dt 是每次 rAF 的间隔，节流后不能拿它当累计时长） */
+  fpsN++;
+  if (!fpsT0) fpsT0 = t;
+  else if (t - fpsT0 >= 500){ fps = Math.round(fpsN * 1000 / (t - fpsT0)); fpsT0 = t; fpsN = 0; }
   updateHud();
-  requestAnimationFrame(frame);
 }
 
 const hudEl = document.getElementById("hud");
