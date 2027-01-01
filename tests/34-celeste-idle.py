@@ -36,7 +36,10 @@ async def main():
         ok(await pg.evaluate("()=>{const e=document.getElementById('cl-idle');return !!e && !e.hidden}"), "左下角招式标签可见")
 
         # 换招：直接连选 10 次（确定性，不依赖现场帧率），相邻两招必须不同
-        picks = await pg.evaluate("""()=>{ const M=Celeste.IdleMoves, p=CelesteWarp.app().player;
+        picks = await pg.evaluate("""()=>{ const M=Celeste.IdleMoves, a=CelesteWarp.app(), p=a.player;
+            /* 先把他放回出生点站定：待机接管会把人带离地面，空中且不贴墙时只有 Settle 一招，断言就不稳了 */
+            p.x=a.level.map.spawn.x; p.y=a.level.map.spawn.y+11; p.vx=0; p.vy=0;
+            p.onGround=true; p.state='normal'; p.dashes=1;
             const out=[]; let last=0;
             for (let i=0;i<10;i++){ const m=M.choose(p,last); out.push(M.NAMES[m.kind]); last=m.kind; }
             return out; }""")

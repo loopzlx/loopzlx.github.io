@@ -183,6 +183,7 @@
         /* 整页照搬的 madeline 复刻：本地文件，同源 iframe，可导入原版图集与 FMOD bank */
         'madeline': {
             name: 'MADELINE · 原版机制',
+            nameEn: 'MADELINE · ORIGINAL MECHANICS',
             url: './html/celeste/madeline.html',
             local: true              /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
         },
@@ -213,7 +214,7 @@
         if (!t) return;
         GH.toy = id;
         var f = toyFrame(), st = toyStage(), title = $('gh-toy-title'), open = $('gh-toy-open');
-        if (title) title.textContent = t.name;
+        if (title) title.textContent = (document.documentElement.lang === 'en' && t.nameEn) ? t.nameEn : t.name;
         /* 本地整页（madeline）不显示 B 站那条版权说明 */
         var cred = document.querySelector('#gamehub-app .gh-toy-credit');
         if (cred) cred.style.display = t.local ? 'none' : '';

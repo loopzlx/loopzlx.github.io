@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53f",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "播放模式并成一个按钮：顺序 → 列表循环 → 单曲循环 → 随机，点一下换一种，单曲循环时图标右下角挂个 1；手机歌单面板的封面改 3:2、面板略微加高，7 张封面一屏放得下不再被裁；页脚数字在等接口时显示 ··· 而不是 —，确认失败才落 —",
+      "noteEn": "Playback modes collapsed into one button: in order → repeat all → repeat one → shuffle, with a small 1 on the icon for repeat-one. Mobile record shelf uses 3:2 covers in a slightly taller panel so all seven fit without cropping. The footer shows ··· while the counter is still in flight and only falls back to — on a real failure."
+    },
+    {
       "version": "26w53e",
       "line": "8.2",
       "date": "2026-12-31",

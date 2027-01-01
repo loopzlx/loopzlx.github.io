@@ -33,7 +33,7 @@
         this.overPB = document.getElementById('cl-over-pb');
         this.overSplits = document.getElementById('cl-over-splits');
         this.sheet = document.getElementById('cl-sheet');
-        this.last = { t: -1, d: -1, b: -1, dash: -1, idle: null };
+        this.last = { t: -1, d: -1, b: -1, bt: -1, dash: -1, idle: null };
         this.idleEl = document.getElementById('cl-idle');
         this.held = {};
         this.editing = false;
@@ -961,7 +961,8 @@
         var tt = Math.floor(t * 100) / 100;
         if (tt !== this.last.t) { this.timeEl.textContent = fmtTime(t); this.last.t = tt; }
         if (d !== this.last.d) { this.deathEl.textContent = d; this.last.d = d; }
-        if (b !== this.last.b) { this.berryEl.textContent = b + '/3'; this.last.b = b; }
+        var tot = (level.berries && level.berries.length) || 3;   /* 草莓总数跟着关卡走（完整 1A 是 21 颗） */
+        if (b !== this.last.b || tot !== this.last.bt) { this.berryEl.textContent = b + '/' + tot; this.last.b = b; this.last.bt = tot; }
         if (dash !== this.last.dash) {
             var html = '';
             for (var i = 0; i < player.maxDashes; i++) {
@@ -1008,7 +1009,7 @@
     UI.prototype.showOver = function (level, best, isPB, splits) {
         this.overTime.textContent = fmtTime(level.time);
         this.overDeaths.textContent = level.deaths;
-        this.overBerries.textContent = level.berriesGot + '/3';
+        this.overBerries.textContent = level.berriesGot + '/' + ((level.berries && level.berries.length) || 3);
         if (this.overPB) {
             this.overPB.textContent = best ? fmtTime(best) : '—';
             this.overPB.parentNode.classList.toggle('new', !!isPB);

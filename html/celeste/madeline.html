@@ -236,6 +236,27 @@ body.widget-mode #touch, body.widget-mode #toast, body.widget-mode #settings,
 body.widget-mode #loader{display:none!important}
 body.widget-mode #stage{cursor:grab}
 </style>
+<style id="lzx-md-skin">
+/* ==== 站点主题适配层（loopzlx 加）只看外观：颜色/圆角/字体跟站点六套主题，玩法一行不动 ==== */
+:root{--sans:'Inter','Space Grotesk','Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif}
+.btn{border-radius:var(--r-sm)}
+.btn.primary{color:var(--bg)!important}
+.btn.primary:hover{filter:brightness(.92)}
+#toast{background:var(--panel2)!important}
+#settings{background:color-mix(in srgb, var(--bg) 84%, transparent)!important;backdrop-filter:blur(10px)}
+#settings .shead,#settings .foot{background:var(--panel)!important}
+#dpad,#settings,.tbtn{backdrop-filter:blur(6px)}
+.lzx-light #settings{background:color-mix(in srgb,#fff 88%,transparent)!important}
+.lzx-light #dpad,.lzx-light .tbtn{background:color-mix(in srgb,var(--bg) 90%,var(--txt))!important}
+.lzx-light #toast{background:color-mix(in srgb,var(--bg) 92%,var(--txt))!important}
+/* HUD 永远压在深色地板/窗口上，给它一层跟主题走的底板，浅色主题也不会看不见 */
+#hud{background:color-mix(in srgb,var(--bg) 84%,transparent)!important;padding:5px 9px;border-radius:var(--r-sm)}
+.lzx-light #hud,.lzx-light #hud b{color:color-mix(in srgb,var(--bg) 12%,var(--txt))!important}
+.lzx-light #hint,.lzx-light #hint kbd{color:color-mix(in srgb,var(--bg) 14%,var(--txt))!important}
+.lzx-light #hint kbd{background:color-mix(in srgb,var(--bg) 92%,var(--txt))!important;border-color:color-mix(in srgb,var(--bg) 70%,var(--txt))!important}
+.lzx-brutal .btn,.lzx-brutal .srow select,.lzx-brutal #settings .stabs button{border-radius:0!important}
+.lzx-brutal .brand b,.lzx-brutal .btn{letter-spacing:.06em}
+</style>
 </head>
 <body>
 <div id="app">
@@ -6455,6 +6476,9 @@ function drawPlayer(p){
   drawCateline(p, bx, by, true);
   if (p.frameSp){
     drawSprite(p.frameSp, bx, by, flip, Hair.scaleX(p), Hair.scaleY(p));
+  } else if (window.LZX_MADELINE) {
+    /* loopzlx：没导入原版图集时用程序化角色（跑 / 跳 / 冲刺 / 攀爬都有动作），不再是一块色块 */
+    window.LZX_MADELINE(ctx, p, bx, by, flip);
   } else {
     // 没有资产时的剪影（占位，不是原版美术）
     ctx.save();
@@ -6899,7 +6923,7 @@ function draw(){
   if (WIDGET.on){
     ctx.clearRect(0, 0, canvas.width, canvas.height);   // 透明底：由宿主窗口决定背景
   } else {
-    ctx.fillStyle = "#0b0b0c";
+    ctx.fillStyle = (window.LZX_BG || "#0b0b0c");
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
   ctx.setTransform(s, 0, 0, s, world.offsetX || 0, world.offsetY);
@@ -10675,6 +10699,205 @@ try { SfxLib.restore(); } catch(e){}
     }
   }
 })();
+</script>
+<script id="lzx-md-skin-js">
+/* ==== 站点主题 / 语言 / 程序化角色（loopzlx 加，玩法一行不改） ====
+   1. 同源 iframe 里直接读父页主题与 --primary 等变量，父页换主题自动跟随；独立打开时用自带深色；
+   2. 站点语言切成英文时，顶栏 / 面板 / HUD / 按键提示一起换（词级替换，动态文本也能跟上）；
+   3. 没导入原版图集时，用程序化角色顶替原来的三块色块剪影：会跑、会跳、会冲刺、会攀爬。 */
+(function () {
+  'use strict';
+  var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper', 'theme-brutal'];
+  var LIGHT = { 'theme-paper': 1, 'theme-brutal': 1 };
+  var BRUTAL = { 'theme-brutal': 1 };
+
+  function host() { try { if (window.parent !== window && window.parent.document) return window.parent; } catch (e) { } return null; }
+  function hostTheme() {
+    var h = host(); if (!h) return '';
+    var c = h.document.documentElement.className || '';
+    for (var i = 0; i < THEMES.length; i++) if (c.indexOf(THEMES[i]) >= 0) return THEMES[i];
+    return '';
+  }
+  function hostVars() {
+    var h = host(); if (!h) return null;
+    try {
+      var cs = h.getComputedStyle(h.document.documentElement), g = function (n) { return (cs.getPropertyValue(n) || '').trim(); };
+      var o = { primary: g('--primary'), secondary: g('--secondary'), bg: g('--bg-base'), text: g('--text-main'), muted: g('--text-muted') };
+      return (o.bg || o.text) ? o : null;
+    } catch (e) { return null; }
+  }
+
+  function apply(theme, vars) {
+    var r = document.documentElement, s = r.style;
+    THEMES.forEach(function (t) { r.classList.remove(t); });
+    if (theme) r.classList.add(theme);
+    r.classList.toggle('lzx-light', !!LIGHT[theme]);
+    r.classList.toggle('lzx-brutal', !!BRUTAL[theme]);
+    if (!vars) { window.LZX_BG = '#0b0b0c'; return; }
+    var bg = vars.bg || '#0b0b0c', txt = vars.text || '#f4f4f5';
+    var mix = function (p) { return 'color-mix(in srgb,' + bg + ' ' + (100 - p) + '%,' + txt + ')'; };
+    s.setProperty('--bg', bg);
+    s.setProperty('--panel', mix(6));
+    s.setProperty('--panel2', mix(10));
+    s.setProperty('--panel3', mix(15));
+    s.setProperty('--line', mix(14));
+    s.setProperty('--line2', mix(26));
+    s.setProperty('--txt', txt);
+    s.setProperty('--muted', vars.muted || mix(40));
+    s.setProperty('--dim', vars.muted || mix(34));
+    if (vars.primary) s.setProperty('--ok', vars.primary);
+    s.setProperty('--r', BRUTAL[theme] ? '0px' : '8px');
+    s.setProperty('--r-sm', BRUTAL[theme] ? '0px' : '6px');
+    window.LZX_BG = bg;
+  }
+
+  /* ---------- 语言 ---------- */
+  var SENT = {
+    '网页挂件 · 物理移植原型': 'WEB PORT OF THE PHYSICS',
+    '按键设置': 'CONTROLS', '说明': 'HELP', '替换资产': 'ASSETS', '重开': 'RESET',
+    '把 Celeste 的图集接进来': 'Plug Celeste’s atlases in',
+    '无资产预览': 'Preview without assets', '选择文件夹': 'Pick folder', '选择文件': 'Pick files',
+    '操作': 'INPUT', '道具': 'ITEMS', '玩法': 'GAMEPLAY', '外观': 'LOOK', '声音': 'AUDIO', '高级': 'ADVANCED',
+    '编辑位置': 'Move pads', '放 Theo 水晶': 'Place Theo', '放 Seeker': 'Place Seeker',
+    '完成': 'Done', '退出': 'Exit', '重置': 'Reset', '关闭': 'Close', '保存': 'Save', '恢复默认': 'Defaults'
+  };
+  /* 词级：整句没命中时用，动态生成的 HUD / 提示也能跟着换 */
+  var WORD = [
+    ['无资产 · 剪影模式', 'no assets · silhouette'], ['拖动窗口可以当平台', 'drag windows = platforms'],
+    ['一键蹲冲（Demodash）', 'demodash'], ['一键蹲冲', 'demodash'],
+    ['金:待取', 'gold: none'], ['金:已取', 'gold: taken'],
+    ['网页控件', 'web widget'], ['物理移植原型', 'physics port'],
+    ['体力', 'stamina'], ['速度', 'speed'], ['冲刺', 'dash'], ['草莓', 'berries'],
+    ['剪影模式', 'silhouette'], ['无资产', 'no assets'],
+    ['移动', 'move'], ['蹲下', 'duck'], ['蹲', 'duck'], ['跳跃', 'jump'], ['跳', 'jump'], ['抓取', 'grab'], ['抓', 'grab'],
+    ['左Shift', 'L-Shift'], ['小键盘', 'numpad'], ['空格', 'space'], ['窗口', 'window'], ['可以当平台', '= platform'],
+    ['音效', 'sfx'], ['音量', 'volume'], ['皮肤', 'skin'], ['发色', 'hair'], ['粒子', 'particles'],
+    ['无限', 'infinite'], ['无敌', 'invincible'], ['命中框', 'hitbox'], ['抓取模式', 'grab mode'],
+    ['设置', 'settings'], ['说明', 'help'], ['编辑', 'edit'], ['恢复', 'restore']
+  ].sort(function (a, b) { return b[0].length - a[0].length; });
+
+  var lang = '';
+  function walkText(node, fn) {
+    var it = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while ((n = it.nextNode())) { if (n.nodeValue && n.nodeValue.trim()) list.push(n); }
+    list.forEach(function (t) { var v = fn(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; });
+  }
+  function toEn(s) {
+    Object.keys(SENT).forEach(function (k) { if (s.indexOf(k) >= 0) s = s.split(k).join(SENT[k]); });
+    WORD.forEach(function (p) { if (s.indexOf(p[0]) >= 0) s = s.split(p[0]).join(p[1]); });
+    return s;
+  }
+  function toZh(s) {
+    Object.keys(SENT).forEach(function (k) { if (s.indexOf(SENT[k]) >= 0) s = s.split(SENT[k]).join(k); });
+    for (var i = WORD.length - 1; i >= 0; i--) { var p = WORD[i]; if (s.indexOf(p[1]) >= 0) s = s.split(p[1]).join(p[0]); }
+    return s;
+  }
+  function tr(l) {
+    var want = l === 'en';
+    walkText(document.body, want ? toEn : toZh);
+    document.documentElement.lang = want ? 'en' : 'zh-CN';
+    lang = l;
+  }
+  function hostLang() {
+    var h = host(); if (!h) return '';
+    try { var l = h.localStorage.getItem('lzx.lang'); if (l === 'zh' || l === 'en') return l; } catch (e) { }
+    try { return h.document.documentElement.lang === 'zh-CN' ? 'zh' : 'en'; } catch (e) { return ''; }
+  }
+
+  var lastT = '';
+  function tick() {
+    var t = hostTheme();
+    if (t !== lastT) { lastT = t; apply(t, hostVars()); }
+    var l = hostLang();
+    if (l && l !== lang) tr(l);
+    else if (lang === 'en') { /* HUD 每帧重写，周期补翻一次 */ walkText(document.getElementById('hud') || document.body, toEn); walkText(document.querySelector('#hint') || document.body, toEn); }
+  }
+  /* HUD 每帧被 updateHud 重写，直接接管这几个节点的 textContent，英文才不会闪回中文 */
+  (function hookHud() {
+    var h = document.getElementById('hud'); if (!h) return;
+    var d = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+    Array.prototype.forEach.call(h.children, function (el) {
+      try {
+        Object.defineProperty(el, 'textContent', {
+          configurable: true,
+          get: function () { return d.get.call(this); },
+          set: function (v) { d.set.call(this, lang === 'en' ? toEn(String(v)) : String(v)); }
+        });
+      } catch (e) { }
+    });
+  })();
+
+  apply(hostTheme(), hostVars());
+  var l0 = hostLang(); if (l0) tr(l0);
+  setInterval(tick, 600);
+
+  /* ---------- 程序化角色：没有原版图集时的「真人动作」 ---------- */
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+  window.LZX_MADELINE = function (ctx, p, bx, by, flip) {
+    var st = p.state || 'normal', duck = !!p.ducking, dash = st === 'dash', climb = st === 'climb';
+    var vx = p.vx || 0, vy = p.vy || 0, sp = Math.min(Math.hypot(vx, vy), 260);
+    var air = !p.onGround && !climb;
+    var hair = (p.dashes >= 2) ? '#ff8af0' : (p.dashes === 1 ? '#59c8ff' : '#e04c63');
+    if (p.hairFlash > 0) hair = '#ffffff';
+    var body = '#c94f5a', skin = '#ffd9c4', leg = '#39404d', pack = '#8f3f4a';
+    var squish = p.squashY || 1, sqx = p.squashX || 1;
+    if (p.dead) { body = '#7d7d86'; skin = '#9a9aa4'; hair = p.deathColor || '#ac3232'; }
+
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.scale(flip ? -1 : 1, 1);
+    ctx.scale(sqx, squish);
+    if (duck) ctx.scale(1, .70);
+    if (dash) { var ang = Math.atan2(vy, vx || flip * 40) * .45; ctx.rotate(Math.max(-.5, Math.min(.5, ang))); }
+
+    var ph = bx * .16, sw = air ? 0 : Math.sin(ph) * Math.min(sp / 90, 1) * 2.6;
+    ctx.fillStyle = leg;
+    rr(ctx, -3.2 + sw, -6.4, 2.4, 6.4, 1.1);
+    rr(ctx, .8 - sw, -6.4, 2.4, 6.4, 1.1);
+    ctx.fillStyle = '#20242c';
+    rr(ctx, -3.4 + sw, -1.4, 3, 1.4, .6);
+    rr(ctx, .6 - sw, -1.4, 3.4, 1.4, .6);
+
+    ctx.fillStyle = pack;
+    var packOff = air ? -Math.min(sp / 120, 1) * .8 : 0;
+    rr(ctx, -5.6 + packOff, -10.6, 2.8, 4.6, 1.2);
+
+    ctx.fillStyle = body;
+    rr(ctx, -3.4, -11.6, 6.8, 6.4, 1.8);
+
+    ctx.fillStyle = body;
+    if (climb) { rr(ctx, 1.6, -10.2, 2.4, 2.2, 1); ctx.fillStyle = skin; rr(ctx, 3.6, -10.4, 1.6, 1.6, .8); }
+    else if (air) { rr(ctx, -4.6, -10.4, 2, 3.4, .9); rr(ctx, 2.6, -10, 2, 3.2, .9); }
+    else { rr(ctx, -4.2, -9.6, 2, 3.6, .9); ctx.fillStyle = skin; rr(ctx, -4.1, -6.4, 1.8, 1.8, .8); }
+
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(0, -13.6, 3.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#20242c';
+    ctx.beginPath(); ctx.arc(1.5, -13.9, .62, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(.05, -13.9, .5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = hair;
+    var drag = Math.min(sp / 120, 1), up = Math.max(-2.4, Math.min(2.4, vy * .012));
+    if (dash) {
+      ctx.beginPath();
+      ctx.moveTo(-1.2, -15.2); ctx.quadraticCurveTo(-6 - drag * 5, -16.4 + up, -11 - drag * 7, -14.2 + up);
+      ctx.quadraticCurveTo(-6 - drag * 4, -13.2 + up, -1.4, -12.6); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-3.1, -15.6);
+      ctx.quadraticCurveTo(-6.2 - drag * 3.4, -15.4 + up * .6, -7.6 - drag * 4.2, -12.4 + up);
+      ctx.quadraticCurveTo(-5.4 - drag * 2.2, -12.6 + up * .8, -3.4, -13.2); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-1.4, -16.4);
+      ctx.quadraticCurveTo(-5.6 - drag * 3, -17.6 + up, -8.4 - drag * 4, -16.2 + up);
+      ctx.quadraticCurveTo(-5 - drag * 2.4, -15.4 + up, -1.2, -14.6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(-1.6, -15.4, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(1.2, -15.4, 2.0, Math.PI * 1.02, Math.PI * 2.02); ctx.fill();
+    ctx.restore();
+  };
+})();
+
 </script>
 </body>
 </html>
