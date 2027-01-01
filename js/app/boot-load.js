@@ -16,6 +16,9 @@
         if (e.cancelable) e.preventDefault();
     }
     function lockScroll() {
+        /* 本脚本在 head 里同步执行，那时 <body> 还没建出来；直接 lock 会空跑一次（曾经就是这样：
+           body 为 null → 直接 return → 加载动画期间照旧能滑）。所以 body 就绪前先不动，等 DOMContentLoaded 再补。 */
+        if (done || bodyStyled) return;
         try {
             lockY = window.pageYOffset || document.documentElement.scrollTop || 0;
             var b = document.body; if (!b) return;
@@ -44,6 +47,11 @@
     }
     /* 注意顺序：上面的 var（bodyStyled 等）先初始化，再上锁——否则声明语句会把刚置上的标记又刷回 false */
     lockScroll();
+    /* body 还没出来就等 DOMContentLoaded 补一次；另外再兜一次（有的浏览器 DCL 会早于 body 完成解析） */
+    if (!bodyStyled) {
+        document.addEventListener('DOMContentLoaded', lockScroll);
+        setTimeout(lockScroll, 30);
+    }
     function finish() {
         if (done) return; done = true;
         unlock();
@@ -153,7 +161,7 @@ function showError(msg) {
 
 /* 首页片段带 ?v= 版本串，版本变了 URL 就变，所以交给浏览器正常缓存（default）而不是每次都协商：
    回访时能直接吃缓存，省一个往返；no-cache 只在没缓存时才有意义。 */
-fetch('html/home/home.html?v=27w53s', { cache: 'default' })
+fetch('html/home/home.html?v=27w53t', { cache: 'default' })
   .then(r => {
       if(!r.ok) throw new Error('html/home/home.html · HTTP ' + r.status);
       return r.text();
@@ -164,7 +172,7 @@ fetch('html/home/home.html?v=27w53s', { cache: 'default' })
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=27w53s';
+      coreScript.src = 'js/bundles/core.js?v=27w53t';
       coreScript.onerror = () => showError('js/bundles/core.js · failed');
       coreScript.onload = () => {
           /* 首屏就绪以 core 为准：首页各模块、主程序、导航、播放器都在这个包里。
@@ -177,12 +185,12 @@ fetch('html/home/home.html?v=27w53s', { cache: 'default' })
           var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
           idle(function () {
               var extra = document.createElement('script');
-              extra.src = 'js/bundles/deferred.js?v=27w53s';
+              extra.src = 'js/bundles/deferred.js?v=27w53t';
               extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
               document.body.appendChild(extra);
           });
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=27w53s';
+          loaderScript.src = 'js/bundles/loaders.js?v=27w53t';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {};
           document.body.appendChild(loaderScript);

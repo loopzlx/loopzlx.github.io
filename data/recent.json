@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53s",
+    "version": "27w53t",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "补上一版漏掉的对比度：Wiki 里那批小字/徽章/下载按钮在深底上只有 3.6–1.9，全部提到 4.5 以上（灰阶不动、只调明暗），六个主题的无障碍体检 0 问题",
-    "noteEn": "Fixes the contrast the previous release missed: the small labels, badges and download buttons on Wiki sat at 3.6–1.9 against the dark base; all raised above 4.5 by adjusting lightness only, and the audit is clean across all six themes"
+    "note": "加载动画真的锁住了：之前 boot-load.js 在 head 里跑，那时 body 还没建出来，锁滚动那段直接空跑返回（线上实测加载中 body 无样式、滚轮能滚到 1011px）。现在等 body 就绪再上锁，同时给 lzx-booting 补 touch-action:none 与 body 的 overflow 兜底，加载期拖拽/滚轮一律不动，进站后位置不跳",
+    "noteEn": "The landing loader actually locks now: boot-load.js runs in head, where body does not exist yet, so the scroll lock silently returned early (measured live: no body style, wheel scrolled to 1011px mid-load). It now waits for body, and lzx-booting also gets touch-action:none plus a body overflow guard, so drags and wheel do nothing while loading and the page does not jump on entry"
   }
 }

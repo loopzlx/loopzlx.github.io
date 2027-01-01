@@ -1,7 +1,14 @@
 {
-  "version": "27w53s",
+  "version": "27w53t",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53t",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "加载动画真的锁住了：之前 boot-load.js 在 head 里跑，那时 body 还没建出来，锁滚动那段直接空跑返回（线上实测加载中 body 无样式、滚轮能滚到 1011px）。现在等 body 就绪再上锁，同时给 lzx-booting 补 touch-action:none 与 body 的 overflow 兜底，加载期拖拽/滚轮一律不动，进站后位置不跳",
+      "noteEn": "The landing loader actually locks now: boot-load.js runs in head, where body does not exist yet, so the scroll lock silently returned early (measured live: no body style, wheel scrolled to 1011px mid-load). It now waits for body, and lzx-booting also gets touch-action:none plus a body overflow guard, so drags and wheel do nothing while loading and the page does not jump on entry"
+    },
     {
       "version": "27w53s",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "三件事：①首页加载期真锁滚动（body fixed + 手势拦截，iOS 也拦得住，进站后还原；原来只靠 html overflow:hidden，iOS 上滑得动）②MADELINE 在 GameHub 里不再显示「正在把 B 站的游戏拉进来」，它本来就是本站同源页面，换成「正在载入 MADELINE / 一两秒就出来」，B 站那两张卡文案不动 ③Celeste Wiki 换成本人仓库 github-repo-editor 那套 CSS：纯黑白灰变量、1px 细线、6/8px 圆角、零阴影零渐变，代码与数字走等宽字体，去掉表格斑马纹与侧栏条目边框，深浅两套都补齐",
       "noteEn": "Three fixes: (1) the landing loader really locks scrolling now — body fixed plus gesture blocking, which iOS cannot sneak past, restored on entry; html overflow:hidden alone was not enough there. (2) MADELINE no longer claims to be pulling the Bilibili game in — it is a same-origin page, so it says Loading MADELINE, up in a second or two; the two Bilibili cards keep their old copy. (3) Celeste Wiki now uses the CSS from loopzlx/github-repo-editor: pure greyscale variables, 1px hairlines, 6/8px radii, no shadows or gradients, monospace for code and figures, no table zebra and no per-item sidebar borders, in both light and dark"
-    },
-    {
-      "version": "27w53q",
-      "line": "8.2",
-      "date": "2027-01-01",
-      "note": "MADELINE 页面锁 60 帧：物理本来就走固定 1/60 步，但高刷屏让 rAF 一秒画 110+ 次（截图里的 116fps）；现在绘制节流到每 16.67ms 一帧，60/120/144/240Hz 实测都稳定 60fps、游戏时间与 60Hz 一致，HUD 的 fps 也改成按真实时间算（原来会把节流后的帧率算成两倍）",
-      "noteEn": "MADELINE is now frame-locked to 60: physics already ran on a fixed 1/60 step, but high-refresh displays let rAF paint 110+ times a second (the 116fps in your screenshot). Drawing is throttled to one frame per 16.67ms, measured at a steady 60fps on 60/120/144/240Hz with game time matching the 60Hz run, and the HUD fps counter now uses real elapsed time instead of over-reporting"
     }
   ]
 }
