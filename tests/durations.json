@@ -34,5 +34,6 @@
  "_comment": "各浏览器用例在 CI（4 vCPU）上的实测秒数（2026-12-26 实测），用于分片均衡与并发时「长的先跑」（LPT）；新增用例可不填（默认 15s）。",
  "40-sw-update.py": 30,
  "41-changelog-feed.py": 18,
- "42-celeste-retired.py": 18
+ "42-celeste-retired.py": 18,
+ "43-resources.py": 20
 }

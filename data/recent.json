@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "2.1.10",
+    "version": "27w53u",
     "line": "2.1",
     "date": "2027-01-01",
-    "note": "新增「资源库」栏目：独立覆盖层（入口在首页快捷区与 More 菜单），首个资源是 TG Drive 网盘——页面挂在站内、走 Authorization 头跨域调用 Worker（不再依赖第三方 Cookie）；样式沿用 Tools / GameHub 主题变量，手机单列，含深链 ?resources 与 /warp resources",
-    "noteEn": "New Resources section: a standalone overlay (entry in quick launch and More menu) whose first resource is TG Drive — the page lives on the site and calls the Worker cross-origin with an Authorization header instead of third-party cookies; styling follows Tools / GameHub theme variables, single column on mobile, with ?resources deep link and /warp resources"
+    "note": "启用快照版本通道（日常发版回到 27w53x 这种快照号）；资源库补齐规范：覆盖层加 aria-modal / 焦点锁 / Esc 回焦，brutal 与 Swiss 主题补资源库组件覆盖，重跑 critical 让哈希对齐，补 43 号用例与时长",
+    "noteEn": "Switch to the snapshot version channel (daily releases are 27w53x snapshots again); bring the Resources overlay up to spec: aria-modal / focus trap / Esc returns focus, brutal and Swiss theme overrides for the new components, regenerate critical CSS so hashes line up, and add test 43 with its duration"
   }
 }

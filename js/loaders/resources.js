@@ -18,6 +18,7 @@
     var cssReady = null;
     var opened = false;
     var current = null;     // 当前打开的资源名，null = 在首页
+    var lastFocus = null;   // 打开前焦点在哪，关闭时还回去
 
     function loadCss() {
         if (cssReady) return cssReady;
@@ -59,9 +60,14 @@
             extBtn.hidden = true;
             extBtn.removeAttribute('href');
         }
+        if (opened) {
+            if (current) { try { backBtn.focus({ preventScroll: true }); } catch (e) {} }
+            else focusFirst();
+        }
     }
 
     function open(resource) {
+        if (!opened) lastFocus = document.activeElement;
         closeOthers();
         loadCss().then(function () {
             opened = true;
@@ -69,7 +75,7 @@
             layer.setAttribute('aria-hidden', 'false');
             document.body.classList.add('resources-open');
             show(resource && views[resource] ? resource : null);
-            layer.focus({ preventScroll: true });
+            focusFirst();
         });
     }
 
@@ -79,6 +85,20 @@
         layer.classList.remove('is-open');
         layer.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('resources-open');
+        if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+        lastFocus = null;
+    }
+
+    /* 焦点锁在面板里：Tab 在首尾循环；打开时先落到第一个可聚焦元素 */
+    function focusables() {
+        return Array.prototype.slice.call(layer.querySelectorAll(
+            'a[href], button:not([hidden]), iframe, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )).filter(function (el) { return !el.hidden && el.getClientRects().length > 0; });
+    }
+    function focusFirst() {
+        var list = focusables();
+        if (list.length) { try { list[0].focus({ preventScroll: true }); return; } catch (e) {} }
+        layer.focus({ preventScroll: true });
     }
 
     document.addEventListener('click', function (e) {
@@ -99,9 +119,22 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (!opened || e.key !== 'Escape') return;
-        if (current) show(null);
-        else close();
+        if (!opened) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            if (current) show(null);
+            else close();
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        var list = focusables();
+        if (!list.length) return;
+        var first = list[0], last = list[list.length - 1], active = document.activeElement;
+        if (e.shiftKey) {
+            if (active === first || !layer.contains(active)) { e.preventDefault(); last.focus(); }
+        } else if (active === last || !layer.contains(active)) {
+            e.preventDefault(); first.focus();
+        }
     });
 
     window.ResourcesWarp = {

@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:loaders v2.1.10 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:loaders v27w53u — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/tools.js、js/loaders/resources.js、js/loaders/blog.js、js/loaders/projects.js、js/loaders/frames.js */
 /* ==== js/loaders/osu.js ==== */
 /* js/loaders/osu.js —— 把 html/osu/osu.html 片段以覆盖层方式注入主页，不跳转页面
@@ -16,7 +16,7 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
-    var VER = '?v=2.1.9';
+    var VER = '?v=2.1.10';
 
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
@@ -35,7 +35,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=2.1.9';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=2.1.10';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -50,7 +50,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=2.1.9';
+        l.href = CSS_PATH + '?v=2.1.10';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -262,7 +262,7 @@
             if (!left) return resolve();
             list.forEach(function (f) {
                 var s = document.createElement('script');
-                s.src = JS_PATH + f + '?v=2.1.9';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+                s.src = JS_PATH + f + '?v=2.1.10';  /* 版本号：避免浏览器拿旧的缓存脚本 */
                 s.async = false;
                 function step(ok) {
                     if (failed) return;
@@ -441,7 +441,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper', 'theme-brutal', 'theme-sneaker'];
-    var CSS_HREF = 'css/tool-shared.css?v=2.1.9';
+    var CSS_HREF = 'css/tool-shared.css?v=2.1.10';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -664,6 +664,7 @@
     var cssReady = null;
     var opened = false;
     var current = null;     // 当前打开的资源名，null = 在首页
+    var lastFocus = null;   // 打开前焦点在哪，关闭时还回去
 
     function loadCss() {
         if (cssReady) return cssReady;
@@ -705,9 +706,14 @@
             extBtn.hidden = true;
             extBtn.removeAttribute('href');
         }
+        if (opened) {
+            if (current) { try { backBtn.focus({ preventScroll: true }); } catch (e) {} }
+            else focusFirst();
+        }
     }
 
     function open(resource) {
+        if (!opened) lastFocus = document.activeElement;
         closeOthers();
         loadCss().then(function () {
             opened = true;
@@ -715,7 +721,7 @@
             layer.setAttribute('aria-hidden', 'false');
             document.body.classList.add('resources-open');
             show(resource && views[resource] ? resource : null);
-            layer.focus({ preventScroll: true });
+            focusFirst();
         });
     }
 
@@ -725,6 +731,20 @@
         layer.classList.remove('is-open');
         layer.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('resources-open');
+        if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+        lastFocus = null;
+    }
+
+    /* 焦点锁在面板里：Tab 在首尾循环；打开时先落到第一个可聚焦元素 */
+    function focusables() {
+        return Array.prototype.slice.call(layer.querySelectorAll(
+            'a[href], button:not([hidden]), iframe, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )).filter(function (el) { return !el.hidden && el.getClientRects().length > 0; });
+    }
+    function focusFirst() {
+        var list = focusables();
+        if (list.length) { try { list[0].focus({ preventScroll: true }); return; } catch (e) {} }
+        layer.focus({ preventScroll: true });
     }
 
     document.addEventListener('click', function (e) {
@@ -745,9 +765,22 @@
     });
 
     document.addEventListener('keydown', function (e) {
-        if (!opened || e.key !== 'Escape') return;
-        if (current) show(null);
-        else close();
+        if (!opened) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            if (current) show(null);
+            else close();
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        var list = focusables();
+        if (!list.length) return;
+        var first = list[0], last = list[list.length - 1], active = document.activeElement;
+        if (e.shiftKey) {
+            if (active === first || !layer.contains(active)) { e.preventDefault(); last.focus(); }
+        } else if (active === last || !layer.contains(active)) {
+            e.preventDefault(); first.focus();
+        }
     });
 
     window.ResourcesWarp = {

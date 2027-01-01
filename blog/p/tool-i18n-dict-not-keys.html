@@ -25,17 +25,17 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"双语不是翻译：一张 511 条的对照表和它的体检脚本","description":"工具页的中英切换靠「中文原文 → 英文」字典，不靠 key。这套土办法为什么好用，以及怎么用一个脚本拦住「新加了一句中文忘了翻」。","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"zh-CN","image":"https://loopzlx.github.io/blog/og/tool-i18n-dict-not-keys.png","url":"https://loopzlx.github.io/blog/p/tool-i18n-dict-not-keys.html","mainEntityOfPage":"https://loopzlx.github.io/blog/p/tool-i18n-dict-not-keys.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.github.io/"},"keywords":"i18n, 双语, 构建检查","articleSection":"前端","relatedLink":["https://loopzlx.github.io/blog/p/visit-counter-without-cookies.html","https://loopzlx.github.io/blog/p/sw-three-caches-and-update-prompt.html"]}</script>
 <script src="../../js/blog/blog-theme-init.js"></script>
 <script src="../../js/blog/blog-css-defer.js" defer></script>
-<link rel="preload" as="style" data-lzx-defer-css href="../../css/app.css?v=1371c73d65">
+<link rel="preload" as="style" data-lzx-defer-css href="../../css/app.css?v=d970217bb3">
 <link rel="preload" as="style" data-lzx-defer-css href="../../css/blog.css">
 <link rel="preload" as="style" data-lzx-defer-css href="../../css/responsive.css">
 <noscript>
-<link rel="stylesheet" href="../../css/app.css?v=1371c73d65">
+<link rel="stylesheet" href="../../css/app.css?v=d970217bb3">
 <link rel="stylesheet" href="../../css/blog.css">
 <link rel="stylesheet" href="../../css/responsive.css">
 </noscript>
 <style id="lzx-critical">
 /* 生成物，别手改：npm run build:critical（python3 tools/build-critical.py --only=blog）
-   目标页 blog/index.html + blog/p/blog-lcp-byte-diet.html · 来源 css/app.css(v=7f59238557) + css/tailwind.local.css(v=7348c869ab) */
+   目标页 blog/index.html + blog/p/blog-lcp-byte-diet.html · 来源 css/app.css(v=d970217bb3) + css/tailwind.local.css(v=7348c869ab) */
 @font-face { font-family: Inter; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../assets/fonts/inter-var.woff2") format("woff2"); }
 @font-face { font-family: Orbitron; font-weight: 400 900; font-style: normal; font-display: swap; src: url("../assets/fonts/orbitron-var.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal; font-display: swap; src: url("../assets/fonts/space-grotesk-var.woff2") format("woff2"); }
@@ -174,7 +174,7 @@ html.theme-paper body{font-weight: 450; letter-spacing: -0.005em;}
 html.theme-paper h1, html.theme-paper h2, html.theme-paper h3, html.theme-paper .font-black, html.theme-paper .logo{font-weight: 800; letter-spacing: -0.035em; line-height: 1.02;}
 html.theme-paper h2{text-transform: none; border-top: 2px solid rgb(10, 10, 10); padding-top: 10px;}
 html.theme-paper :is(div, section, article, a, button, input, textarea, select, img, ul, li, label, details, summary, nav, header, footer, canvas):not(.rounded-full):not([class*="avatar"]){border-radius: 0px !important;}
-html.theme-paper button, html.theme-paper .filter-btn, html.theme-paper .tools-btn, html.theme-paper .gh-btn{letter-spacing: 0.08em;}
+html.theme-paper button, html.theme-paper .filter-btn, html.theme-paper .tools-btn, html.theme-paper .gh-btn, html.theme-paper .rs-btn{letter-spacing: 0.08em;}
 html.theme-paper ::selection{background: var(--primary); color: rgb(255, 255, 255);}
 html.theme-paper footer{opacity: 1; border-top: 2px solid rgb(10, 10, 10); font-weight: 600;}
 html.theme-paper{--primary: #e10600; --secondary: #0a0a0a; --bg-base: #ffffff; --text-main: #0a0a0a; --text-muted: #555; --glass-bg: #ffffff; --glass-border: #0a0a0a; --grid-color: rgba(10,10,10,.07);}
@@ -209,7 +209,7 @@ html.theme-paper :is(h2, h3){letter-spacing: -0.03em !important;}
 html.theme-paper :is(#main-nav, .tools-top, .gh-top, .bl-top){background: rgb(252, 252, 252) !important; border-bottom: 2px solid rgb(10, 10, 10) !important; backdrop-filter: none !important;}
 html.theme-paper :is(#main-nav, .tools-top, .gh-top, .bl-top) :is(a, button):hover{color: rgb(51, 51, 51) !important;}
 html.theme-paper ::selection{background: rgb(10, 10, 10); color: rgb(255, 255, 255);}
-html.theme-paper :is(input[type="text"], input[type="search"], input[type="email"], input:not([type]), textarea, select){background: rgb(255, 255, 255) !important; border-width: 0px 0px 1px !important; border-top-style: initial !important; border-right-style: initial !important; border-left-style: initial !important; border-top-color: initial !important; border-right-color: initial !important; border-left-color: initial !important; border-image: initial !important; border-bottom-style: solid !important; border-bottom-color: rgb(10, 10, 10) !important; border-radius: 0px !important; box-shadow: none !important;}
+html.theme-paper :is(input[type="text"], input[type="search"], input[type="email"], input:not([type]), textarea, select){background: rgb(255, 255, 255) !important; border-width: 0px 0px 1px !important; border-style: none none solid !important; border-color: currentcolor currentcolor rgb(10, 10, 10) !important; border-image: none !important; border-radius: 0px !important; box-shadow: none !important;}
 html.theme-paper :is(.bl-friends h1, .bl-listhead h1, .bl-ahead h1){border-top-width: 2px !important;}
 html.theme-paper body::before{background: none !important;}
 html.theme-paper .bl-btn{min-height: 34px; display: inline-flex; align-items: center; justify-content: center; line-height: 1.15 !important; height: auto !important; padding: 6px 14px !important;}
@@ -218,10 +218,10 @@ html.theme-brutal{--primary: #111111; --secondary: #ffd60a; --on-primary: #fff; 
 html.theme-brutal body{background: rgb(245, 243, 238); color: rgb(17, 17, 17);}
 html.theme-brutal body::before{content: ""; position: fixed; inset: 0px; z-index: -1; pointer-events: none; background: radial-gradient(rgba(17, 17, 17, 0.17) 1px, transparent 1px) 0px 0px / 18px 18px;}
 html.theme-brutal :is(h1, h2, .font-black, .logo){font-weight: 900 !important; letter-spacing: -0.03em !important;}
-html.theme-brutal :is(.glass-card, .tools-card, .gh-card, .pj-c, .hl-card, .hu-item, .hero-launch, .hero-updates, .bl-card, .bl-c){background: rgb(255, 253, 247) !important; border: 3px solid rgb(17, 17, 17) !important; border-radius: 0px !important; box-shadow: rgb(17, 17, 17) 6px 6px 0px !important;}
-html.theme-brutal :is(.tools-btn, .gh-btn, .btn, .bl-btn){background: rgb(17, 17, 17) !important; color: rgb(255, 255, 255) !important; border: 2px solid rgb(17, 17, 17) !important; border-radius: 0px !important; box-shadow: rgb(17, 17, 17) 3px 3px 0px !important; font-weight: 700 !important;}
-html.theme-brutal :is(.tools-btn, .gh-btn, .btn, .bl-btn):hover{background: rgb(255, 214, 10) !important; color: rgb(17, 17, 17) !important; box-shadow: rgb(17, 17, 17) 3px 3px 0px !important;}
-html.theme-brutal :is(#main-nav, .tools-top, .gh-top, .bl-top){background: rgb(245, 243, 238) !important; border-bottom: 3px solid rgb(17, 17, 17) !important; backdrop-filter: none !important;}
+html.theme-brutal :is(.glass-card, .tools-card, .gh-card, .rs-card, .pj-c, .hl-card, .hu-item, .hero-launch, .hero-updates, .bl-card, .bl-c){background: rgb(255, 253, 247) !important; border: 3px solid rgb(17, 17, 17) !important; border-radius: 0px !important; box-shadow: rgb(17, 17, 17) 6px 6px 0px !important;}
+html.theme-brutal :is(.tools-btn, .gh-btn, .rs-btn, .btn, .bl-btn){background: rgb(17, 17, 17) !important; color: rgb(255, 255, 255) !important; border: 2px solid rgb(17, 17, 17) !important; border-radius: 0px !important; box-shadow: rgb(17, 17, 17) 3px 3px 0px !important; font-weight: 700 !important;}
+html.theme-brutal :is(.tools-btn, .gh-btn, .rs-btn, .btn, .bl-btn):hover{background: rgb(255, 214, 10) !important; color: rgb(17, 17, 17) !important; box-shadow: rgb(17, 17, 17) 3px 3px 0px !important;}
+html.theme-brutal :is(#main-nav, .tools-top, .gh-top, .rs-top, .bl-top){background: rgb(245, 243, 238) !important; border-bottom: 3px solid rgb(17, 17, 17) !important; backdrop-filter: none !important;}
 html.theme-brutal ::selection{background: rgb(255, 214, 10); color: rgb(17, 17, 17);}
 html.theme-paper{--log-bg: #ffffff;}
 html.theme-brutal{--log-bg: #f5f3ee;}
@@ -254,7 +254,7 @@ html body::before, html body::after{display: none !important; background: none !
   0% { opacity: 0; transform: translateY(8px) scale(0.985); }
   100% { opacity: 1; transform: none; }
 }
-.fa, .fas, .fab, .fa-solid, .fa-brands{display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; background: transparent; flex: 0 0 auto;}
+.fa, .fas, .fab, .fa-solid, .fa-brands{display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; background: none; flex: 0 0 auto;}
 @keyframes lzx-fa-spin { 
   100% { transform: rotate(360deg); }
 }
@@ -279,7 +279,7 @@ a{color: inherit; text-decoration: none;}
 .bl-btn{display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0px 12px; border-radius: 8px; cursor: pointer; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main); font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 12px; letter-spacing: 0.08em; line-height: 1; transition: border-color 0.2s, color 0.2s, background 0.2s;}
 .bl-btn:hover, .bl-btn.is-on{border-color: var(--primary); color: var(--primary-ink, var(--primary));}
 .bl-select{position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0px 8px 0px 10px; border: 1px solid var(--glass-border); border-radius: 8px; background: var(--glass-bg);}
-.bl-select select{appearance: none; background: transparent; border: 0px; color: var(--text-main); font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 12px; padding-right: 6px; cursor: pointer;}
+.bl-select select{appearance: none; background: none; border: 0px; color: var(--text-main); font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 12px; padding-right: 6px; cursor: pointer;}
 .bl-select select option{background: var(--bg-base); color: var(--text-main);}
 .bl-main{flex: 1 1 0%; width: min(1160px, 100%); margin: 0px auto; padding: clamp(18px, 4vw, 44px) clamp(14px, 3vw, 28px) 56px; box-sizing: border-box;}
 .bl-main{min-height: calc(-60px + 100vh);}
