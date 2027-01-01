@@ -1,7 +1,14 @@
 {
-  "version": "27w53j",
+  "version": "27w53k",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53k",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页的 1A 换成原版那套紫：深紫砖块 + 亮紫描边 + 白刺 + 紫黑底，不再是极简灰砖；浅色主题（Swiss/Brutal 等）自动换成中性灰阶，不跟白底打架",
+      "noteEn": "The 1A in MADELINE now uses the original palette — deep purple bricks, bright purple edges, white spikes and a purple-black ground instead of the grey bricks; light themes fall back to neutral greys so it does not fight a white page"
+    },
     {
       "version": "27w53j",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "蔚蓝默认直接进原版完整 1A：38 房间逐房加载，关卡列表里它排第一并标「原版」",
       "noteEn": "Celeste now opens straight into the full original 1A (38 rooms, loaded one at a time); it sits first in the level list and is tagged original"
-    },
-    {
-      "version": "27w53h",
-      "line": "8.2",
-      "date": "2027-01-01",
-      "note": "MADELINE 画布控件与载入面板跟主题走；完整 1A 改成 38 房间逐房加载（原版形态）",
-      "noteEn": "MADELINE canvas widgets and loading panel follow the site theme; full 1A now loads room-by-room (38 rooms, original behaviour)"
     }
   ]
 }

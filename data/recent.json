@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53j",
+    "version": "27w53k",
     "line": "8.2",
     "date": "2027-01-01",
-    "note": "MADELINE 页（原版物理那套）不再停在文件窗口沙盒：打开就直接进完整 1A，38 间房一路打下去，越出房间边框自动切下一间；地形按站点极简砖块画（跟六套主题走），没有原版图集也能看到一排排尖刺、21 颗草莓按房间摆、草莓总数跨房不归零",
-    "noteEn": "The MADELINE page no longer opens on the file-window sandbox: it drops you straight into the full 1A and you can play all 38 rooms, walking off a room edge carries you into the next one. Terrain is drawn as plain site-themed bricks, spikes show up even without the original atlases, and the 21 strawberries sit in their real rooms with a cross-room total"
+    "note": "MADELINE 页的 1A 换成原版那套紫：深紫砖块 + 亮紫描边 + 白刺 + 紫黑底，不再是极简灰砖；浅色主题（Swiss/Brutal 等）自动换成中性灰阶，不跟白底打架",
+    "noteEn": "The 1A in MADELINE now uses the original palette — deep purple bricks, bright purple edges, white spikes and a purple-black ground instead of the grey bricks; light themes fall back to neutral greys so it does not fight a white page"
   }
 }

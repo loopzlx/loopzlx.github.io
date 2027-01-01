@@ -1,7 +1,14 @@
 {
-  "version": "27w53j",
+  "version": "27w53k",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53k",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "MADELINE 页的 1A 换成原版那套紫：深紫砖块 + 亮紫描边 + 白刺 + 紫黑底，不再是极简灰砖；浅色主题（Swiss/Brutal 等）自动换成中性灰阶，不跟白底打架",
+      "noteEn": "The 1A in MADELINE now uses the original palette — deep purple bricks, bright purple edges, white spikes and a purple-black ground instead of the grey bricks; light themes fall back to neutral greys so it does not fight a white page"
+    },
     {
       "version": "27w53j",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "首屏提速：进站这一秒不再白等——启动动画期间就把主包 core.js、style.css、icons.css、loaders.js 预取下来；load.html 直接 preload core.js/loaders.js 与正文字体，照片墙全部改懒加载低优先级；home.html 的取数策略从每次校验改成走缓存",
       "noteEn": "Faster first paint: the boot animation now prefetches the main bundle, style.css, icons.css and loaders so load.html hits cache; load.html preloads core.js, loaders.js and the UI font; gallery images are lazy/low-priority; home.html fetches from cache instead of revalidating every time"
-    },
-    {
-      "version": "26w53j",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "轻提示条贴回播放条上方（上一版挪太高，飘到社交链接那排上了）",
-      "noteEn": "Toast sits right above the player bar again; last version had it floating over the social links row."
     }
   ],
   "date": "2026-12-12",

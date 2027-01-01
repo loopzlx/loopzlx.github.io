@@ -1312,6 +1312,8 @@ function celEnter(i){
   }
   layoutWorld();
   resizeCanvas();
+  const SKc = window.LZX_SKIN || {};
+  try { cv.style.background = SKc.celBg || "#0c0818"; } catch (e) {}
   // 草莓：本房间的按数据摆，总数用整关 21 颗做账
   if (typeof straw !== "undefined" && straw){
     CEL.taken = CEL.taken || {};
@@ -6785,15 +6787,16 @@ function drawSolids(){
     if (s.kind === "kevin") continue;   // 凯文自己画（drawEntitiesBehind）
     if (s.kind === "cel"){
       /* 原版 1A 的地形：极简砖块（跟着站点主题走，不画不存在的窗口标题栏） */
-      ctx.fillStyle = SK.win || "#151517";
+      ctx.fillStyle = SK.celWall || "#2c2146";
       ctx.fillRect(s.x, s.y, s.w, s.h);
-      ctx.fillStyle = SK.lineHi || "#4a4a52";       // 顶面高光，别让整块看着像空线框
-      ctx.fillRect(s.x + 1, s.y + 1, s.w - 2, 1);
-      ctx.fillStyle = SK.grid || "rgba(255,255,255,.03)";
-      for (let yy = s.y + 7; yy < s.y + s.h; yy += 8)
-        for (let xx = s.x + ((Math.floor((yy - s.y) / 8) % 2) ? 4 : 0) + 3; xx < s.x + s.w; xx += 8)
-          ctx.fillRect(Math.round(xx), Math.round(yy), 1, 1);
-      ctx.strokeStyle = SK.line || "#333338";
+      if (s.h > 14){                                // 砖块里压几道暗缝，别让一大片糊成一块
+        ctx.fillStyle = SK.celIn || "#241a38";
+        for (let yy = s.y + 16; yy < s.y + s.h - 3; yy += 16)
+          ctx.fillRect(s.x + 2, Math.round(yy), s.w - 4, 1);
+      }
+      ctx.fillStyle = SK.celEdge || "#9a7fe6";      // 顶面亮边
+      ctx.fillRect(s.x, s.y, s.w, 1);
+      ctx.strokeStyle = SK.celEdge || "#9a7fe6";
       ctx.lineWidth = SK.stroke || 1;
       ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
       continue;
@@ -10957,7 +10960,12 @@ try { SfxLib.restore(); } catch(e){}
       dot: blend(bgC, txC, BRUTAL[theme] ? 0.7 : 0.30),
       stroke: BRUTAL[theme] ? 2 : 1,
       grid: light ? 'rgba(0,0,0,.055)' : 'rgba(255,255,255,.03)',
-      muted: vars.muted || blend(bgC, txC, 0.45)
+      muted: vars.muted || blend(bgC, txC, 0.45),
+      /* 1A 地形：默认给原版那套紫（深紫砖 + 亮紫描边），浅色主题换成中性灰阶 */
+      celBg:   light ? blend(bgC, txC, 0.02) : '#0c0818',
+      celWall: light ? blend(bgC, txC, 0.10) : '#2c2146',
+      celIn:   light ? blend(bgC, txC, 0.06) : '#241a38',
+      celEdge: light ? blend(bgC, txC, 0.42) : '#9a7fe6'
     };
   }
 
