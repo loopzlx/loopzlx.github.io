@@ -157,6 +157,9 @@
             case 'climbhop':    T(220, 330, 0.08, 'triangle', 0.12); N(0.06, 0.12, 900, 400, 'bandpass', 1); break;
             case 'tired':       N(0.18, 0.10, 900, 420, 'bandpass', 1.5); T(300, 150, 0.14, 'square', 0.10); break;
             case 'bounce':      T(280, 560, 0.10, 'triangle', 0.25); break;
+            case 'bumper':      T(460, 920, 0.09, 'triangle', 0.24); N(0.06, 0.10, 2200, 900, 'bandpass', 1); break;
+            case 'cloud':       T(420, 820, 0.10, 'sine', 0.20); N(0.05, 0.14, 1600, 500, 'bandpass', 0.6); break;
+            case 'crumble':     N(0.16, 0.26, 760, 150, 'lowpass', 1); T(220, 96, 0.16, 'square', 0.10); break;
             case 'spring':      T(300, 760, 0.12, 'triangle', 0.26); T(600, 980, 0.10, 'sine', 0.16, 0.04); break;
             case 'springRed':   T(380, 980, 0.12, 'triangle', 0.28); T(760, 1320, 0.10, 'sine', 0.18, 0.04); break;
             case 'pickup':      T(520, 780, 0.07, 'triangle', 0.22); T(780, 1040, 0.07, 'triangle', 0.18, 0.06); break;

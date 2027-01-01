@@ -347,6 +347,9 @@
             if (ev[i] === 'crystal') this.sfx.play('crystal');
             if (ev[i] === 'berry') this.sfx.play('berry');
             if (ev[i] === 'spring') this.sfx.play('spring');
+            if (ev[i] === 'bumper') this.sfx.play('bumper');
+            if (ev[i] === 'cloud') this.sfx.play('cloud');
+            if (ev[i] === 'crumble') this.sfx.play('crumble');
             if (ev[i] === 'checkpoint') {
                 this.splits.push({ t: this.level.time, d: this.level.deaths });
                 this.sfx.play('spring');

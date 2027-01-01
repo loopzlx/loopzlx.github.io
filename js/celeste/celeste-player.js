@@ -32,7 +32,7 @@
         return (Celeste.entityAt && list && list.length) ? Celeste.entityAt(list, x, y, w, h, type) : null;
     }
 
-    var StNormal = 0, StClimb = 1, StDash = 2, StSwim = 3, StHold = 8, StDream = 9, StFly = 19, STAND_H = 11, DEFAULTS = { infDash: false, gravity: 1, runMult: 1, ice: false, springy: false };
+    var StNormal = 0, StClimb = 1, StDash = 2, StSwim = 3, StLaunch = 5, StHold = 8, StDream = 9, StFly = 19, STAND_H = 11, DEFAULTS = { infDash: false, gravity: 1, runMult: 1, ice: false, springy: false };
 
     /* MOD / 异变模式参数；未开启时全部取原版常量，运动逻辑不变 */
     function MOD(k) {
@@ -42,7 +42,8 @@
     }
     var STATE_NAMES = [];
     STATE_NAMES[0] = 'normal'; STATE_NAMES[1] = 'climb'; STATE_NAMES[2] = 'dash';
-    STATE_NAMES[3] = 'swim'; STATE_NAMES[8] = 'hold'; STATE_NAMES[9] = 'dream';
+    STATE_NAMES[3] = 'swim'; STATE_NAMES[5] = 'launch';
+    STATE_NAMES[8] = 'hold'; STATE_NAMES[9] = 'dream';
     STATE_NAMES[19] = 'fly';
 
     function Player(map, particles) {
@@ -111,6 +112,8 @@
         this.holding = null;
         this.dreamTimer = 0;
         this.dreamDir = { x: 0, y: 0 };
+        this.launched = false;
+        this.hitSquashTimer = 0;
         this.starFlyTimer = 0;
         this.starFlySpeed = 0;
         this.events = [];
@@ -472,6 +475,7 @@
         else if (this.State === StClimb) this.ClimbUpdate(dt, moveX, moveY, !!inp.jumpPressed);
         else if (this.State === StSwim) this.swimUpdate(dt, moveX, moveY, !!inp.jumpPressed);
         else if (this.State === StDream) this.dreamUpdate(dt);
+        else if (this.State === StLaunch) this.launchUpdate(dt, moveX, moveY, !!inp.jumpPressed);
         else if (this.State === StFly) this.starFlyUpdate(dt, moveX, moveY, !!inp.jumpPressed);
         else this.NormalUpdate(dt, moveX, moveY, !!inp.jumpPressed);
 
@@ -1000,6 +1004,84 @@
         this.Speed.y = speed;
         this.varJumpSpeed = speed;
         this.squish = 1.5;
+        this.events.push('bounce');
+    };
+
+    /* ---------------- 被弹飞（Player.ExplodeLaunch / LaunchUpdate） ----------------
+       弹球、河豚自爆、果冻都走这里：把「物件中心 → 玩家中心」的单位向量当方向，
+       几乎从正上方来时直接竖直向上；速度 280，向上不足时补到 -150 并打开 autoJump；
+       水平方向若玩家正按着同一侧再乘 1.2（原版 ExplodeLaunch 的 boost）。 */
+    Player.prototype.explodeLaunch = function (fromX, fromY, snapUp, sidesOnly) {
+        var cx = this.x + this.w / 2, cy = this.y + this.h / 2;
+        var nx = cx - fromX, ny = cy - fromY;
+        var len = Math.sqrt(nx * nx + ny * ny);
+        if (len < 1e-5) { nx = 0; ny = -1; len = 1; }
+        nx /= len; ny /= len;
+        var dotUp = ny;
+        if (snapUp !== false && dotUp <= -0.7) { nx = 0; ny = -1; }
+        else if (dotUp <= 0.65 && dotUp >= -0.55) { ny = 0; nx = nx < 0 ? -1 : 1; }
+        if (sidesOnly && nx !== 0) { ny = 0; nx = nx < 0 ? -1 : 1; }
+        this.Speed.x = 280 * nx;
+        this.Speed.y = 280 * ny;
+        if (this.Speed.y <= 50) {
+            this.Speed.y = Math.min(-150, this.Speed.y);
+            this.autoJump = true;
+            this.autoJumpTimer = C.BounceAutoJumpTime;
+        }
+        if (this.Speed.x !== 0 && Math.sign(this.moveX) === Math.sign(this.Speed.x)) this.Speed.x *= 1.2;
+        this.Dashes = this.maxDashes;
+        this.Stamina = C.ClimbMaxStamina;
+        this.dashCooldownTimer = C.DashCooldown;
+        this.dashAttackTimer = 0;
+        this.State = StLaunch;
+        this.launched = true;
+        this.squish = 1.4;
+        this.events.push('bounce');
+    };
+
+    /* LaunchUpdate：弹飞途中不吃方向键，竖直速度往 160 靠（上升 450/s、下落 225/s），
+       水平 200/s 衰减，速度掉到 220 以下回 Normal；期间仍可冲刺 / 接箱子。 */
+    Player.prototype.launchUpdate = function (dt, moveX, moveY, jumpPressed) {
+        if (this.Dashes > 0 && this.dashCooldownTimer <= 0 && !this.holding &&
+            this.input && this.input.dashPressed) {
+            this.launched = false;
+            this.StartDash(moveX, moveY, !!this.input.demoPressed);
+            return;
+        }
+        if (!this.holding && this.input && this.input.grab && this.Stamina > 0 && !this.Ducking) {
+            var got = null;
+            var list = this.map.entities || [];
+            for (var i = 0; i < list.length; i++) {
+                var e = list[i];
+                if (e.type === 'box' && e !== this.holding && !e.held &&
+                    this.x < e.x + e.w && this.x + this.w > e.x &&
+                    this.y < e.y + e.h && this.y + this.h > e.y) { got = e; break; }
+            }
+            if (got && this.tryPickup(got)) { this.launched = false; this.State = StNormal; return; }
+        }
+        this.Speed.y = app(this.Speed.y, 160, (this.Speed.y < 0 ? 450 : 225) * dt);
+        this.Speed.x = app(this.Speed.x, 0, 200 * dt);
+        if (Math.sqrt(this.Speed.x * this.Speed.x + this.Speed.y * this.Speed.y) < 220) {
+            this.launched = false;
+            this.State = StNormal;
+        }
+    };
+
+    /* Player.Rebound：被推不动的面（凯文方块）把冲刺弹回来——
+       Speed.X = dir*120、Speed.Y = -120、varJump 0.15、autoJump，回 Normal。 */
+    Player.prototype.rebound = function (dir) {
+        this.Speed.x = dir * 120;
+        this.Speed.y = -120;
+        this.varJumpTimer = 0.15;
+        this.varJumpSpeed = -120;
+        this.autoJump = true;
+        this.autoJumpTimer = C.BounceAutoJumpTime;
+        this.dashAttackTimer = 0;
+        this.wallSlideTimer = C.WallSlideTime;
+        this.wallBoostTimer = 0;
+        this.launched = false;
+        this.State = StNormal;
+        this.squish = 1.35;
         this.events.push('bounce');
     };
 
