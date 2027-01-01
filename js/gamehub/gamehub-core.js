@@ -225,6 +225,15 @@
         var load = $('gh-toy-load'), loadOpen = $('gh-toy-load-open');
         if (load) load.classList.remove('is-slow');
         if (loadOpen) loadOpen.href = t.url;
+        /* 本地整页（madeline）不走「拉 B 站资源」那句：换成站点自己的加载文案 */
+        if (load) {
+            var lb = load.querySelector('b'), lt = load.querySelector('.gh-toy-load-tip');
+            if (lb) lb.setAttribute('data-i18n', t.local ? 'toy.loadingLocal' : 'toy.loading');
+            if (lt) lt.setAttribute('data-i18n', t.local ? 'toy.loadingTipLocal' : 'toy.loadingTip');
+            var lh = document.querySelector('#gamehub-app .gh-toy-hint');
+            if (lh) lh.setAttribute('data-i18n', t.local ? 'toy.hintLocal' : 'toy.hint');
+            if (GH.i18n && GH.i18n.apply) GH.i18n.apply();
+        }
         if (f) {
             f.onload = function () {
                 if (st) st.classList.add('is-ready');

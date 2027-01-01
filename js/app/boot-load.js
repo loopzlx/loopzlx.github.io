@@ -8,7 +8,42 @@
         for (var i = 0; i < im.length; i++) if (!im[i].complete) return false;
         return true;
     }
-    function unlock() { document.documentElement.classList.remove('lzx-booting'); }
+    /* 锁滚动加固：html.lzx-booting{overflow:hidden} 在 iOS Safari（以及部分安卓浏览器）拦不住触摸滚动，
+       用户在加载动画上滑一下，门帘一掀就落在页面中间。这里再叠一层 body fixed + 手势拦截，解锁时把位置还回去。 */
+    var lockY = 0, bodyStyled = false;
+    function stopScroll(e) {
+        if (done) return;
+        if (e.cancelable) e.preventDefault();
+    }
+    function lockScroll() {
+        try {
+            lockY = window.pageYOffset || document.documentElement.scrollTop || 0;
+            var b = document.body; if (!b) return;
+            b.style.position = 'fixed';
+            b.style.top = (-lockY) + 'px';
+            b.style.left = '0'; b.style.right = '0';
+            b.style.width = '100%';
+            bodyStyled = true;
+            window.addEventListener('touchmove', stopScroll, { passive: false });
+            window.addEventListener('wheel', stopScroll, { passive: false });
+        } catch (e) {}
+    }
+    function unlock() {
+        document.documentElement.classList.remove('lzx-booting');
+        window.removeEventListener('touchmove', stopScroll, { passive: false });
+        window.removeEventListener('wheel', stopScroll, { passive: false });
+        if (bodyStyled) {
+            bodyStyled = false;
+            var b = document.body;
+            if (b) {
+                b.style.position = ''; b.style.top = ''; b.style.left = '';
+                b.style.right = ''; b.style.width = '';
+            }
+            try { window.scrollTo({ top: lockY, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, lockY); }
+        }
+    }
+    /* 注意顺序：上面的 var（bodyStyled 等）先初始化，再上锁——否则声明语句会把刚置上的标记又刷回 false */
+    lockScroll();
     function finish() {
         if (done) return; done = true;
         unlock();
@@ -43,7 +78,7 @@
         }
     }, 9000);
     /* 兜底：任何异常都不该让页面一直锁着滚不动 */
-    setTimeout(function () { document.documentElement.classList.remove('lzx-booting'); }, 8000);
+    setTimeout(function () { unlock(); }, 8000);
     setTimeout(function () {
         if (done) return;
         if (window.__lzxBoot && window.__lzxBoot.ok) finish();
@@ -57,6 +92,13 @@ function showError(msg) {
     var root = document.documentElement;
     root.classList.remove('lzx-booting');
     root.classList.remove('lzx-ready');
+    /* 加载期 body 可能是 fixed（锁滚动），失败页必须能滚 */
+    try {
+        var b0 = document.body;
+        b0.style.position = ''; b0.style.top = ''; b0.style.left = '';
+        b0.style.right = ''; b0.style.width = '';
+        window.scrollTo(0, 0);
+    } catch (e) {}
     document.body.className = '';
     var pref = '';
     try { pref = localStorage.getItem('lzx.lang') || ''; } catch (e) {}
@@ -111,7 +153,7 @@ function showError(msg) {
 
 /* 首页片段带 ?v= 版本串，版本变了 URL 就变，所以交给浏览器正常缓存（default）而不是每次都协商：
    回访时能直接吃缓存，省一个往返；no-cache 只在没缓存时才有意义。 */
-fetch('html/home/home.html?v=27w53q', { cache: 'default' })
+fetch('html/home/home.html?v=27w53r', { cache: 'default' })
   .then(r => {
       if(!r.ok) throw new Error('html/home/home.html · HTTP ' + r.status);
       return r.text();
@@ -122,7 +164,7 @@ fetch('html/home/home.html?v=27w53q', { cache: 'default' })
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=27w53q';
+      coreScript.src = 'js/bundles/core.js?v=27w53r';
       coreScript.onerror = () => showError('js/bundles/core.js · failed');
       coreScript.onload = () => {
           /* 首屏就绪以 core 为准：首页各模块、主程序、导航、播放器都在这个包里。
@@ -135,12 +177,12 @@ fetch('html/home/home.html?v=27w53q', { cache: 'default' })
           var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
           idle(function () {
               var extra = document.createElement('script');
-              extra.src = 'js/bundles/deferred.js?v=27w53q';
+              extra.src = 'js/bundles/deferred.js?v=27w53r';
               extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
               document.body.appendChild(extra);
           });
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=27w53q';
+          loaderScript.src = 'js/bundles/loaders.js?v=27w53r';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {};
           document.body.appendChild(loaderScript);

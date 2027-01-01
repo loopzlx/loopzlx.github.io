@@ -1,5 +1,5 @@
 {
- "generated": "27w53q",
+ "generated": "27w53r",
  "modules": {
   "osu": {
    "files": [
@@ -47,7 +47,7 @@
     "js/gamehub/games/game-snake.js",
     "js/gamehub/games/game-wasm.js"
    ],
-   "bytes": 211544
+   "bytes": 212680
   },
   "celeste": {
    "files": [
@@ -183,7 +183,7 @@
     "html/wiki/playersrc.txt",
     "html/wiki/wiki.html"
    ],
-   "bytes": 619478
+   "bytes": 623284
   },
   "about": {
    "files": [

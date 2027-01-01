@@ -1,7 +1,14 @@
 {
-  "version": "27w53q",
+  "version": "27w53r",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53r",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "三件事：①首页加载期真锁滚动（body fixed + 手势拦截，iOS 也拦得住，进站后还原；原来只靠 html overflow:hidden，iOS 上滑得动）②MADELINE 在 GameHub 里不再显示「正在把 B 站的游戏拉进来」，它本来就是本站同源页面，换成「正在载入 MADELINE / 一两秒就出来」，B 站那两张卡文案不动 ③Celeste Wiki 换成本人仓库 github-repo-editor 那套 CSS：纯黑白灰变量、1px 细线、6/8px 圆角、零阴影零渐变，代码与数字走等宽字体，去掉表格斑马纹与侧栏条目边框，深浅两套都补齐",
+      "noteEn": "Three fixes: (1) the landing loader really locks scrolling now — body fixed plus gesture blocking, which iOS cannot sneak past, restored on entry; html overflow:hidden alone was not enough there. (2) MADELINE no longer claims to be pulling the Bilibili game in — it is a same-origin page, so it says Loading MADELINE, up in a second or two; the two Bilibili cards keep their old copy. (3) Celeste Wiki now uses the CSS from loopzlx/github-repo-editor: pure greyscale variables, 1px hairlines, 6/8px radii, no shadows or gradients, monospace for code and figures, no table zebra and no per-item sidebar borders, in both light and dark"
+    },
     {
       "version": "27w53q",
       "line": "8.2",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "首屏关键 CSS 内联：首页只内联实际用到的规则子集（css/critical.css，8 主题+4 种面板交互态采集），app.css/tailwind 退成 preload 在首帧后补齐，首屏不用等那 71KB 往返；critical 由 npm run build:critical 本地生成",
       "noteEn": "Inline critical CSS on the landing page: only the rules the home page actually uses are inlined (css/critical.css, sampled across 8 themes and 4 open-overlay states); app.css and tailwind become preloads applied right after first paint, so the landing page no longer waits on that 71KB round-trip. Regenerate with npm run build:critical"
-    },
-    {
-      "version": "26w53q",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "首屏样式合并成单文件 css/app.css（fonts+style+icons），全站 43 个页面改用一条带内容哈希的链接：首屏少 2 个往返、样式改一处全站生效、内容不变就不换缓存串；预缓存同步排除合并源",
-      "noteEn": "Merged first-paint CSS into a single css/app.css (fonts + style + icons), referenced site-wide by one content-hashed link: two fewer round-trips on first paint, one place to edit for site-wide styles, and a cache string that only changes when the content does; merged sources dropped from the precache"
     }
   ],
   "date": "2026-12-12",

@@ -1,7 +1,14 @@
 {
-  "version": "27w53q",
+  "version": "27w53r",
   "line": "8.2",
   "items": [
+    {
+      "version": "27w53r",
+      "line": "8.2",
+      "date": "2027-01-01",
+      "note": "三件事：①首页加载期真锁滚动（body fixed + 手势拦截，iOS 也拦得住，进站后还原；原来只靠 html overflow:hidden，iOS 上滑得动）②MADELINE 在 GameHub 里不再显示「正在把 B 站的游戏拉进来」，它本来就是本站同源页面，换成「正在载入 MADELINE / 一两秒就出来」，B 站那两张卡文案不动 ③Celeste Wiki 换成本人仓库 github-repo-editor 那套 CSS：纯黑白灰变量、1px 细线、6/8px 圆角、零阴影零渐变，代码与数字走等宽字体，去掉表格斑马纹与侧栏条目边框，深浅两套都补齐",
+      "noteEn": "Three fixes: (1) the landing loader really locks scrolling now — body fixed plus gesture blocking, which iOS cannot sneak past, restored on entry; html overflow:hidden alone was not enough there. (2) MADELINE no longer claims to be pulling the Bilibili game in — it is a same-origin page, so it says Loading MADELINE, up in a second or two; the two Bilibili cards keep their old copy. (3) Celeste Wiki now uses the CSS from loopzlx/github-repo-editor: pure greyscale variables, 1px hairlines, 6/8px radii, no shadows or gradients, monospace for code and figures, no table zebra and no per-item sidebar borders, in both light and dark"
+    },
     {
       "version": "27w53q",
       "line": "8.2",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "MADELINE 角色改回原版无资产剪影：红圆柱剪影 + IdleMoves 待机招式默认打开（空闲时自己耍），我画的像素小人整套撤掉，HUD 无资产时写回「剪影模式」",
       "noteEn": "MADELINE goes back to the project's own assetless silhouette: the red capsule figure plus the IdleMoves idle director on by default, the pixel sprite is removed entirely, and the HUD says silhouette again"
-    },
-    {
-      "version": "27w53o",
-      "line": "8.2",
-      "date": "2027-01-01",
-      "note": "MADELINE 角色上了帧动画：跑动迈步交替、站立呼吸眨眼、起跳蜷腿、下落分腿、冲刺收腿",
-      "noteEn": "MADELINE character gets frame animation: alternating steps, breathing and blinking, tucked legs on jump, spread on fall, pulled in on dash"
     }
   ]
 }
