@@ -1,5 +1,5 @@
 {
- "generated": "28w01b",
+ "generated": "28w01c",
  "modules": {
   "osu": {
    "files": [
@@ -159,6 +159,7 @@
     "blog/write.html",
     "css/blog.css",
     "js/blog/blog-app.js",
+    "js/blog/blog-comments-gh.js",
     "js/blog/blog-comments.js",
     "js/blog/blog-css-defer.js",
     "js/blog/blog-i18n.js",
@@ -168,7 +169,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 437696
+   "bytes": 480175
   },
   "wiki": {
    "files": [
@@ -185,7 +186,7 @@
     "html/about/about.html",
     "js/about/about.js"
    ],
-   "bytes": 20441
+   "bytes": 20499
   }
  }
 }

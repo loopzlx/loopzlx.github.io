@@ -20,6 +20,11 @@
             'c.write': '写评论', 'c.preview': '预览', 'c.ph': '支持 Markdown。请友善交流，评论会公开显示并通知管理员。', 'c.submit': '发表评论', 'c.sending': '发送中…', 'c.cooldown': '请等 {n} 秒再发', 'c.empty': '评论不能为空', 'c.toolong': '评论过长（最多 {n} 字）', 'c.draft': '草稿已自动保存', 'c.spam': '链接太多了，最多 3 个', 'c.flood': '发得太快了，请过几分钟再试', 'c.dupe': '你刚刚已经发过相同内容了',
             'c.reply': '回复', 'c.edit': '编辑', 'c.delete': '删除', 'c.save': '保存', 'c.cancel': '取消', 'c.confirmdel': '确定删除这条评论吗？', 'c.edited': '已编辑', 'c.report': '举报', 'c.badge.owner': '作者', 'c.badge.member': '协作者',
             'c.err.net': '连不上评论服务（网络受限或被拦截）。文章阅读不受影响，你可以稍后重试。', 'c.err.rate': '发得太快了，请稍后再试。', 'c.err.repo': '评论服务未就绪。', 'c.err.auth': '登录已失效，请重新登录。', 'c.err.perm': '没有权限执行该操作。', 'c.err.other': '操作失败（{x}）',
+            'c.gh.login.title': '登录后评论', 'c.gh.login.hint': '看评论不需要登录；发表评论、回复和点赞需要 GitHub 账号。',
+            'c.gh.token.help': '创建一个仅对评论仓库有「Issues：读写」权限的 fine-grained Token，粘贴到下面。Token 只保存在你的浏览器里，只会发送给 api.github.com。',
+            'c.gh.ph': '支持 Markdown。请友善交流，评论会公开显示在 GitHub Issue 里。',
+            'c.gh.err.net': '连不上 GitHub（网络受限或被拦截）。文章阅读不受影响，你可以稍后重试。', 'c.gh.err.rate': 'GitHub 接口达到频率限制，请在 {t} 后重试；登录后额度更高。', 'c.gh.err.repo': '评论仓库未找到，请检查 blog/data/config.json 里的 repo。',
+            'c.gh.open': '在 GitHub 打开讨论', 'c.gh.noissue': '这篇文章还没有评论主题，登录后发表第一条评论会自动创建。',
             'c.retry': '重试', 'c.open': '重试', 'c.noissue': '还没有评论，来发第一条吧。', 'c.posted': '评论已发表', 'c.deleted': '已删除',
             'time.now': '刚刚', 'time.m': '{n} 分钟前', 'time.h': '{n} 小时前', 'time.d': '{n} 天前'
         },
@@ -42,6 +47,11 @@
             'c.write': 'Write', 'c.preview': 'Preview', 'c.ph': 'Markdown supported. Be kind — comments are public and forwarded to the admin.', 'c.submit': 'Comment', 'c.sending': 'Sending…', 'c.cooldown': 'Please wait {n}s', 'c.empty': 'Comment is empty', 'c.toolong': 'Too long (max {n} chars)', 'c.draft': 'Draft saved', 'c.spam': 'Too many links — max 3', 'c.flood': 'Too fast — please wait a few minutes', 'c.dupe': 'You just posted the same thing',
             'c.reply': 'Reply', 'c.edit': 'Edit', 'c.delete': 'Delete', 'c.save': 'Save', 'c.cancel': 'Cancel', 'c.confirmdel': 'Delete this comment?', 'c.edited': 'edited', 'c.report': 'Report', 'c.badge.owner': 'Author', 'c.badge.member': 'Collaborator',
             'c.err.net': 'Cannot reach the comment service. Reading the post is unaffected; try again later.', 'c.err.rate': 'Too fast — please try again later.', 'c.err.repo': 'Comment service not ready.', 'c.err.auth': 'Session expired, please sign in again.', 'c.err.perm': 'You do not have permission to do that.', 'c.err.other': 'Failed ({x})',
+            'c.gh.login.title': 'Sign in to comment', 'c.gh.login.hint': 'Reading comments needs no sign-in; posting, replying and reacting require a GitHub account.',
+            'c.gh.token.help': 'Create a fine-grained token with “Issues: Read and write” on the comments repo only, then paste it below. It stays in your browser and is only sent to api.github.com.',
+            'c.gh.ph': 'Markdown supported. Be kind — comments are public in the GitHub issue.',
+            'c.gh.err.net': 'Cannot reach GitHub (network restricted or blocked). Reading the post is unaffected; try again later.', 'c.gh.err.rate': 'GitHub API rate limit hit. Try again after {t}; signing in raises the limit.', 'c.gh.err.repo': 'Comments repo not found — check “repo” in blog/data/config.json.',
+            'c.gh.open': 'Open discussion on GitHub', 'c.gh.noissue': 'This post has no discussion yet; your first comment will create it.',
             'c.retry': 'Retry', 'c.open': 'Retry', 'c.noissue': 'No comments yet — be the first.', 'c.posted': 'Comment posted', 'c.deleted': 'Deleted',
             'time.now': 'just now', 'time.m': '{n} min ago', 'time.h': '{n} h ago', 'time.d': '{n} d ago'
         }

@@ -15,6 +15,16 @@
     var cache = {}, PK = 'lzx.d1.cache:', PK_TTL = 6 * 3600 * 1000;
     function storedGet(k) { try { var o = JSON.parse(sessionStorage.getItem(PK + k) || 'null'); return o && Date.now() - o.t < PK_TTL ? o.v : null; } catch (e) { return null; } }
     function storedPut(k, v) { try { sessionStorage.setItem(PK + k, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {} }
+    /* 写操作后把内存缓存和 sessionStorage 兜底一起作废，避免读回旧列表 */
+    function clearCache() {
+        cache = {};
+        try {
+            for (var i = sessionStorage.length - 1; i >= 0; i--) {
+                var k = sessionStorage.key(i);
+                if (k && k.indexOf(PK) === 0) sessionStorage.removeItem(k);
+            }
+        } catch (e) {}
+    }
     function ApiError(kind, status) { var e = new Error(kind); e.kind = kind; e.status = status; return e; }
     async function api(path, opt) {
         opt = opt || {};
@@ -31,7 +41,7 @@
         try { data = await res.json(); } catch (e) { throw ApiError('other', res.status); }
         if (!res.ok) throw ApiError(res.status === 429 ? 'rate' : (res.status === 403 ? 'perm' : 'other'), res.status);
         if (key) { cache[key] = { t: Date.now(), v: data }; storedPut(key, data); }
-        else cache = {};
+        else clearCache();
         return data;
     }
     function errText(e) {
@@ -140,7 +150,9 @@
                 if (wait > 0) { say(t('c.cooldown', { n: wait }), 'bad'); return; }
                 if (S.busy) return; S.busy = true; send.disabled = true; send.textContent = t('c.sending');
                 try {
-                    await api('', { method: 'POST', body: { slug: slug, author: S.me.name, body: body, parent_id: S.replyTo, hp: $('bl-cm-hp').value } });
+                    var made = await api('', { method: 'POST', body: { slug: slug, author: S.me.name, body: body, parent_id: S.replyTo, hp: $('bl-cm-hp').value } });
+                    /* 先把新评论放进列表：即使随后的刷新请求失败，也不会看起来「发了没显示」 */
+                    if (made && made.item) { items.unshift(made.item); S.count++; renderList(); }
                     ta.value = ''; upd(); try {
                         localStorage.removeItem(draftKey);
                         localStorage.setItem('lzx.blog.lastpost', String(Date.now()));
@@ -237,7 +249,11 @@
                 if (opts && opts.onCount) opts.onCount(S.count);
                 $('bl-cm-n').textContent = '· ' + t('c.count', { n: S.count });
                 S.loading = false; say('', ''); renderList();
-            } catch (e) { S.loading = false; say(errText(e), 'bad', reload); renderList(); }
+            } catch (e) {
+                S.loading = false; say(errText(e), 'bad', reload); renderList();
+                /* 首次加载就完全连不上：交给调度器切到 GitHub Issues 方案 */
+                if (e && e.kind === 'net' && !items.length && opts && opts.onFatal) { opts.onFatal(); return; }
+            }
         }
         moreBtn.onclick = async function () {
             if (S.loadingMore) return;
@@ -261,6 +277,40 @@
         return { reload: reload, destroy: function () { S.seq++; } };
     }
 
-    /* 兼容旧调用入口（不再有 GitHub 回复提醒） */
-    window.BlogComments = { mount: mount, checkReplies: async function () {}, bootReplies: async function () {} };
+    window.LzxCommentsD1 = { mount: mount, checkReplies: async function () {}, bootReplies: async function () {} };
+
+    /* 后端调度：blog/data/config.json 的 comments.provider
+       'd1'（默认）→ Cloudflare D1 + Worker + TG bot；'github' → 保留的 GitHub Issues 方案。
+       D1 首次加载连不上时自动退回 GitHub Issues；对应模块没加载时也互相兜底。 */
+    function noop() { return { reload: function () {}, destroy: function () {} }; }
+    window.BlogComments = {
+        mount: function (el, post, cfg, opts) {
+            var C = (cfg && cfg.comments) || cfg || {};
+            var provider = String(C.provider || 'd1').toLowerCase();
+            var d1 = window.LzxCommentsD1, gh = window.LzxCommentsGh;
+            if (provider === 'github') return gh ? gh.mount(el, post, cfg, opts) : (d1 ? d1.mount(el, post, cfg, opts) : noop());
+            if (!d1) return gh ? gh.mount(el, post, cfg, opts) : noop();
+            if (!gh) return d1.mount(el, post, cfg, opts);
+            /* 只有显式配置 comments.fallback = "github" 时才在网络失败时自动切换，默认不悄悄换后端 */
+            if (String(C.fallback || '').toLowerCase() !== 'github') return d1.mount(el, post, cfg, opts);
+            var fell = false, inst = null;
+            inst = d1.mount(el, post, cfg, Object.assign({}, opts, {
+                onFatal: function () {
+                    if (fell) return; fell = true;
+                    try { if (inst && inst.destroy) inst.destroy(); } catch (e) {}
+                    el.innerHTML = '';
+                    gh.mount(el, post, cfg, opts);
+                }
+            }));
+            return inst;
+        },
+        checkReplies: function (me) {
+            return (window.LzxCommentsGh && window.LzxCommentsGh.checkReplies) ? window.LzxCommentsGh.checkReplies(me) : Promise.resolve();
+        },
+        bootReplies: function (cfg) {
+            var C = (cfg && cfg.comments) || cfg || {};
+            if (String(C.provider || 'd1').toLowerCase() !== 'github') return Promise.resolve();
+            return (window.LzxCommentsGh && window.LzxCommentsGh.bootReplies) ? window.LzxCommentsGh.bootReplies(cfg) : Promise.resolve();
+        }
+    };
 })();

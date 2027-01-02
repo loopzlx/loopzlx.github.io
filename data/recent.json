@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "28w01b",
+    "version": "28w01c",
     "line": "2.1",
     "date": "2027-01-02",
-    "note": "博客与留言板评论迁移到 Cloudflare D1 + Worker + TG bot 通知：免登录昵称留言、Markdown、表情回应、编辑与删除",
-    "noteEn": "Blog and guestbook comments moved to Cloudflare D1 + Worker + Telegram bot notifications: name-only posting, Markdown, reactions, edit and delete"
+    "note": "修复评论发了不显示：Service Worker 不再缓存 /api/ 接口并清理旧缓存，发评论后立即显示；保留 GitHub Issues 评论方案，可通过 blog/data/config.json 的 comments.provider 切换",
+    "noteEn": "Fix comments not appearing after posting: the service worker no longer caches /api/ endpoints and purges stale entries; new comments show immediately. Keep the GitHub Issues comment backend selectable via comments.provider in blog/data/config.json"
   }
 }

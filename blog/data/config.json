@@ -10,7 +10,8 @@
       "clientId": "Ov23liBhopuAUnpJa6hW",
       "proxy": "https://loopzlx-oauth.vercel.app/api",
       "origin": "https://loopzlx.github.io"
-    }
+    },
+    "provider": "d1"
   },
   "friends": {
     "applyRepo": "loopzlx/loopzlx-blog-comments",

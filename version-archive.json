@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53x",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "projects 关闭键/新标签移到右上（手机收成图标）；数学工具、CA 证书、反编译工作台三页补齐中英双语，跟随站点语言与主题",
+      "noteEn": "Projects close/new-tab moved to top right (icons on mobile); Math, CA and Decompiler tool pages now fully bilingual and follow site language and theme"
+    },
+    {
       "version": "26w53w",
       "line": "8.2",
       "date": "2026-12-31",

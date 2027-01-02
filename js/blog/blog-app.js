@@ -103,7 +103,7 @@
     function slugify(s) { return String(s).toLowerCase().trim().replace(/[^\w一-鿿]+/g, '-').replace(/^-+|-+$/g, '') || 'section'; }
     /* ---------- 按需加载：首屏只拉列表需要的，正文渲染器与评论等看文章时才下载 ---------- */
     var VENDOR = ['../js/vendor/marked.min.js', '../js/vendor/purify.min.js', '../js/vendor/highlight.min.js'];
-    var COMMENTS = ['../js/app/oauth.js', '../js/blog/blog-comments.js'];
+    var COMMENTS = ['../js/app/oauth.js', '../js/blog/blog-comments-gh.js', '../js/blog/blog-comments.js'];
     var _pVendor = null, _pComments = null;
     function loadSeq(list) {
         return list.reduce(function (p, src) {

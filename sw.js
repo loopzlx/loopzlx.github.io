@@ -4,8 +4,8 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v28w01b';
-var VERSION = '28w01b';
+var CACHE = 'lzx-v28w01c';
+var VERSION = '28w01c';
 var CORE = [
   "./",
   "./admin.html",
@@ -109,6 +109,18 @@ self.addEventListener('activate', function (e) {
     /* 只清旧版本的代码缓存；图片与音频缓存继续用 */
     return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('lzx-v') === 0; })
       .map(function (k) { return caches.delete(k); }));
+  }).then(function () {
+    /* 旧版本 SW 可能把 /api/ 响应塞进资产缓存，升级时一并清掉（否则评论列表还是旧数据） */
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        return caches.open(k).then(function (c) {
+          return c.keys().then(function (reqs) {
+            return Promise.all(reqs.filter(function (r) { try { return /^\/api\//.test(new URL(r.url).pathname); } catch (e) { return false; } })
+              .map(function (r) { return c.delete(r); }));
+          });
+        });
+      }));
+    });
   }).then(function () { return self.clients.claim(); }).then(function () {
     /* 广播新版本号，页面用它在更新提示里显示「26w52a → 26w52b」 */
     return self.clients.matchAll({ type: 'window' }).then(function (cs) {
@@ -154,6 +166,8 @@ self.addEventListener('fetch', function (e) {
   /* 本站现在是根域用户页（loopzlx.github.io），loopzlx-music 等项目页也在这个 origin 下，
      它们有自己的缓存与离线策略，本站 SW 不接管，避免跨站缓存串味 */
   if (/^\/(loopzlx-music|loopzlx-blog-comments|loopzlx-oauth|mc-seed-map|celeste-save-editor)\//.test(url.pathname)) return;
+  /* 动态接口（评论 API 等）永远走网络：SW 的缓存优先会把第一次的空列表钉死，导致发评论后看不到 */
+  if (/^\/api\//.test(url.pathname)) return;
 
   /* ?v= 只是破缓存用：离线匹配时忽略查询串，否则带版本号的请求永远命不中预缓存 */
   var MATCH = { ignoreSearch: true };

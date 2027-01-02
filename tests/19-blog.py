@@ -164,6 +164,29 @@ async def main():
         ok("评论服务" in await pg.inner_text("#bl-cm-msg"), "网络受限提示")
         ok(await pg.locator("#bl-body h2").count() >= 1, "评论失败不影响正文")
 
+        # —— 保留方案：config 里 provider=github 时切回 GitHub Issues 评论
+        gh_ctx = await b.new_context(viewport={"width": 1280, "height": 800})
+        ghp = await gh_ctx.new_page()
+        gh_calls = []
+        async def gh_api(route):
+            req = route.request; u = req.url.replace("https://api.github.com", ""); m = req.method
+            gh_calls.append((m, u))
+            H = {"content-type": "application/json", "access-control-allow-origin": "*"}
+            if m == "OPTIONS": return await route.fulfill(status=204, headers=H)
+            if u.startswith("/search/issues"): return await route.fulfill(headers=H, body=json.dumps({"items": [{"number": 7, "title": "[blog] github-issues-comments"}]}))
+            if u.endswith("/issues/7") and m == "GET": return await route.fulfill(headers=H, body=json.dumps({"number": 7, "comments": 0}))
+            if "/issues/7/comments" in u and m == "GET": return await route.fulfill(headers=H, body="[]")
+            return await route.fulfill(status=404, headers=H, body="{}")
+        async def gh_cfg(route):
+            r = await route.fetch(); j = await r.json()
+            j.setdefault("comments", {})["provider"] = "github"
+            return await route.fulfill(response=r, body=json.dumps(j))
+        await gh_ctx.route("https://api.github.com/**", gh_api)
+        await gh_ctx.route("**/blog/data/config.json*", gh_cfg)
+        await ghp.goto(BASE + "#/post/github-issues-comments"); await ghp.wait_for_selector("#bl-cm-tokbtn", timeout=15000)
+        ok(await ghp.locator("#bl-cm-tokbtn").count() == 1 and len(gh_calls) > 0, "provider=github 切回 GitHub Issues 评论")
+        await gh_ctx.close()
+
         # —— 友链
         await pg.goto(BASE + "#/friends"); await pg.wait_for_selector(".bl-friend")
         ok(await pg.locator(".bl-friend").count() == 1 and await pg.locator(".bl-apply a").count() == 1, "友链 + 申请入口")
