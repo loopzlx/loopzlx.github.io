@@ -14,13 +14,13 @@
             'friends.apply.desc': '欢迎交换友链。请在 GitHub 上提交申请（Issue），审核通过后会加入列表。需要：站点名称、链接、头像地址、一句话介绍，并且你的站点已经放上了本站链接。',
             'friends.apply.btn': '在 GitHub 提交申请', 'friends.visit': '访问',
             'c.title': '评论', 'c.count': '{n} 条评论', 'c.loading': '正在加载评论…', 'c.none': '还没有评论，来抢沙发吧。', 'c.more': '加载更多', 'c.sort.asc': '最早', 'c.sort.desc': '最新',
-            'c.login.title': '登录后评论', 'c.login.hint': '看评论不需要登录；发表评论、回复和点赞需要 GitHub 账号。', 'c.login.oauth': '使用 GitHub 登录', 'c.login.token': '使用 Token 登录', 'c.login.gh': '在 GitHub 上评论', 'c.logout': '退出', 'c.as': '以 {x} 身份评论',
-            'c.token.help': '创建一个仅对评论仓库有「Issues：读写」权限的 fine-grained Token，粘贴到下面。Token 只保存在你的浏览器里，只会发送给 api.github.com。',
+            'c.login.title': '评论', 'c.login.hint': '无需登录，填个昵称就能留言；新评论会同步通知到 Telegram。', 'c.login.oauth': '使用 GitHub 登录', 'c.login.token': '使用 Token 登录', 'c.login.gh': '在 GitHub 上评论', 'c.logout': '退出', 'c.as': '以 {x} 身份评论', 'c.editname': '改昵称',
+            'c.token.help': '已迁移到自建评论系统，不再需要 GitHub Token。',
             'c.token.create': '去 GitHub 创建 Token', 'c.token.ph': 'github_pat_… 或 ghp_…', 'c.token.remember': '登录后会一直保存在这台设备上，直到你手动退出', 'c.token.ok': '验证并登录', 'c.token.bad': 'Token 无效或权限不足',
-            'c.write': '写评论', 'c.preview': '预览', 'c.ph': '支持 Markdown。请友善交流，评论会公开显示在 GitHub Issue 里。', 'c.submit': '发表评论', 'c.sending': '发送中…', 'c.cooldown': '请等 {n} 秒再发', 'c.empty': '评论不能为空', 'c.toolong': '评论过长（最多 {n} 字）', 'c.draft': '草稿已自动保存', 'c.spam': '链接太多了，最多 3 个', 'c.flood': '发得太快了，请过几分钟再试', 'c.dupe': '你刚刚已经发过相同内容了',
+            'c.write': '写评论', 'c.preview': '预览', 'c.ph': '支持 Markdown。请友善交流，评论会公开显示并通知管理员。', 'c.submit': '发表评论', 'c.sending': '发送中…', 'c.cooldown': '请等 {n} 秒再发', 'c.empty': '评论不能为空', 'c.toolong': '评论过长（最多 {n} 字）', 'c.draft': '草稿已自动保存', 'c.spam': '链接太多了，最多 3 个', 'c.flood': '发得太快了，请过几分钟再试', 'c.dupe': '你刚刚已经发过相同内容了',
             'c.reply': '回复', 'c.edit': '编辑', 'c.delete': '删除', 'c.save': '保存', 'c.cancel': '取消', 'c.confirmdel': '确定删除这条评论吗？', 'c.edited': '已编辑', 'c.report': '举报', 'c.badge.owner': '作者', 'c.badge.member': '协作者',
-            'c.err.net': '连不上 GitHub（网络受限或被拦截）。文章阅读不受影响，你可以稍后重试。', 'c.err.rate': 'GitHub 接口达到频率限制，请在 {t} 后重试；登录后额度更高。', 'c.err.repo': '评论仓库未找到，请检查 blog/data/config.json 里的 repo。', 'c.err.auth': '登录已失效，请重新登录。', 'c.err.perm': '没有权限执行该操作。', 'c.err.other': '操作失败（{x}）',
-            'c.retry': '重试', 'c.open': '在 GitHub 打开讨论', 'c.noissue': '这篇文章还没有评论主题，登录后发表第一条评论会自动创建。', 'c.posted': '评论已发表', 'c.deleted': '已删除',
+            'c.err.net': '连不上评论服务（网络受限或被拦截）。文章阅读不受影响，你可以稍后重试。', 'c.err.rate': '发得太快了，请稍后再试。', 'c.err.repo': '评论服务未就绪。', 'c.err.auth': '登录已失效，请重新登录。', 'c.err.perm': '没有权限执行该操作。', 'c.err.other': '操作失败（{x}）',
+            'c.retry': '重试', 'c.open': '重试', 'c.noissue': '还没有评论，来发第一条吧。', 'c.posted': '评论已发表', 'c.deleted': '已删除',
             'time.now': '刚刚', 'time.m': '{n} 分钟前', 'time.h': '{n} 小时前', 'time.d': '{n} 天前'
         },
         en: {
@@ -36,13 +36,13 @@
             'friends.apply.desc': 'Link exchange is welcome. Open an issue on GitHub with your site name, URL, avatar URL and a one-line description, and make sure your site already links here. Approved sites are added to the list.',
             'friends.apply.btn': 'Apply on GitHub', 'friends.visit': 'Visit',
             'c.title': 'Comments', 'c.count': '{n} comments', 'c.loading': 'Loading comments…', 'c.none': 'No comments yet — be the first.', 'c.more': 'Load more', 'c.sort.asc': 'Oldest', 'c.sort.desc': 'Newest',
-            'c.login.title': 'Sign in to comment', 'c.login.hint': 'Reading comments needs no sign-in; posting, replying and reacting require a GitHub account.', 'c.login.oauth': 'Sign in with GitHub', 'c.login.token': 'Sign in with a token', 'c.login.gh': 'Comment on GitHub', 'c.logout': 'Sign out', 'c.as': 'Commenting as {x}',
-            'c.token.help': 'Create a fine-grained token with “Issues: Read and write” on the comments repo only, then paste it below. It stays in your browser and is only sent to api.github.com.',
+            'c.login.title': 'Comments', 'c.login.hint': 'No sign-in needed — pick a name and post; new comments are forwarded to Telegram.', 'c.login.oauth': 'Sign in with GitHub', 'c.login.token': 'Sign in with a token', 'c.login.gh': 'Comment on GitHub', 'c.logout': 'Sign out', 'c.as': 'Commenting as {x}', 'c.editname': 'Change name',
+            'c.token.help': 'Comments now run on our own D1 backend — no GitHub token needed.',
             'c.token.create': 'Create a token on GitHub', 'c.token.ph': 'github_pat_… or ghp_…', 'c.token.remember': 'You’ll stay signed in on this device until you sign out', 'c.token.ok': 'Verify & sign in', 'c.token.bad': 'Invalid token or missing permission',
-            'c.write': 'Write', 'c.preview': 'Preview', 'c.ph': 'Markdown supported. Be kind — comments are public in the GitHub issue.', 'c.submit': 'Comment', 'c.sending': 'Sending…', 'c.cooldown': 'Please wait {n}s', 'c.empty': 'Comment is empty', 'c.toolong': 'Too long (max {n} chars)', 'c.draft': 'Draft saved', 'c.spam': 'Too many links — max 3', 'c.flood': 'Too fast — please wait a few minutes', 'c.dupe': 'You just posted the same thing',
+            'c.write': 'Write', 'c.preview': 'Preview', 'c.ph': 'Markdown supported. Be kind — comments are public and forwarded to the admin.', 'c.submit': 'Comment', 'c.sending': 'Sending…', 'c.cooldown': 'Please wait {n}s', 'c.empty': 'Comment is empty', 'c.toolong': 'Too long (max {n} chars)', 'c.draft': 'Draft saved', 'c.spam': 'Too many links — max 3', 'c.flood': 'Too fast — please wait a few minutes', 'c.dupe': 'You just posted the same thing',
             'c.reply': 'Reply', 'c.edit': 'Edit', 'c.delete': 'Delete', 'c.save': 'Save', 'c.cancel': 'Cancel', 'c.confirmdel': 'Delete this comment?', 'c.edited': 'edited', 'c.report': 'Report', 'c.badge.owner': 'Author', 'c.badge.member': 'Collaborator',
-            'c.err.net': 'Cannot reach GitHub (network restricted or blocked). Reading the post is unaffected; try again later.', 'c.err.rate': 'GitHub API rate limit hit. Try again after {t}; signing in raises the limit.', 'c.err.repo': 'Comments repo not found — check “repo” in blog/data/config.json.', 'c.err.auth': 'Session expired, please sign in again.', 'c.err.perm': 'You do not have permission to do that.', 'c.err.other': 'Failed ({x})',
-            'c.retry': 'Retry', 'c.open': 'Open discussion on GitHub', 'c.noissue': 'This post has no discussion yet; your first comment will create it.', 'c.posted': 'Comment posted', 'c.deleted': 'Deleted',
+            'c.err.net': 'Cannot reach the comment service. Reading the post is unaffected; try again later.', 'c.err.rate': 'Too fast — please try again later.', 'c.err.repo': 'Comment service not ready.', 'c.err.auth': 'Session expired, please sign in again.', 'c.err.perm': 'You do not have permission to do that.', 'c.err.other': 'Failed ({x})',
+            'c.retry': 'Retry', 'c.open': 'Retry', 'c.noissue': 'No comments yet — be the first.', 'c.posted': 'Comment posted', 'c.deleted': 'Deleted',
             'time.now': 'just now', 'time.m': '{n} min ago', 'time.h': '{n} h ago', 'time.d': '{n} d ago'
         }
     };

@@ -97,7 +97,7 @@
             var saved = ''; try { saved = localStorage.getItem(draftKey) || ''; } catch (e) {}
             ed.innerHTML =
                 '<div class="bl-cm-tabs" role="tablist"><button type="button" role="tab" class="is-on" data-tab="w">' + esc(t('c.write')) + '</button><button type="button" role="tab" data-tab="p">' + esc(t('c.preview')) + '</button><span class="bl-cm-count" id="bl-cm-cnt"></span></div>' +
-                '<textarea id="bl-cm-ta" maxlength="' + MAXLEN + '" placeholder="' + esc(t('c.ph')) + '" rows="5"></textarea>' +
+                '<textarea id="bl-cm-ta" aria-label="' + esc(t('c.write')) + '" maxlength="' + MAXLEN + '" placeholder="' + esc(t('c.ph')) + '" rows="5"></textarea>' +
                 '<div class="bl-cm-pv bl-md" id="bl-cm-pv" hidden></div>' +
                 '<div class="bl-hp" aria-hidden="true"><label>Website<input type="text" id="bl-cm-hp" tabindex="-1" autocomplete="off" spellcheck="false"></label></div>' +
                 '<div class="bl-cm-actions"><span class="bl-cm-hint" id="bl-cm-hint"></span><button type="button" class="bl-btn bl-btn-pri" id="bl-cm-send">' + esc(t('c.submit')) + '</button></div>';
@@ -175,7 +175,8 @@
         function renderList() {
             if (!items.length) { listEl.innerHTML = S.loading ? '' : '<li class="bl-muted bl-c-empty">' + esc(t('c.none')) + '</li>'; moreBtn.hidden = true; return; }
             listEl.innerHTML = (shown ? items.slice(0, shown) : items).map(renderItem).join('');
-            moreBtn.hidden = !(shown ? items.length > shown : S.count > items.length);
+            var more = shown ? (items.length > shown || items.length < S.count) : (S.count > items.length);
+            moreBtn.hidden = !more;
             if (!moreBtn.hidden) moreBtn.textContent = t('c.more') + (shown ? ' (' + Math.max(0, S.count - shown) + ')' : '');
         }
         listEl.addEventListener('click', async function (ev) {
@@ -217,6 +218,12 @@
                 };
             }
         });
+        function mergeMy(r) {
+            (r.myReactions || []).forEach(function (x) {
+                myReacts[x.comment_id] = myReacts[x.comment_id] || {};
+                myReacts[x.comment_id][x.kind] = true;
+            });
+        }
         async function loadPage(off) {
             var q = '?slug=' + encodeURIComponent(slug) + '&order=' + S.order + '&limit=' + pageSize + '&offset=' + off + '&me=' + encodeURIComponent(S.me.name);
             return api(q);
@@ -226,20 +233,26 @@
             try {
                 var r = await loadPage(0); if (my !== S.seq) return;
                 S.count = r.count; items = r.items || []; S.offset = items.length;
-                myReacts = {}; (r.myReactions || []).forEach(function (x) { myReacts[x.comment_id] = myReacts[x.comment_id] || {}; myReacts[x.comment_id][x.kind] = true; });
+                myReacts = {}; mergeMy(r);
                 if (opts && opts.onCount) opts.onCount(S.count);
                 $('bl-cm-n').textContent = '· ' + t('c.count', { n: S.count });
                 S.loading = false; say('', ''); renderList();
             } catch (e) { S.loading = false; say(errText(e), 'bad', reload); renderList(); }
         }
         moreBtn.onclick = async function () {
-            if (shown && items.length > shown) { shown += step; renderList(); return; }
-            moreBtn.disabled = true;
+            if (S.loadingMore) return;
+            S.loadingMore = true; moreBtn.disabled = true;
             try {
-                var r = await loadPage(S.offset); items = items.concat(r.items || []); S.offset = items.length;
-                if (shown) shown += step; renderList();
+                if (shown) shown += step;
+                while (items.length < (shown || pageSize) && items.length < S.count) {
+                    var r = await loadPage(S.offset);
+                    var got = r.items || [];
+                    if (!got.length) break;
+                    items = items.concat(got); S.offset = items.length; mergeMy(r);
+                }
+                renderList();
             } catch (e) { say(errText(e), 'bad'); }
-            moreBtn.disabled = false;
+            S.loadingMore = false; moreBtn.disabled = false;
         };
         el.querySelectorAll('.bl-cm-sort button').forEach(function (b) {
             b.onclick = function () { S.order = b.getAttribute('data-o'); el.querySelectorAll('.bl-cm-sort button').forEach(function (x) { x.classList.toggle('is-on', x === b); }); reload(); };

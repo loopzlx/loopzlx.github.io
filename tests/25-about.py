@@ -1,5 +1,6 @@
 """阶段 C：About 页——联系方式/二维码、留言板折叠 8 条与总数、照片墙仅站长可传、首页项目=前 3 个仓库。"""
 import asyncio, os, json
+from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright
 PORT = os.environ.get("PORT", "8770"); B = f"http://localhost:{PORT}"
 bad = []
@@ -7,7 +8,7 @@ def ok(c, m):
     print(("ok  " if c else "FAIL"), m)
     if not c: bad.append(m)
 CORS = {"access-control-allow-origin": "*", "content-type": "application/json", "access-control-allow-headers": "*", "access-control-allow-methods": "*"}
-def cm(i): return {"id": 1000 + i, "body": f"msg {i}", "body_html": f"<p>msg {i}</p>", "created_at": "2026-12-01T00:00:00Z", "updated_at": "2026-12-01T00:00:00Z", "html_url": "https://github.com/x", "author_association": "NONE", "user": {"login": f"u{i}", "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4", "html_url": "https://github.com/x"}, "reactions": {}}
+def cm(i): return {"id": 1000 + i, "slug": "guestbook", "parent_id": 0, "body": f"msg {i}", "body_html": f"<p>msg {i}</p>", "created_at": "2026-12-01T00:00:00Z", "updated_at": "2026-12-01T00:00:00Z", "html_url": "#", "author_association": "NONE", "user": {"login": f"u{i}", "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4", "html_url": "#"}, "reactions": {}}
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"])
@@ -16,19 +17,18 @@ async def main():
         puts = []
         async def api(route):
             u = route.request.url; m = route.request.method
-            if route.request.method == "OPTIONS": return await route.fulfill(status=204, headers=CORS)
-            if "/search/issues" in u: return await route.fulfill(status=200, headers=CORS, body=json.dumps({"items": [{"number": 5, "title": "[blog] guestbook"}]}))
-            if u.endswith("/issues/5"): return await route.fulfill(status=200, headers=CORS, body=json.dumps({"comments": 25}))
-            if "/issues/5/comments" in u and m == "GET":
-                page = int(u.split("&page=")[1].split("&")[0]) if "page=" in u else 1
-                lo = (page - 1) * 20; n = min(20, 25 - lo)
-                return await route.fulfill(status=200, headers=CORS, body=json.dumps([cm(lo + i) for i in range(max(0, n))]))
+            if m == "OPTIONS": return await route.fulfill(status=204, headers=CORS)
+            p = urlparse(u).path; q = parse_qs(urlparse(u).query)
+            if p.endswith("/api/comments") and m == "GET":
+                off = int(q.get("offset", ["0"])[0]); lim = int(q.get("limit", ["20"])[0])
+                return await route.fulfill(status=200, headers=CORS, body=json.dumps({"count": 25, "items": [cm(i) for i in range(off, min(25, off + lim))], "myReactions": []}))
             if "/contents/assets/photos" in u and m == "GET": return await route.fulfill(status=200, headers=CORS, body=json.dumps([{"name": f"a{i}.webp", "type": "file", "sha": "s", "download_url": "data:image/gif;base64,R0lGODlhAQABAAAAACw="} for i in range(14)]))
             if "/contents/assets/photos" in u and m == "PUT": puts.append(u); return await route.fulfill(status=201, headers=CORS, body="{}")
             if u.endswith("/user"):
                 auth = route.request.headers.get("authorization", "")
                 return await route.fulfill(status=200, headers=CORS, body=json.dumps({"login": "loopzlx" if "owner" in auth else "guest", "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4"}))
             return await route.fulfill(status=404, headers=CORS, body="{}")
+        await ctx.route("https://loopzlx.eu.cc/api/comments**", api)
         await ctx.route("https://api.github.com/**", api)
         await ctx.route("https://avatars.githubusercontent.com/**", lambda r: r.fulfill(status=200, content_type="image/gif", body=bytes.fromhex("47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b")))
         await pg.goto(B + "/html/about/about.html"); await pg.wait_for_selector(".bl-c", timeout=15000)
@@ -42,7 +42,7 @@ async def main():
         ok(await pg.is_visible("#bl-cm-more"), "有「显示更多」")
         await pg.click("#bl-cm-more"); await pg.wait_for_timeout(200)
         ok(await pg.locator(".bl-c").count() == 16, "点击后再显示 8 条")
-        await pg.click("#bl-cm-more"); await pg.wait_for_timeout(200)
+        await pg.click("#bl-cm-more"); await pg.wait_for_timeout(300)
         ok(await pg.locator(".bl-c").count() == 24, "第三次 24 条（跨页）")
         await pg.click("#bl-cm-more"); await pg.wait_for_timeout(500)
         ok(await pg.locator(".bl-c").count() == 25 and not await pg.is_visible("#bl-cm-more"), "全部显示后按钮消失")

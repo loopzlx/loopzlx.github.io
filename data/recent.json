@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "28w01a",
+    "version": "28w01b",
     "line": "2.1",
     "date": "2027-01-02",
-    "note": "博客与留言板评论从 GitHub Issues 迁移到 Cloudflare D1 + Worker + TG bot 通知：免登录昵称留言、Markdown、表情回应、编辑与删除",
-    "noteEn": "Migrate blog and guestbook comments from GitHub Issues to Cloudflare D1 + Worker + Telegram bot notifications: name-only posting, Markdown, reactions, edit and delete"
+    "note": "博客与留言板评论迁移到 Cloudflare D1 + Worker + TG bot 通知：免登录昵称留言、Markdown、表情回应、编辑与删除",
+    "noteEn": "Blog and guestbook comments moved to Cloudflare D1 + Worker + Telegram bot notifications: name-only posting, Markdown, reactions, edit and delete"
   }
 }

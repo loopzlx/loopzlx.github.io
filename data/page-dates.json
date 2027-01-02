@@ -1,11 +1,11 @@
 {
   "": {
     "d": "2027-01-02",
-    "h": "c06bc5650daa0412-d8f147de6c6f23d7"
+    "h": "57ce140103071176-332fef09ef363c9e"
   },
   "blog/": {
-    "d": "2027-01-01",
-    "h": "909785a5271557ee"
+    "d": "2027-01-02",
+    "h": "32e7b4dbe9591a40"
   },
   "html/changelog/changelog.html": {
     "d": "2027-01-01",
@@ -21,7 +21,7 @@
   },
   "html/about/about.html": {
     "d": "2027-01-02",
-    "h": "ac53b2668d911b2f"
+    "h": "d086a35f781cf09d"
   },
   "html/licenses/licenses.html": {
     "d": "2027-01-01",
@@ -101,14 +101,14 @@
   },
   "html/tools/math.html": {
     "d": "2027-01-02",
-    "h": "22c4a2a600351717"
+    "h": "2c14fe5fc1466219"
   },
   "html/tools/ca.html": {
     "d": "2027-01-02",
-    "h": "428c55905e69db8f"
+    "h": "f52748e23be4f2a4"
   },
   "html/tools/decompiler.html": {
     "d": "2027-01-02",
-    "h": "e715b4dae8a9de01"
+    "h": "842975928b4e7c13"
   }
 }

@@ -168,7 +168,7 @@ a { color: inherit; text-decoration: none; }
 .bl-cm-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 10px; }
 .bl-cm-hint { margin-right: auto; font-size: 11px; color: var(--text-muted); }
 .bl-cm-msg { min-height: 1px; margin: 6px 0; font-size: 13px; color: var(--text-muted); }
-.bl-cm-msg.is-bad { color: #ff6b6b; }
+.bl-cm-msg.is-bad { color: var(--text-main); }
 .bl-cm-msg.is-ok { color: var(--primary-ink, var(--primary)); }
 .bl-cm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .bl-c { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass-bg); }

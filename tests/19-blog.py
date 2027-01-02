@@ -1,4 +1,4 @@
-"""Blog：列表 / 搜索 / 文章 / 主题 / 评论（模拟 GitHub API）/ 手机无横向滚动。"""
+"""Blog：列表 / 搜索 / 文章 / 主题 / 评论（模拟 D1 API）/ 手机无横向滚动。"""
 import asyncio, os, sys, json
 PORT = os.environ.get("PORT", "8770")
 from playwright.async_api import async_playwright
@@ -15,32 +15,61 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         calls = []
         state = {"comments": [
-            {"id": 11, "user": {"login": "alice", "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4", "html_url": "https://github.com/alice"}, "author_association": "NONE",
-             "created_at": "2026-12-01T00:00:00Z", "updated_at": "2026-12-01T00:00:00Z", "html_url": "https://github.com/x/y/issues/2#issuecomment-11",
+            {"id": 11, "slug": "github-issues-comments", "parent_id": 0,
+             "user": {"login": "alice", "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4", "html_url": "#"},
+             "author_association": "NONE",
+             "created_at": "2026-12-01T00:00:00Z", "updated_at": "2026-12-01T00:00:00Z", "html_url": "#",
              "body": "hi", "body_html": "<p>hello <img src=x onerror=\"window.__xss=1\"><script>window.__xss=2</script></p>", "reactions": {"+1": 2}},
-            {"id": 12, "user": {"login": "loopzlx", "avatar_url": "https://avatars.githubusercontent.com/u/2?v=4", "html_url": "https://github.com/loopzlx"}, "author_association": "OWNER",
-             "created_at": "2026-12-02T00:00:00Z", "updated_at": "2026-12-02T00:00:00Z", "html_url": "https://github.com/x/y/issues/2#issuecomment-12",
+            {"id": 12, "slug": "github-issues-comments", "parent_id": 0,
+             "user": {"login": "loopzlx", "avatar_url": "https://avatars.githubusercontent.com/u/2?v=4", "html_url": "#"},
+             "author_association": "OWNER",
+             "created_at": "2026-12-02T00:00:00Z", "updated_at": "2026-12-02T00:00:00Z", "html_url": "#",
              "body": "thanks", "body_html": "<p>thanks</p>", "reactions": {}}], "mode": "ok"}
-        async def gh(route):
-            req = route.request; u = req.url.replace("https://api.github.com", ""); m = req.method
+        def shape(c):
+            return {"id": c["id"], "slug": c.get("slug", "github-issues-comments"), "parent_id": 0,
+                    "user": c["user"], "author_association": c.get("author_association", "NONE"),
+                    "body": c["body"], "body_html": c.get("body_html", "<p>" + c["body"] + "</p>"),
+                    "created_at": c["created_at"], "updated_at": c["updated_at"],
+                    "reactions": c.get("reactions", {}), "html_url": "#"}
+        async def api(route):
+            req = route.request; u = req.url; m = req.method
             calls.append((m, u))
             H = {"content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*", "access-control-expose-headers": "*"}
             if m == "OPTIONS": return await route.fulfill(status=204, headers=H)
             if state["mode"] == "net": return await route.abort()
-            if state["mode"] == "rate": return await route.fulfill(status=403, headers={**H, "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1893456000"}, body="{}")
-            if u.startswith("/search/issues"): return await route.fulfill(headers=H, body=json.dumps({"items": [{"number": 7, "title": "[blog] github-issues-comments"}]}))
-            if u == "/user": return await route.fulfill(headers=H, body=json.dumps({"login": "bob", "avatar_url": "https://avatars.githubusercontent.com/u/3?v=4"}))
-            if u.endswith("/issues/2") and m == "GET": return await route.fulfill(headers=H, body=json.dumps({"number": 7, "comments": len(state["comments"])}))
-            if "/issues/2/comments" in u and m == "GET": return await route.fulfill(headers=H, body=json.dumps(state["comments"]))
-            if "/issues/2/comments" in u and m == "POST":
-                c = {"id": 99, "user": {"login": "bob", "avatar_url": "https://avatars.githubusercontent.com/u/3?v=4", "html_url": "https://github.com/bob"}, "author_association": "NONE",
-                     "created_at": "2026-12-05T00:00:00Z", "updated_at": "2026-12-05T00:00:00Z", "html_url": "https://github.com/x/y/issues/2#issuecomment-99", "body": json.loads(req.post_data)["body"], "body_html": "<p>new</p>", "reactions": {}}
-                state["comments"].append(c); return await route.fulfill(status=201, headers=H, body=json.dumps(c))
-            if "/issues/comments/99" in u and m == "DELETE":
-                state["comments"] = [c for c in state["comments"] if c["id"] != 99]; return await route.fulfill(status=204, headers=H)
+            if state["mode"] == "rate": return await route.fulfill(status=429, headers=H, body=json.dumps({"error": "too fast"}))
+            from urllib.parse import urlparse, parse_qs
+            q = parse_qs(urlparse(u).query)
+            path = urlparse(u).path
+            if path.endswith("/api/comments") and m == "GET":
+                arr = state["comments"]
+                order = q.get("order", ["desc"])[0]
+                arr = sorted(arr, key=lambda c: c["created_at"], reverse=(order == "desc"))
+                lim = int(q.get("limit", ["20"])[0]); off = int(q.get("offset", ["0"])[0])
+                return await route.fulfill(headers=H, body=json.dumps({"count": len(arr), "items": [shape(c) for c in arr[off:off + lim]], "myReactions": []}))
+            if path.endswith("/api/comments") and m == "POST":
+                body = json.loads(req.post_data)
+                c = {"id": 99, "slug": body.get("slug", ""), "user": {"login": body.get("author", "guest"), "avatar_url": "", "html_url": "#"},
+                     "author_association": "NONE", "created_at": "2026-12-05T00:00:00Z", "updated_at": "2026-12-05T00:00:00Z",
+                     "body": body.get("body", ""), "body_html": "<p>new</p>", "reactions": {}}
+                state["comments"].append(c); return await route.fulfill(status=201, headers=H, body=json.dumps({"item": shape(c)}))
+            if path.endswith("/api/comments") and m == "DELETE":
+                cid = int(q.get("id", ["0"])[0]); state["comments"] = [c for c in state["comments"] if c["id"] != cid]
+                return await route.fulfill(headers=H, body=json.dumps({"ok": True}))
+            if path.endswith("/api/comments") and m == "PATCH":
+                body = json.loads(req.post_data); cid = int(body.get("id", 0))
+                for c in state["comments"]:
+                    if c["id"] == cid: c["body"] = body.get("body", c["body"]); c["updated_at"] = "2026-12-06T00:00:00Z"
+                return await route.fulfill(headers=H, body=json.dumps({"item": shape(next(c for c in state["comments"] if c["id"] == cid))}))
+            if path.endswith("/api/comments/react") and m == "POST":
+                body = json.loads(req.post_data); cid = int(body.get("id", 0)); kind = body.get("kind", "+1")
+                for c in state["comments"]:
+                    if c["id"] == cid:
+                        c.setdefault("reactions", {}); c["reactions"][kind] = c["reactions"].get(kind, 0) + 1
+                        return await route.fulfill(headers=H, body=json.dumps({"id": cid, "reactions": c["reactions"], "mine": True}))
             return await route.fulfill(status=404, headers=H, body="{}")
+        await ctx.route("https://loopzlx.eu.cc/api/comments**", api)
         await ctx.route("https://loopzlx-oauth.vercel.app/**", lambda r: r.fulfill(status=200, headers={"content-type":"application/json","access-control-allow-origin":"*"}, body="{}"))
-        await ctx.route("https://api.github.com/**", gh)
         await ctx.route("https://avatars.githubusercontent.com/**", lambda r: r.fulfill(status=200, content_type="image/gif", body=bytes.fromhex("47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b")))
 
         # —— 列表（篇数从 posts.json 现算，别硬编码，否则加文章就红）
@@ -50,12 +79,12 @@ async def main():
             per = json.load(open(os.path.join(ROOT, "blog/data/config.json"), encoding="utf-8")).get("perPage") or 8
         except Exception:
             per = 8
-        want_cards = min(len(posts), per) - 1   # 第一张是置顶/最新的大图卡，剩下的才是 .bl-card
+        want_cards = min(len(posts), per) - 1
         await pg.goto(BASE); await pg.wait_for_selector(".bl-card")
         ok(await pg.locator(".bl-card").count() == want_cards, f"列表首页 {want_cards} 张卡片（共 {len(posts)} 篇 / 每页 {per}）")
         ok(await pg.evaluate("()=>{const f=document.querySelector('.bl-feature h2');return !!f && /你好/.test(f.textContent) && document.querySelectorAll('.bl-pin').length>=1}"), "置顶排在最前")
         def expect(pred):
-            return min(sum(1 for p in posts if pred(p)), per)   # 筛选态没有置顶大图卡，卡片数 = min(命中数, 每页)
+            return min(sum(1 for p in posts if pred(p)), per)
         n_dev = expect(lambda p: p.get("category") == "开发")
         n_theme = expect(lambda p: "Theme" in (p.get("tags") or []))
         await pg.fill("#bl-q", "typographic"); await pg.press("#bl-q", "Enter"); await pg.wait_for_timeout(300)
@@ -101,21 +130,16 @@ async def main():
         await pg.goto(BASE + "#/post/no-such"); await pg.wait_for_timeout(300)
         ok("不存在" in await pg.inner_text("#bl-main"), "不存在的文章 404 提示")
 
-        # —— 评论：匿名读
+        # —— 评论：D1 API
         await pg.goto(BASE + "#/post/github-issues-comments"); await pg.wait_for_selector(".bl-c")
         ok(await pg.locator(".bl-c").count() == 2, "匿名读到 2 条评论")
         ok(await pg.evaluate("()=>window.__xss") is None, "评论里的 <script>/onerror 已被清洗")
         ok(await pg.locator(".bl-badge").count() == 1, "作者徽章")
-        ok(await pg.locator("#bl-cm-ta").count() == 0, "未登录没有输入框")
-        ok(await pg.locator("#bl-cm-auth .bl-cm-auth-hint").count() == 1, "未登录显示只读提示")
-        ok(await pg.locator("#bl-cm-auth a.bl-btn-pri[href*='github.com']").count() == 1, "在 GitHub 上评论是主按钮")
-        # —— 登录 + 发表 + 删除
-        await pg.click("#bl-cm-tokbtn"); await pg.fill("#bl-cm-tokin", "github_pat_test"); await pg.click("#bl-cm-tok button[type=submit]")
-        await pg.wait_for_selector("#bl-cm-ta")
-        ok("bob" in await pg.inner_text("#bl-cm-auth"), "Token 登录成功显示用户名")
-        ok(await pg.evaluate("()=>{const a=JSON.parse(localStorage.getItem('lzx.gh.auth')||'{}');return a.token==='github_pat_test' && sessionStorage.getItem('lzx.blog.gh')===null}"), "Token 持久保存在统一登录存储 lzx.gh.auth")
+        ok(await pg.locator("#bl-cm-ta").count() == 1, "无需登录即可输入评论")
+        ok("guest-" in await pg.inner_text("#bl-cm-auth"), "自动分配访客昵称")
+        # 发表 + 删除
         await pg.fill("#bl-cm-ta", "第一条评论 **bold**"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(800)
-        ok(any(c[0] == "POST" and "/issues/2/comments" in c[1] for c in calls), "POST 评论发出")
+        ok(any(c[0] == "POST" and "/api/comments" in c[1] for c in calls), "POST 评论发出")
         ok(await pg.locator(".bl-c").count() == 3, "发表后列表刷新为 3 条")
         await pg.locator(".bl-cm").screenshot(path=os.path.join(os.environ.get("OUT_DIR", "/tmp"), "blog-comments.png"))
         await pg.fill("#bl-cm-ta", "太快了"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(300)
@@ -123,26 +147,21 @@ async def main():
         pg.once("dialog", lambda d: asyncio.ensure_future(d.accept()))
         await pg.locator("#bl-c-99 [data-act=del]").click(); await pg.wait_for_timeout(800)
         ok(await pg.locator(".bl-c").count() == 2, "删除自己的评论")
-        # 存档码不含 token
-        has = await pg.evaluate("async()=>{await new Promise(r=>setTimeout(r,200));return typeof LZXTool}")
-        # —— 错误态
-        # 限流但本会话刚成功加载过：走 sessionStorage 缓存兜底，评论仍显示
-        await pg.click("#bl-cm-out"); state["mode"] = "rate"
+        # —— 错误态：限流但有缓存
+        state["mode"] = "rate"
         await pg.goto(BASE + "#/post/hello-loopzlx"); await pg.goto(BASE + "#/post/github-issues-comments")
-        # 兜底渲染依赖上一次成功加载写入的会话缓存，慢机器上 800ms 不一定够：轮询到条件成立再断言
         try:
-            await pg.wait_for_function("()=>document.querySelectorAll('.bl-c').length>=2 && Object.keys(sessionStorage).some(k=>k.indexOf('lzx.gh.cache:')===0)", timeout=9000)
+            await pg.wait_for_function("()=>document.querySelectorAll('.bl-c').length>=2 && Object.keys(sessionStorage).some(k=>k.indexOf('lzx.d1.cache:')===0)", timeout=9000)
         except Exception:
             pass
-        ok(await pg.locator(".bl-c").count() >= 2 and await pg.evaluate("()=>Object.keys(sessionStorage).some(k=>k.indexOf('lzx.gh.cache:')===0)"), "限流时用上次缓存兜底")
-        # 没有缓存可兜时（清掉持久缓存并整页刷新，内存缓存也归零），才显示频率限制提示
+        ok(await pg.locator(".bl-c").count() >= 2 and await pg.evaluate("()=>Object.keys(sessionStorage).some(k=>k.indexOf('lzx.d1.cache:')===0)"), "限流时用上次缓存兜底")
         await pg.evaluate("()=>sessionStorage.clear()")
         await pg.reload(); await pg.wait_for_timeout(1200)
-        ok("频率限制" in await pg.inner_text("#bl-cm-msg") or "rate limit" in await pg.inner_text("#bl-cm-msg"), "限流提示（无缓存）")
+        ok("太快" in await pg.inner_text("#bl-cm-msg"), "限流提示（无缓存）")
         state["mode"] = "net"
         await pg.evaluate("()=>sessionStorage.clear()")
         await pg.goto(BASE + "#/post/swiss-theme-notes"); await pg.wait_for_timeout(1200)
-        ok("GitHub" in await pg.inner_text("#bl-cm-msg"), "网络受限提示")
+        ok("评论服务" in await pg.inner_text("#bl-cm-msg"), "网络受限提示")
         ok(await pg.locator("#bl-body h2").count() >= 1, "评论失败不影响正文")
 
         # —— 友链
@@ -153,7 +172,7 @@ async def main():
 
         # —— 手机
         m = await b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
-        mp = await m.new_page(); await m.route("https://api.github.com/**", gh)
+        mp = await m.new_page(); await mp.route("https://loopzlx.eu.cc/api/comments**", api)
         for h in ["", "#/post/github-issues-comments", "#/friends"]:
             await mp.goto(BASE + h); await mp.wait_for_timeout(1200)
             w = await mp.evaluate("()=>document.documentElement.scrollWidth")

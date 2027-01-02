@@ -50,18 +50,24 @@ function archivedEntries() {
 function snapshotId() {
     const d = new Date();
     let yr = d.getFullYear(), wk = isoWeek(d);
+    const all = [...(cfg.changelog || []), ...archivedEntries()];
+    const topFor = (pre) => {
+        let top = '';
+        for (const e of all) {
+            const m = /^(\d{2}w\d{2})([a-z])$/.exec(String(e.version || ''));
+            if (m && m[1] === pre && (!top || m[2] > top)) top = m[2];
+        }
+        return top;
+    };
     let pre = String(yr).slice(-2) + 'w' + String(wk).padStart(2, '0');
-    let top = '';
-    for (const e of [...(cfg.changelog || []), ...archivedEntries()]) {
-        const m = /^(\d{2}w\d{2})([a-z])$/.exec(String(e.version || ''));
-        if (m && m[1] === pre && (!top || m[2] > top)) top = m[2];
-    }
-    /* 当天快照字母用尽（…z）时进位到下一周，而不是生成非法的「{」 */
+    let top = topFor(pre);
+    /* 当天快照字母用尽（…z）时进位到下一周，而不是生成非法的「{」；
+       进位后要重新扫描下一周已有的条目，否则会一直返回同一个号 */
     if (top === 'z') {
         wk += 1;
         if (wk > 53) { wk = 1; yr += 1; }
         pre = String(yr).slice(-2) + 'w' + String(wk).padStart(2, '0');
-        top = '';
+        top = topFor(pre);
     }
     return pre + String.fromCharCode(top ? top.charCodeAt(0) + 1 : 97);
 }
