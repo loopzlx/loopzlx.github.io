@@ -147,7 +147,7 @@ var OSU = window.Osu = window.Osu || {};
 
     var cov = np.querySelector('.np-cover');
     var imgUrl = pick.bgUrl || ('img/osu/mode-' + viewMode + '.jpg');
-    cov.style.backgroundImage = 'linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.55)), url("' + imgUrl + '")';
+    cov.style.backgroundImage = 'url("' + imgUrl + '")';
     cov.style.backgroundSize = 'cover, cover';
     cov.style.backgroundPosition = 'center, center';
     cov.textContent = pick.bgUrl ? '' : '';
@@ -265,8 +265,8 @@ var OSU = window.Osu = window.Osu || {};
       var rating = OSU.starRating(c);
       var starTier = rating < 2 ? 'low' : rating < 4 ? 'mid' : rating < 6 ? 'high' : 'expert';
       var coverStyle = it.bgUrl
-        ? 'background-image:linear-gradient(0deg,rgba(20,20,24,.2),rgba(20,20,24,.05)),url(&quot;' + esc(it.bgUrl) + '&quot;)'
-        : 'background:linear-gradient(135deg,' + C.MODE_COLOR[mode] + ',rgba(0,0,0,.25))';
+        ? 'background-image:url(&quot;' + esc(it.bgUrl) + '&quot;)'
+        : 'background:' + C.MODE_COLOR[mode] + ';';
       card.innerHTML =
         '<div class="song-cover" style="' + coverStyle + '">' + (it.bgUrl ? '' : C.MODE_ICON[mode]) + '</div>' +
         '<div class="song-text"><div class="song-title">' + esc(c.title) + '</div>' +
@@ -372,8 +372,8 @@ var OSU = window.Osu = window.Osu || {};
     box.querySelector('[data-d="mode"]').textContent = C.MODE_CN[c.mode] || c.mode;
     var cover = box.querySelector('.osu-detail-cover');
     cover.style.background = selected.bgUrl
-      ? 'linear-gradient(0deg,rgba(20,20,24,.88),rgba(20,20,24,.12)),url("' + selected.bgUrl + '") center / cover'
-      : 'linear-gradient(0deg,rgba(20,20,24,.72),rgba(0,0,0,.12)),url(\"img/osu/mode-' + c.mode + '.jpg\") center / cover, linear-gradient(135deg,' + C.MODE_COLOR[c.mode] + ',rgba(0,0,0,.35))';
+      ? 'url("' + selected.bgUrl + '") center / cover'
+      : 'url(\"img/osu/mode-' + c.mode + '.jpg\") center / cover ' + C.MODE_COLOR[c.mode];
     cover.textContent = selected.bgUrl ? '' : C.MODE_ICON[c.mode];
     box.classList.toggle('has-real-cover', !!selected.bgUrl);
     box.style.setProperty('--diff-accent', diffColor(OSU.starRating(c)));
@@ -1748,7 +1748,7 @@ var OSU = window.Osu = window.Osu || {};
         card.innerHTML =
           '<div class="osu-web-cover" style="' + (cover
             ? 'background-image:url(' + JSON.stringify(cover).replace(/"/g, '') + ');'
-            : 'background:linear-gradient(135deg,' + (C.MODE_COLOR[['std','taiko','catch','mania'][webMode]] || '#8a2be2') + ',rgba(0,0,0,.35));') + '">' +
+            : 'background:' + (C.MODE_COLOR[['std','taiko','catch','mania'][webMode]] || '#8a2be2') + ';') + '">' +
             (cover ? '' : '<span>' + modeIcon + '</span>') +
             '<b class="cover-stars">' + (stars ? '★ ' + Number(stars).toFixed(1) : '') + '</b>' +
           '</div>' +

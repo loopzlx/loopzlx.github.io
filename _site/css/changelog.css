@@ -1,0 +1,195 @@
+/* css/changelog.css —— 更新日志页（html/changelog/changelog.html）
+   一条版本一行：左边版本号+日期做成轨道，右边是说明与分类标签。 */
+
+.cl-body { margin: 0; background: var(--bg-base); color: var(--text-main); font-family: Inter, system-ui, sans-serif; }
+
+.cl-top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px clamp(14px, 4vw, 40px);
+    background: color-mix(in srgb, var(--bg-base) 88%, transparent);
+    border-bottom: 1px solid var(--glass-border); backdrop-filter: blur(10px);
+    padding-top: calc(12px + env(safe-area-inset-top));
+}
+.cl-brand {
+    font: 700 15px/1 Orbitron, ui-monospace, monospace; letter-spacing: 0.16em;
+    color: var(--text-main); text-decoration: none;
+}
+.cl-brand b { color: var(--primary-ink, var(--primary)); margin: 0 2px; font-weight: 700; }
+.cl-tools { display: flex; align-items: center; gap: 8px; }
+.cl-select {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px;
+    border: 1px solid var(--glass-border); border-radius: 999px; color: var(--text-muted);
+}
+.cl-select select {
+    border: 0; background: none; color: inherit; font: inherit; font-size: 11px;
+    cursor: pointer; outline: none; appearance: none; padding-right: 2px;
+}
+.cl-select select option { background: var(--bg-base); color: var(--text-main); }
+.cl-select i { font-size: 11px; }
+.cl-btn {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none;
+    padding: 6px 10px; border-radius: 999px; border: 1px solid var(--glass-border);
+    background: none; color: var(--text-muted);
+    font: 600 11px/1 ui-monospace, monospace; letter-spacing: 0.08em;
+    transition: color .15s, border-color .15s;
+}
+.cl-btn { white-space: nowrap; flex: none; }
+.cl-btn:hover, .cl-btn:focus-visible { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, var(--glass-border)); }
+
+.cl-main { max-width: 900px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) clamp(14px, 4vw, 40px) 80px; }
+
+.cl-head h1 {
+    font: 700 clamp(26px, 5vw, 40px)/1.1 Orbitron, ui-monospace, monospace;
+    letter-spacing: 0.04em; margin: 0 0 8px;
+}
+.cl-sub { margin: 0 0 22px; font: 400 12px/1.5 ui-monospace, monospace; color: var(--text-muted); letter-spacing: 0.04em; }
+
+.cl-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.cl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-chip {
+    cursor: pointer; border: 1px solid var(--glass-border); background: none;
+    color: var(--text-muted); border-radius: 999px; padding: 5px 12px;
+    font: 600 10.5px/1 ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase;
+    transition: color .15s, border-color .15s, background .15s;
+}
+.cl-chip:hover { color: var(--text-main); }
+.cl-chip.is-on { color: var(--primary-ink, var(--primary)); border-color: color-mix(in srgb, var(--primary) 55%, transparent); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+.cl-find { display: flex; align-items: center; gap: 8px; }
+.cl-find input {
+    width: min(260px, 46vw); padding: 7px 10px; border-radius: 8px;
+    border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--text-main) 4%, transparent);
+    color: var(--text-main); font: 400 12px/1.2 Inter, system-ui, sans-serif; outline: none;
+}
+.cl-find input:focus { border-color: color-mix(in srgb, var(--primary) 55%, var(--glass-border)); }
+.cl-count { font: 400 10.5px/1 ui-monospace, monospace; color: var(--text-muted); letter-spacing: 0.08em; min-width: 44px; }
+
+/* 时间轴 */
+.cl-list { list-style: none; margin: 0; padding: 0; position: relative; }
+.cl-list::before {
+    content: ''; position: absolute; left: 76px; top: 6px; bottom: 6px; width: 1px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--primary) 45%, transparent), var(--glass-border) 30%, transparent);
+}
+.cl-item { display: grid; grid-template-columns: 76px 1fr; gap: 16px; padding: 0 0 18px; }
+.cl-node { position: relative; padding-top: 2px; padding-right: 14px; text-align: right; }
+.cl-node b { display: block; font: 600 12px/1.3 ui-monospace, monospace; color: var(--text-main); letter-spacing: 0.02em; }
+.cl-node em { display: block; font: 400 10px/1.4 ui-monospace, monospace; color: var(--text-muted); font-style: normal; letter-spacing: 0.04em; }
+.cl-node::after {
+    content: ''; position: absolute; right: -4.5px; top: 6px; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--bg-base); border: 1px solid color-mix(in srgb, var(--text-muted) 60%, transparent);
+}
+.cl-node.is-latest b { color: var(--primary-ink, var(--primary)); }
+.cl-node.is-latest::after { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+.cl-chan {
+    display: inline-block; margin: 2px 0 3px; padding: 1px 4px; border-radius: 3px;
+    font: 600 8px/1.5 ui-monospace, monospace; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); border: 1px solid color-mix(in srgb, var(--text-muted) 38%, transparent);
+    white-space: nowrap;
+}
+.cl-chan-rel { color: var(--primary-ink, var(--primary)); border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
+
+.cl-badge {
+    display: inline-block; margin-top: 5px; padding: 2px 5px; border-radius: 4px;
+    font: 600 8.5px/1 ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--primary-ink, var(--primary)); border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.cl-card {
+    border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 16px;
+    background: color-mix(in srgb, var(--text-main) 3%, transparent);
+    transition: border-color .15s, background .15s;
+}
+.cl-item:hover .cl-card { border-color: color-mix(in srgb, var(--primary) 30%, var(--glass-border)); }
+.cl-note { margin: 0; font-size: 13px; line-height: 1.72; color: color-mix(in srgb, var(--text-main) 88%, transparent); }
+.cl-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.cl-tags span {
+    font: 600 9px/1 ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted); border: 1px solid var(--glass-border); border-radius: 4px; padding: 3px 5px;
+}
+.cl-empty { padding: 30px 0 30px 92px; font: 400 12px/1.6 ui-monospace, monospace; color: var(--text-muted); }
+
+.cl-foot {
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    max-width: 900px; margin: 0 auto; padding: 18px clamp(14px, 4vw, 40px) 40px;
+    border-top: 1px solid var(--glass-border);
+    font: 400 10.5px/1.5 ui-monospace, monospace; color: var(--text-muted); letter-spacing: 0.08em;
+}
+
+@media (max-width: 620px) {
+    .cl-top { gap: 8px; padding-left: 12px; padding-right: 12px; }
+    .cl-brand { font-size: 13px; letter-spacing: 0.12em; }
+    .cl-tools { gap: 6px; }
+    .cl-select { padding: 5px 6px; }
+    .cl-btn { padding: 6px 8px; }
+    .cl-list::before { left: 4px; }
+    .cl-item { grid-template-columns: 1fr; gap: 6px; padding-left: 16px; }
+    .cl-node { text-align: left; display: flex; align-items: center; gap: 7px; padding-right: 0; }
+    .cl-node b { font-size: 12.5px; }
+    .cl-node em { font-size: 10px; }
+    .cl-node::after { right: auto; left: -16px; top: 5px; }
+    .cl-badge { margin: 0; }
+    .cl-note { font-size: 13px; line-height: 1.72; }
+    .cl-empty { padding-left: 16px; }
+    .cl-find input { width: 100%; }
+    .cl-find { width: 100%; }
+}
+
+/* v7.93.55：手机页头不再把 ← Home 挤出屏幕；所有按钮/筛选胶囊给 36px 触控高度 */
+@media (max-width: 620px) {
+    .cl-top { gap: 6px; padding-left: 10px; padding-right: 10px; min-height: 54px; }
+    .cl-brand { font-size: 11.5px; letter-spacing: 0.08em; white-space: nowrap; }
+    .cl-tools { gap: 4px; min-width: 0; }
+    .cl-select { min-height: 36px; padding: 0 6px; }
+    .cl-select select { font-size: 11px; }
+    .cl-btn { min-height: 36px; padding: 0 8px; align-items: center; }
+    .cl-chip { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; }
+    .cl-find input { font-size: 16px; min-height: 40px; }
+}
+@media (max-width: 360px) {
+    .cl-top { gap: 4px; padding-left: 8px; padding-right: 8px; }
+    .cl-brand { font-size: 11px; letter-spacing: 0.03em; }
+    .cl-btn { padding: 0 7px; }
+}
+
+/* ---------- 快照系列折叠 + 分批加载（js/changelog/changelog.js） ----------
+   27w53a…27w53t 这类连续快照并成一条可折叠的横条，默认收起：
+   322 条全铺进 DOM 一进页就要排几百个节点，手机上是肉眼可见的卡。 */
+.cl-fold { list-style: none; position: relative; padding: 0 0 14px 92px; }
+/* 组节点：一枚小方块 + 右下叠影，暗示「这里是一叠快照」，时间轴在它这里不断线 */
+.cl-fold::before {
+    content: ''; position: absolute; left: 71.5px; top: 12px; width: 9px; height: 9px;
+    border: 1px solid color-mix(in srgb, var(--primary) 70%, transparent); border-radius: 2px;
+    background: color-mix(in srgb, var(--primary) 20%, var(--bg-base));
+    box-shadow: 3px 3px 0 -1px var(--bg-base), 3px 3px 0 0 color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.cl-fold-h {
+    display: flex; align-items: baseline; gap: 10px; width: 100%;
+    padding: 9px 12px; cursor: pointer; text-align: left;
+    background: transparent; color: inherit;
+    border: 1px dashed var(--glass-border); border-radius: var(--lzx-radius, 8px);
+    font: 600 12px/1.3 ui-monospace, monospace; letter-spacing: .04em;
+}
+.cl-fold-h:hover, .cl-fold-h:focus-visible {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--glass-border));
+    background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.cl-fold-t { color: var(--text-main); flex: 0 0 auto; }
+.cl-fold-n { color: var(--text-muted); font-weight: 400; flex: 0 0 auto; }
+.cl-fold-d { color: var(--text-muted); font-weight: 400; flex: 1 1 auto; text-align: right; letter-spacing: .02em; }
+.cl-fold-i { color: var(--primary-ink, var(--primary)); flex: 0 0 auto; width: 12px; text-align: center; }
+.cl-fold-body { list-style: none; margin: 12px 0 0; padding: 0 0 0 4px; }
+.cl-fold.is-open > .cl-fold-body { padding-left: 4px; border-left: 1px solid var(--glass-border); }
+
+.cl-more { list-style: none; padding: 6px 0 26px; text-align: center; }
+.cl-more-btn {
+    padding: 9px 18px; cursor: pointer;
+    border: 1px solid var(--glass-border); border-radius: var(--lzx-radius, 8px);
+    background: transparent; color: var(--text-muted);
+    font: 600 11px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase;
+}
+.cl-more-btn:hover, .cl-more-btn:focus-visible { color: var(--primary-ink, var(--primary)); border-color: var(--primary); }
+@media (max-width: 620px) {
+    .cl-fold-h { flex-wrap: wrap; gap: 4px 10px; }
+    .cl-fold-d { flex-basis: 100%; text-align: left; }
+}

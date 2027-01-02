@@ -34,12 +34,8 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   content: '';
   position: absolute; inset: 0;
   pointer-events: none; z-index: 0;
-  background-image:
-    radial-gradient(120% 90% at 12% 0%, var(--primary, #8a2be2), transparent 60%),
-    radial-gradient(100% 80% at 100% 100%, var(--secondary, #ff69b4), transparent 62%),
-    linear-gradient(var(--glass-border, rgba(138,43,226,.2)) 1px, transparent 1px),
-    linear-gradient(90deg, var(--glass-border, rgba(138,43,226,.2)) 1px, transparent 1px);
-  background-size: auto, auto, 56px 56px, 56px 56px;
+  background-image: none;
+  background-size: auto;
   opacity: .3;
 }
 .osu-shell { z-index: 1; }
@@ -95,9 +91,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 }
 .osu-btn:hover { border-color: var(--osu-accent2); color: var(--osu-accent2); transform: translateY(-1px); }
 .osu-btn.primary {
-  background: linear-gradient(120deg,
-    color-mix(in srgb, var(--primary, #8a2be2) 92%, transparent),
-    color-mix(in srgb, var(--secondary, #ff69b4) 88%, transparent));
+  background: color-mix(in srgb, var(--primary, #8a2be2) 92%, transparent);
   border-color: transparent; color: #fff;
   box-shadow: 0 10px 30px color-mix(in srgb, var(--primary, #8a2be2) 40%, transparent);
 }
@@ -177,7 +171,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .np-cover {
   width: 46px; height: 46px; border-radius: 8px; flex: 0 0 auto;
   display: grid; place-items: center; font-size: 20px;
-  background: linear-gradient(135deg, var(--osu-accent2), transparent);
+  background: var(--osu-accent2);
 }
 .np-text { min-width: 0; flex: 1 1 auto; }
 .np-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -561,9 +555,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 #osu-result.has-skin-panel .osu-res-card {
   border-color: transparent; border-radius: 0;
   /* 皮肤 ranking-panel 当底，但盖一层暗幕：面板内部的分隔线被拉伸后会横穿分数，必须先压掉 */
-  background:
-    linear-gradient(rgba(8,5,14,.90), rgba(8,5,14,.92)),
-    var(--skin-panel) center / 100% 100% no-repeat;
+  background: var(--skin-panel) center / 100% 100% no-repeat;
 }
 .osu-res-card > .osu-result-head { flex-direction: column; align-items: center; gap: 4px; }
 #osu-result-rank {
@@ -695,9 +687,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .calib-lane {
   position: relative; height: 84px; margin: 2px 0; border-radius: 8px; overflow: hidden;
   border: 1px solid var(--glass-border, rgba(138,43,226,.4));
-  background:
-    linear-gradient(90deg, transparent 0 49.4%, color-mix(in srgb, var(--osu-accent2) 16%, transparent) 49.4% 50.6%, transparent 50.6%),
-    linear-gradient(180deg, #171022, #0b0710);
+  background: #0b0710;
   cursor: pointer; touch-action: manipulation; outline: none;
 }
 .calib-lane:focus-visible { border-color: var(--osu-accent2); }
@@ -707,7 +697,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 }
 .calib-sweep {
   position: absolute; top: 0; bottom: 0; width: 2px; left: 0;
-  background: linear-gradient(180deg, transparent, var(--primary, #ff66aa) 25%, var(--primary, #ff66aa) 75%, transparent);
+  background: var(--primary, #ff66aa);
   box-shadow: none;
   will-change: left;
 }
@@ -819,7 +809,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-range-input {
   -webkit-appearance: none; appearance: none;
   width: 160px; height: 4px; border-radius: 4px; outline: none;
-  background: linear-gradient(90deg, var(--osu-accent2, #ff69b4), color-mix(in srgb, var(--primary, #8a2be2) 60%, transparent));
+  background: var(--osu-accent2, #ff69b4);
   cursor: pointer;
 }
 .osu-range-input::-webkit-slider-thumb {
@@ -1029,9 +1019,9 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   content: '';
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(180deg, rgba(4,0,10,.30), rgba(4,0,10,.66)), var(--mc-img);
-  background-size: cover, cover;
-  background-position: center, center;
+  background-image: var(--mc-img);
+  background-size: cover;
+  background-position: center;
   opacity: .95;
   filter: saturate(1.05);
   z-index: 0;
@@ -1224,7 +1214,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 /* 浅色主题：卡片压暗层稍微亮一点，字才不会闷在暗里 */
 :root.theme-paper .osu-mode-card::before,
 :root.theme-sneaker .osu-mode-card::before {
-  background-image: linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.48)), var(--mc-img);
+  background-image: var(--mc-img);
 }
 :root.theme-paper .osu-mode-card,
 :root.theme-sneaker .osu-mode-card {
@@ -1523,16 +1513,14 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 
 .osu-skin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; }
 .osu-skin-chip i { width: 10px; height: 10px; border-radius: 4px; display: inline-block; }
-.osu-skin-chip .auto-a { background: linear-gradient(135deg, #8a2be2 50%, #ff69b4 50%); width: 14px; }
+.osu-skin-chip .auto-a { background: #8a2be2; width: 14px; }
 .osu-skin-chip .auto-b { display: none; }
 .osu-skin-chip span { font-size: 10px; letter-spacing: 0.12em; }
 
 /* ================= v1.8 visual cleanup: restrained lazer-inspired UI ================= */
 #osu-app::before {
-  background-image: radial-gradient(80% 70% at 0% 0%, rgba(255,66,145,.12), transparent 58%),
-                   linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-                   linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
-  background-size: auto, 48px 48px, 48px 48px;
+  background-image: none;
+  background-size: auto;
   opacity: 1;
 }
 #osu-app { background: #111116; --osu-rad: 8px; }
@@ -1556,7 +1544,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 }
 .osu-mode-card::before {
   inset: auto 0 0 auto; width: 38%; height: 100%;
-  background-image: linear-gradient(90deg, #1c1b22 0%, rgba(28,27,34,.25) 40%, rgba(28,27,34,.12) 100%), var(--mc-img);
+  background-image: var(--mc-img);
   background-size: cover; background-position: center; opacity: .32; filter: grayscale(.28) saturate(.7);
   transition: opacity .2s ease;
 }
@@ -1595,7 +1583,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 
 /* ---- lazer-inspired visual pass: restrained, album-art-first, compact controls ---- */
 #osu-app { --osu-rad: 5px; --osu-accent: #ff66aa; --osu-accent2: #ff66aa; background: #17171b; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
-#osu-app::before { background: linear-gradient(120deg, rgba(255,102,170,.09), transparent 38%), linear-gradient(0deg, #17171b, #202027); opacity: 1; }
+#osu-app::before { background: #17171b; opacity: 1; }
 .osu-shell { padding-left: clamp(12px,2vw,28px); padding-right: clamp(12px,2vw,28px); }
 .osu-top { height: 54px; border-bottom-color: rgba(255,255,255,.09); }
 .osu-logo { text-shadow:none; font-family: Inter, system-ui, sans-serif; font-size: 27px; font-weight: 900; }
@@ -1610,7 +1598,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-menu-hero p { font-family:inherit; color:rgba(255,255,255,.48); letter-spacing: 0.12em; font-size:11px; }
 .osu-mode-cards { gap: 8px; }
 .osu-mode-card { position:relative; min-height:122px; padding: 0 12px 12px; border:0; border-radius: 4px; overflow:hidden; background: #292930; isolation:isolate; }
-.osu-mode-card::before { content:""; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(0deg,rgba(12,12,15,.94),rgba(12,12,15,.12) 70%), var(--mode-art); background-size:cover; background-position:center; opacity:.9; }
+.osu-mode-card::before { content:""; position:absolute; inset:0; z-index:-1; background-image: var(--mode-art); background-size:cover; background-position:center; opacity:.9; }
 .osu-mode-card[data-mode="std"] { --mode-art:url('../img/osu/mode-std.jpg'); }
 .osu-mode-card[data-mode="taiko"] { --mode-art:url('../img/osu/mode-taiko.jpg'); }
 .osu-mode-card[data-mode="catch"] { --mode-art:url('../img/osu/mode-catch.jpg'); }
@@ -1649,7 +1637,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .song-badge { border:0; background:rgba(255,255,255,.08); color:rgba(255,255,255,.45); font-size:9px; }
 .osu-detail { border:0; border-radius: 4px; background:#292930; padding: 0; gap: 0; overflow-y:auto; }
 .osu-detail-cover { height:clamp(120px,22vh,190px); border-radius:0; background-size:cover!important; background-position:center!important; position:relative; font-size:0; }
-.osu-detail-cover::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#292930,transparent 60%); }
+.osu-detail-cover::after { content:""; position:absolute; inset:0; background:none; }
 .osu-detail-main { padding: 0 14px 14px; position:relative; margin-top:-26px; z-index:1; }
 .detail-title { font-size:19px; line-height:1.15; font-weight:850; }
 .detail-artist { color:rgba(255,255,255,.72); font-size:12px; }
@@ -1681,7 +1669,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-song-card:hover { transform:translateX(2px); }
 .osu-song-card.is-sel .song-cover { box-shadow:0 0 0 1px rgba(255,255,255,.18); }
 .osu-detail-cover { background-size:cover!important; background-position:center!important; transition:background-image .2s ease; }
-.osu-detail.has-real-cover .osu-detail-cover::after { background:linear-gradient(0deg,#292930 2%,rgba(41,41,48,.38) 50%,rgba(0,0,0,.06)); }
+.osu-detail.has-real-cover .osu-detail-cover::after { background:none; }
 .osu-detail [data-d="stars"] { transition:color .18s ease; }
 .osu-diff { transition:background .14s ease,border-color .14s ease,transform .14s ease; }
 .osu-diff:hover { transform:translateY(-1px); }
@@ -1698,7 +1686,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-song-card:hover { transform:translateX(2px); }
 .osu-song-card.is-sel .song-cover { box-shadow:0 0 0 1px rgba(255,255,255,.18); }
 .osu-detail-cover { background-size:cover!important; background-position:center!important; transition:background-image .2s ease; }
-.osu-detail.has-real-cover .osu-detail-cover::after { background:linear-gradient(0deg,#292930 2%,rgba(41,41,48,.38) 50%,rgba(0,0,0,.06)); }
+.osu-detail.has-real-cover .osu-detail-cover::after { background:none; }
 .osu-detail [data-d="stars"] { transition:color .18s ease; }
 .osu-diff { transition:background .14s ease,border-color .14s ease,transform .14s ease; }
 .osu-diff:hover { transform:translateY(-1px); }
@@ -2100,7 +2088,7 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 /* 练习模式 */
 .osu-practice-card {
   width: min(460px, 92vw);
-  background: linear-gradient(160deg, #170c26, #0b0614);
+  background: #0b0614;
   border: 1px solid rgba(255,255,255,.14);
   border-radius: 16px; padding: 16px 18px;
   box-shadow: 0 24px 60px rgba(0,0,0,.55);
@@ -2317,7 +2305,7 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 .osu-rate-lab{font-size:9px;letter-spacing: 0.16em;color:var(--dim);margin-right:2px}
 .osu-rate-btn{padding: 4px 8px;border-radius: 999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--dim);font:600 10px/1 ui-monospace,monospace;cursor:pointer;transition:.15s}
 .osu-rate-btn:hover{color:var(--text);border-color:rgba(255,102,170,.5)}
-.osu-rate-btn.is-on{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:transparent;color:#fff;box-shadow:none}
+.osu-rate-btn.is-on{background:var(--primary);border-color:transparent;color:#fff;box-shadow:none}
 @media(max-width:760px){.osu-rate-btn{padding: 3px 7px;font-size:9px}}
 
 /* v7.60 简化谱面编辑器 */
@@ -2341,10 +2329,10 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 .ed-cell.is-beat{border-color:rgba(255,255,255,.12)}
 .ed-cell.odd{background:rgba(255,255,255,.045)}
 .ed-cell:hover{background:rgba(255,102,170,.14)}
-.ed-cell.is-on{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:transparent;box-shadow:none}
+.ed-cell.is-on{background:var(--primary);border-color:transparent;box-shadow:none}
 /* 长条：头尾圆角、中间连成一条（上下各吃掉 2px 行距，看起来是整体） */
 .ed-cell.is-hold{background:rgba(226,84,186,.9);border-color:transparent;border-radius:0;box-shadow:none;margin-top:-2px;height:calc(var(--ed-rowh,20px) + 2px)}
-.ed-cell.is-hold.is-hd{border-radius: 4px 4px 0 0;margin-top:0;height:calc(var(--ed-rowh,20px) + 2px);background:linear-gradient(180deg,#ff7ac8,#e254ba);box-shadow:none}
+.ed-cell.is-hold.is-hd{border-radius: 4px 4px 0 0;margin-top:0;height:calc(var(--ed-rowh,20px) + 2px);background:#e254ba;box-shadow:none}
 .ed-cell.is-hold.is-tl{border-radius:0 0 4px 4px}
 .ed-cell.is-hold.is-hd.is-tl{border-radius: 4px}
 .ed-cell.is-prev{background:rgba(255,102,170,.45);border-color:rgba(255,255,255,.35)}
@@ -2417,7 +2405,7 @@ body.ed-drag,body.ed-drag *{cursor:crosshair!important;user-select:none}
 
 /* 皮肤结果页：ranking-panel 只做淡底纹，别糊住内容 */
 #osu-result { position: relative; }
-#osu-result.has-skin-panel { background-image: linear-gradient(rgba(6,4,10,.55), rgba(6,4,10,.72)); }
+#osu-result.has-skin-panel { background-image: none; }
 /* 皮肤 ranking-accuracy / ranking-maxcombo：原版这两个标签是贴图 */
 #osu-result.has-skin-acc .osu-res-acc .acc-lbl {
   display: inline-block; width: 62px; height: 16px; margin-left: 6px;
@@ -2847,7 +2835,7 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
   .osu-mode-card .mc-tag { top: 5px; right: 5px; padding: 3px 5px; font-size: 7.5px; }
   .osu-mode-card::before {
     inset: 0; width: 100%;
-    background-image: linear-gradient(90deg, rgba(28,27,34,.94) 0%, rgba(28,27,34,.62) 58%, rgba(28,27,34,.38) 100%), var(--mc-img);
+    background-image: var(--mc-img);
     background-size: cover; background-position: center; opacity: .9; filter: none;
   }
   .osu-mode-card:hover::before, .osu-mode-card.is-active::before { transform: none; opacity: 1; }
@@ -2864,7 +2852,7 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 @media (max-width: 680px) and (orientation: portrait) {
   .osu-mode-card::before {
     width: 100%; right: 0;
-    background-image: linear-gradient(180deg, rgba(12,12,15,.30), rgba(12,12,15,.82)), var(--mode-art);
+    background-image: var(--mode-art);
     background-size: cover; background-position: center; opacity: .96; filter: none;
   }
   .osu-mode-card span { max-width: none; }

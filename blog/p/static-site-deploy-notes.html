@@ -25,17 +25,17 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"纯静态站上线实录：从 zip 到两套域名","description":"把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。","datePublished":"2026-12-05","dateModified":"2026-12-05","inLanguage":"zh-CN","image":"https://loopzlx.github.io/blog/og/static-site-deploy-notes.png","url":"https://loopzlx.github.io/blog/p/static-site-deploy-notes.html","mainEntityOfPage":"https://loopzlx.github.io/blog/p/static-site-deploy-notes.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.github.io/"},"keywords":"部署, Vercel, 踩坑","articleSection":"技术","relatedLink":["https://loopzlx.github.io/blog/p/theme-fouc.html","https://loopzlx.github.io/blog/p/infinite-photo-wall.html"]}</script>
 <script src="../../js/blog/blog-theme-init.js"></script>
 <script src="../../js/blog/blog-css-defer.js" defer></script>
-<link rel="preload" as="style" data-lzx-defer-css href="../../css/app.css?v=d970217bb3">
+<link rel="preload" as="style" data-lzx-defer-css href="../../css/app.css?v=0cd51e20e0">
 <link rel="preload" as="style" data-lzx-defer-css href="../../css/blog.css">
 <link rel="preload" as="style" data-lzx-defer-css href="../../css/responsive.css">
 <noscript>
-<link rel="stylesheet" href="../../css/app.css?v=d970217bb3">
+<link rel="stylesheet" href="../../css/app.css?v=0cd51e20e0">
 <link rel="stylesheet" href="../../css/blog.css">
 <link rel="stylesheet" href="../../css/responsive.css">
 </noscript>
 <style id="lzx-critical">
 /* 生成物，别手改：npm run build:critical（python3 tools/build-critical.py --only=blog）
-   目标页 blog/index.html + blog/p/blog-lcp-byte-diet.html · 来源 css/app.css(v=d970217bb3) + css/tailwind.local.css(v=7348c869ab) */
+   目标页 blog/index.html + blog/p/blog-lcp-byte-diet.html · 来源 css/app.css(v=0cd51e20e0) + css/tailwind.local.css(v=7348c869ab) */
 @font-face { font-family: Inter; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../assets/fonts/inter-var.woff2") format("woff2"); }
 @font-face { font-family: Orbitron; font-weight: 400 900; font-style: normal; font-display: swap; src: url("../assets/fonts/orbitron-var.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal; font-display: swap; src: url("../assets/fonts/space-grotesk-var.woff2") format("woff2"); }
@@ -216,9 +216,9 @@ html.theme-paper .bl-btn{min-height: 34px; display: inline-flex; align-items: ce
 html.theme-paper :is(.bl-btn, .bl-brand, .bl-nav a){font-size: 13px;}
 html.theme-brutal{--primary: #111111; --secondary: #ffd60a; --on-primary: #fff; --bg-base: #f5f3ee; --text-main: #111111; --text-muted: #4a4a4a; --glass-bg: #fffdf7; --glass-border: #111111; --grid-color: rgba(17, 17, 17, .07); color-scheme: light; --cursor-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='8' y='8' width='8' height='8' fill='%23111'/></svg>") 12 12, auto; --cursor-ptr: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='7' y='7' width='10' height='10' fill='%23111' stroke='%23ffd60a' stroke-width='1.5'/></svg>") 12 12, pointer;}
 html.theme-brutal body{background: rgb(245, 243, 238); color: rgb(17, 17, 17);}
-html.theme-brutal body::before{content: ""; position: fixed; inset: 0px; z-index: -1; pointer-events: none; background: radial-gradient(rgba(17, 17, 17, 0.17) 1px, transparent 1px) 0px 0px / 18px 18px;}
+html.theme-brutal body::before{content: ""; position: fixed; inset: 0px; z-index: -1; pointer-events: none; background: none;}
 html.theme-brutal :is(h1, h2, .font-black, .logo){font-weight: 900 !important; letter-spacing: -0.03em !important;}
-html.theme-brutal :is(.glass-card, .tools-card, .gh-card, .rs-card, .pj-c, .hl-card, .hu-item, .hero-launch, .hero-updates, .bl-card, .bl-c){background: rgb(255, 253, 247) !important; border: 3px solid rgb(17, 17, 17) !important; border-radius: 0px !important; box-shadow: rgb(17, 17, 17) 6px 6px 0px !important;}
+html.theme-brutal :is(.glass-card, .tools-card, .gh-card, .pj-c, .hl-card, .hu-item, .hero-launch, .hero-updates, .bl-card, .bl-c){background: rgb(255, 253, 247) !important; border: 3px solid rgb(17, 17, 17) !important; border-radius: 0px !important; box-shadow: rgb(17, 17, 17) 6px 6px 0px !important;}
 html.theme-brutal :is(.tools-btn, .gh-btn, .rs-btn, .btn, .bl-btn){background: rgb(17, 17, 17) !important; color: rgb(255, 255, 255) !important; border: 2px solid rgb(17, 17, 17) !important; border-radius: 0px !important; box-shadow: rgb(17, 17, 17) 3px 3px 0px !important; font-weight: 700 !important;}
 html.theme-brutal :is(.tools-btn, .gh-btn, .rs-btn, .btn, .bl-btn):hover{background: rgb(255, 214, 10) !important; color: rgb(17, 17, 17) !important; box-shadow: rgb(17, 17, 17) 3px 3px 0px !important;}
 html.theme-brutal :is(#main-nav, .tools-top, .gh-top, .rs-top, .bl-top){background: rgb(245, 243, 238) !important; border-bottom: 3px solid rgb(17, 17, 17) !important; backdrop-filter: none !important;}
@@ -264,7 +264,7 @@ html body::before, html body::after{display: none !important; background: none !
 .fa-palette{background-color: currentcolor; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cpath%20d%3D%22M512%20256v2.7c-.4%2036.5-33.6%2061.3-70.1%2061.3H344c-26.5%200-48%2021.5-48%2048%200%203.4.4%206.7%201%209.9%202.1%2010.2%206.5%2020%2010.8%2029.9%206.1%2013.8%2012.1%2027.5%2012.1%2042%200%2031.8-21.6%2060.7-53.4%2062-3.5.1-7%20.2-10.6.2-141.4%200-256-114.6-256-256S114.6%200%20256%200s256%20114.6%20256%20256m-384%2032a32%2032%200%201%200-64%200%2032%2032%200%201%200%2064%200m0-96a32%2032%200%201%200%200-64%2032%2032%200%201%200%200%2064m160-96a32%2032%200%201%200-64%200%2032%2032%200%201%200%2064%200m96%2096a32%2032%200%201%200%200-64%2032%2032%200%201%200%200%2064%22%2F%3E%3C%2Fsvg%3E") center center / contain no-repeat;}
 .fa-pen-nib{background-color: currentcolor; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M368.5%2018.3l-50.1%2050.1%20125.3%20125.3%2050.1-50.1c21.9-21.9%2021.9-57.3%200-79.2L447.7%2018.3c-21.9-21.9-57.3-21.9-79.2%200zM279.3%2097.2l-.5%20.1-144.1%2043.2c-19.9%206-35.7%2021.2-42.3%2041L3.8%20445.8c-2.9%208.7-1.9%2018.2%202.5%2026L161.7%20316.4c-1.1-4-1.6-8.1-1.6-12.4%200-26.5%2021.5-48%2048-48s48%2021.5%2048%2048-21.5%2048-48%2048c-4.3%200-8.5-.6-12.4-1.6L40.3%20505.7c7.8%204.4%2017.2%205.4%2026%202.5l264.3-88.6c19.7-6.6%2035-22.4%2041-42.3l43.2-144.1%20.1-.5-135.5-135.5z%22%2F%3E%3C%2Fsvg%3E") center center / contain no-repeat;}
 body{margin: 0px; background: var(--bg-base); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; cursor: auto; overflow-x: hidden;}
-body::before{content: ""; position: fixed; inset: 0px; z-index: -1; pointer-events: none; background: linear-gradient(var(--grid-color) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, var(--grid-color) 1px, transparent 1px) 0 0 / 56px 56px;}
+body::before{content: ""; position: fixed; inset: 0px; z-index: -1; pointer-events: none; background: none;}
 a{color: inherit; text-decoration: none;}
 .bl-muted{color: var(--text-muted);}
 .bl-link{background: none; border: 0px; padding: 0px; font: inherit; color: var(--primary-ink, var(--primary)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px;}
@@ -297,7 +297,7 @@ a{color: inherit; text-decoration: none;}
 .bl-card-body h2{margin: 6px 0px 8px; font-size: 20px; line-height: 1.25;}
 .bl-card-body p{margin: 0px; color: var(--text-muted); font-size: 14px; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
 .bl-card .bl-chips{padding: 8px 20px 16px;}
-.bl-cover{position: relative; min-height: 120px; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 34%, var(--bg-base)), color-mix(in srgb, var(--secondary, var(--primary)) 26%, var(--bg-base))); filter: hue-rotate(calc(var(--h, 0) * 0.15deg));}
+.bl-cover{position: relative; min-height: 120px; display: grid; place-items: center; overflow: hidden; background: color-mix(in srgb, var(--primary) 18%, var(--bg-base)); filter: hue-rotate(calc(var(--h, 0) * 0.15deg));}
 .bl-cover span{font-size: 56px; font-weight: 800; opacity: 0.35;}
 .bl-meta{display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--text-muted); letter-spacing: 0.04em;}
 .bl-pin{padding: 2px 8px; border-radius: 99px; background: var(--primary); color: var(--on-primary, #fff); font-weight: 700; font-size: 10px; letter-spacing: 0.12em;}

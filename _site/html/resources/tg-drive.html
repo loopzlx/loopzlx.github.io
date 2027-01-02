@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>TG Drive · LOOPZLX</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#111111; --fg2:#6b6b6b; --line:#e3e3e3; --soft:#f6f6f6; --mark:#111111;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d0d0d; --fg:#ededed; --fg2:#8c8c8c; --line:#242424; --soft:#161616; --mark:#ededed; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg)}
+  body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       padding:24px 16px 64px;max-width:880px;margin:0 auto;-webkit-text-size-adjust:100%}
+  h1{font-size:18px;font-weight:600;letter-spacing:.02em;margin:0}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+  .muted{color:var(--fg2);font-size:12px}
+  button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:6px;
+         padding:6px 12px;cursor:pointer;transition:border-color .12s,background .12s}
+  button:hover{border-color:var(--fg2)}
+  button:active{background:var(--soft)}
+  button.primary{background:var(--mark);color:var(--bg);border-color:var(--mark)}
+  input[type=password],input[type=text]{
+    font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
+  input:focus{outline:none;border-color:var(--fg2)}
+  hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+  /* 登录 */
+  #login{display:none;max-width:340px}
+  #login .row{display:flex;gap:8px;margin-top:10px}
+  /* 上传 */
+  #drop{border:1px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;
+        transition:border-color .12s,background .12s}
+  #drop.over{border-color:var(--fg);background:var(--soft)}
+  #drop strong{font-weight:600}
+  #queue{margin-top:14px;display:none}
+  .q{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  .q .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .q .p{font-variant-numeric:tabular-nums;color:var(--fg2);font-size:12px;width:104px;text-align:right}
+  .track{height:2px;background:var(--line);position:relative;flex:0 0 90px}
+  .track i{position:absolute;inset:0 auto 0 0;width:0;background:var(--mark);transition:width .15s}
+  /* 列表 */
+  .tools{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+  .tools input{flex:1}
+  #list{margin-top:4px}
+  .f{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .f .n{flex:1;min-width:0}
+  .f .n b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .f .meta{color:var(--fg2);font-size:12px;font-variant-numeric:tabular-nums}
+  .f .act{display:flex;gap:2px;flex:0 0 auto}
+  .f .act button{border-color:transparent;padding:5px 8px;color:var(--fg2)}
+  .f .act button:hover{border-color:var(--line);color:var(--fg)}
+  .empty{color:var(--fg2);padding:28px 0;text-align:center}
+  /* 预览 */
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+  #modal.on{display:flex}
+  #modal .box{max-width:100%;max-height:100%;overflow:auto;position:relative}
+  #modal img,#modal video{max-width:92vw;max-height:82vh;display:block}
+  #modal iframe{width:88vw;height:82vh;border:0;background:#fff}
+  #modal .x{position:absolute;top:-34px;right:0;color:#fff;border-color:#fff5}
+  @media (max-width:560px){
+    .f .act .t{display:none}
+    .q .p{width:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>TG Drive</h1>
+  <span class="muted" id="who"></span>
+</div>
+
+<!-- 登录 -->
+<div id="login">
+  <div class="muted" id="loginHint">输入访问密码</div>
+  <div class="row">
+    <input type="password" id="pw" placeholder="密码" autocomplete="current-password">
+    <button class="primary" id="btnLogin">进入</button>
+  </div>
+  <div class="muted" id="loginMsg" style="margin-top:8px"></div>
+</div>
+
+<!-- 主界面 -->
+<div id="app" style="display:none">
+  <div id="drop">
+    <strong id="dropStrong">拖入文件</strong> <span id="dropOr">或</span> <span id="dropClick" style="text-decoration:underline">点击选择</span>
+    <div class="muted" id="hint" style="margin-top:6px">单文件 ≤ 20 MB 直传，更大的自动分片</div>
+  </div>
+  <input type="file" id="picker" multiple hidden>
+  <div id="queue"></div>
+
+  <hr>
+
+  <div class="tools">
+    <input type="text" id="search" placeholder="搜索文件名 / 路径">
+    <button id="btnReload">刷新</button>
+    <button id="btnOut">退出</button>
+  </div>
+  <div id="list"></div>
+</div>
+
+<div id="modal"><div class="box"><button class="x" onclick="closeModal()">关闭</button><div id="mbody"></div></div></div>
+
+<script>
+(function(){
+  'use strict';
+  /* 网盘后端（Cloudflare Worker，经 Render 免费入口转发，国内可直连）。
+     页面挂在 GitHub Pages 上，跨域请求靠 Authorization: Bearer，密码只存本机 localStorage，
+     不依赖 Cookie，避免第三方 Cookie 被浏览器拦掉。 */
+  var API = 'https://tg-drive-8syo.onrender.com';
+  var PW_KEY = 'lzx.tgdrive.pw';
+  var SINGLE_MAX = 20 * 1024 * 1024;              // 与 Worker 的 MAX_MB 保持一致
+  var CHUNK      = 18 * 1024 * 1024;              // 分片大小，必须 < 20MB
+  var state = { items: [], filter: '' };
+
+  var $ = function(s){ return document.querySelector(s); };
+  function isZh(){ try { return localStorage.getItem('lzx.lang') === 'zh'; } catch (e) { return false; } }
+  var TXT = {
+    zh: {
+      loginHint:'输入访问密码', pwPh:'密码', enter:'进入', connected:'已连接', wrong:'密码错误',
+      dropStrong:'拖入文件', dropOr:'或', dropClick:'点击选择', dropHint:'单文件 ≤ 20 MB 直传，更大的自动分片',
+      searchPh:'搜索文件名 / 路径', reload:'刷新', logout:'退出', close:'关闭',
+      preview:'预览', download:'下载', link:'链接', rename:'改名', del:'删除',
+      noMatch:'没有匹配的文件', noFiles:'还没有文件',
+      files:' 个文件 · ', partsPre:' · ', partsSuf:' 分片', singleNote:'单文件 ≤ 20 MB 直传，更大的自动分片',
+      done:'完成', fail:'失败', merging:'合并中', netErr:'网络错误',
+      linkCopied:'直链已复制（需密码请求头才能下）', linkTitle:'直链：',
+      renamePrompt:'新路径（可带 / 目录）', delConfirm:'删除 ', delConfirmEnd:' ？',
+      renameFail:'改名失败', delFail:'删除失败', mergeFail:'合并失败',
+      dlPreparing:'准备下载…', dlFail:'下载失败', previewFail:'预览失败'
+    },
+    en: {
+      loginHint:'Enter the access password', pwPh:'Password', enter:'Enter', connected:'Connected', wrong:'Wrong password',
+      dropStrong:'Drop files', dropOr:'or', dropClick:'click to choose', dropHint:'Single file ≤ 20 MB direct, larger ones are chunked automatically',
+      searchPh:'Search name / path', reload:'Refresh', logout:'Sign out', close:'Close',
+      preview:'Preview', download:'Download', link:'Link', rename:'Rename', del:'Delete',
+      noMatch:'No matching files', noFiles:'No files yet',
+      files:' files · ', partsPre:' · ', partsSuf:' parts', singleNote:'Single file ≤ 20 MB direct, larger ones are chunked automatically',
+      done:'Done', fail:'Failed', merging:'Merging', netErr:'Network error',
+      linkCopied:'Link copied (requires the password header to download)', linkTitle:'Direct link: ',
+      renamePrompt:'New path (may include / folders)', delConfirm:'Delete ', delConfirmEnd:'?',
+      renameFail:'Rename failed', delFail:'Delete failed', mergeFail:'Merge failed',
+      dlPreparing:'Preparing download…', dlFail:'Download failed', previewFail:'Preview failed'
+    }
+  };
+  function T(k){ return (isZh() ? TXT.zh : TXT.en)[k] || k; }
+
+  function getPw(){ try { return localStorage.getItem(PW_KEY) || ''; } catch (e) { return ''; } }
+  function setPw(v){ try { v ? localStorage.setItem(PW_KEY, v) : localStorage.removeItem(PW_KEY); } catch (e) {} }
+  function authHeaders(extra){
+    var h = { Authorization: 'Bearer ' + getPw() };
+    if (extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+    return h;
+  }
+
+  /* ---------- 公共 ---------- */
+  function req(path, opt){
+    opt = opt || {};
+    var headers = authHeaders(opt.headers || {});
+    return fetch(API + path, Object.assign({}, opt, { headers: headers }))
+      .then(function(r){ return r.json().catch(function(){ return { ok:false, error:'HTTP ' + r.status }; }); });
+  }
+  function post(path, body){
+    return req(path, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body||{}) });
+  }
+  function size(n){
+    if (!n) return '0 B';
+    var u = ['B','KB','MB','GB'], i = 0;
+    while (n >= 1024 && i < u.length-1){ n /= 1024; i++; }
+    return n.toFixed(i ? 1 : 0) + ' ' + u[i];
+  }
+  function time(ts){
+    if (!ts) return '';
+    var d = new Date(ts), p = function(x){ return x < 10 ? '0'+x : x; };
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function enc2(s){
+    return encodeURIComponent(String(s)).replace(/'/g, '%27').replace(/"/g, '%22');
+  }
+  function mimeOf(name){
+    var e = (name.split('.').pop() || '').toLowerCase();
+    return ({ jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', gif:'image/gif', webp:'image/webp',
+      svg:'image/svg+xml', mp4:'video/mp4', webm:'video/webm', mov:'video/quicktime',
+      mp3:'audio/mpeg', m4a:'audio/mp4', ogg:'audio/ogg', wav:'audio/wav',
+      pdf:'application/pdf', txt:'text/plain', md:'text/plain', json:'application/json',
+      zip:'application/zip', html:'text/html' })[e] || 'application/octet-stream';
+  }
+  function applyLabels(){
+    document.documentElement.lang = isZh() ? 'zh-CN' : 'en';
+    $('#loginHint').textContent = T('loginHint');
+    $('#pw').placeholder = T('pwPh');
+    $('#btnLogin').textContent = T('enter');
+    $('#dropStrong').textContent = T('dropStrong');
+    $('#dropOr').textContent = T('dropOr');
+    $('#dropClick').textContent = T('dropClick');
+    $('#search').placeholder = T('searchPh');
+    $('#btnReload').textContent = T('reload');
+    $('#btnOut').textContent = T('logout');
+    $('.x').textContent = T('close');
+    if ($('#app').style.display !== 'none') render();
+    else $('#hint').textContent = T('dropHint');
+  }
+
+  /* ---------- 登录 ---------- */
+  function boot(){
+    if (!getPw()) { showLogin(); return; }
+    req('/api/me').then(function(j){
+      if (j.ok && j.authed) return enter();
+      setPw('');
+      showLogin();
+    }).catch(function(){ showLogin(); });
+  }
+  function showLogin(){
+    $('#login').style.display = 'block';
+    $('#app').style.display = 'none';
+    $('#who').textContent = '';
+  }
+  function enter(){
+    $('#login').style.display = 'none';
+    $('#app').style.display = 'block';
+    $('#who').textContent = T('connected');
+    load();
+  }
+  $('#btnLogin').onclick = function(){
+    var pw = $('#pw').value;
+    fetch(API + '/api/login', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ password: pw }) })
+      .then(function(r){ return r.json().catch(function(){ return { ok:false, error:'HTTP ' + r.status }; }); })
+      .then(function(j){
+        if (j.ok){ setPw(pw); $('#loginMsg').textContent = ''; enter(); }
+        else $('#loginMsg').textContent = j.error || T('wrong');
+      }).catch(function(){ $('#loginMsg').textContent = T('netErr'); });
+  };
+  $('#pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#btnLogin').click(); });
+  $('#btnOut').onclick = function(){ setPw(''); showLogin(); };
+
+  /* ---------- 列表 ---------- */
+  function load(){
+    return req('/api/list').then(function(j){
+      state.items = j.items || [];
+      render();
+    }).catch(function(){ toast(T('netErr')); });
+  }
+  function render(){
+    var kw = state.filter.trim().toLowerCase();
+    var list = state.items.filter(function(i){
+      return !kw || i.path.toLowerCase().indexOf(kw) >= 0;
+    });
+    var total = list.reduce(function(s, i){ return s + (i.size||0); }, 0);
+    $('#hint').textContent = list.length + T('files') + size(total) + ' · ' + T('singleNote');
+
+    if (!list.length){
+      $('#list').innerHTML = '<div class="empty">' + esc(kw ? T('noMatch') : T('noFiles')) + '</div>';
+      return;
+    }
+    $('#list').innerHTML = list.map(function(i){
+      var inline = /^(image|video|audio|application\/pdf)/.test(i.mime || mimeOf(i.name));
+      return '<div class="f" data-p="' + esc(i.path) + '">' +
+        '<div class="n"><b title="' + esc(i.path) + '">' + esc(i.path) + '</b>' +
+        '<div class="meta">' + size(i.size) + ' · ' + time(i.at) + (i.parts > 1 ? T('partsPre') + i.parts + T('partsSuf') : '') + '</div></div>' +
+        '<div class="act">' +
+          (inline ? '<button onclick="preview(\'' + enc2(i.path) + '\',\'' + esc(i.mime || mimeOf(i.name)) + '\')">' + esc(T('preview')) + '</button>' : '') +
+          '<button onclick="download(\'' + enc2(i.path) + '\')">' + esc(T('download')) + '</button>' +
+          '<button onclick="copyLink(\'' + enc2(i.path) + '\')" title="' + esc(T('link')) + '">' + esc(T('link')) + '</button>' +
+          '<button onclick="rename(\'' + enc2(i.path) + '\')" title="' + esc(T('rename')) + '">' + esc(T('rename')) + '</button>' +
+          '<button onclick="del(\'' + enc2(i.path) + '\')" title="' + esc(T('del')) + '">' + esc(T('del')) + '</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  $('#search').oninput = function(){ state.filter = this.value; render(); };
+  $('#btnReload').onclick = load;
+
+  /* ---------- 下载 / 预览（带 Authorization 头，拿 blob） ---------- */
+  function blobUrl(encPath, inline){
+    var url = API + '/api/dl?p=' + encPath + (inline ? '&inline=1' : '');
+    return fetch(url, { headers: authHeaders() }).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.blob();
+    });
+  }
+  window.download = function(encPath){
+    toast(T('dlPreparing'));
+    blobUrl(encPath, false).then(function(b){
+      var u = URL.createObjectURL(b);
+      var a = document.createElement('a');
+      a.href = u;
+      a.download = decodeURIComponent(encPath).split('/').pop();
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u); }, 30000);
+    }).catch(function(e){ toast(T('dlFail') + '：' + e.message); });
+  };
+  window.preview = function(encPath, mime){
+    blobUrl(encPath, true).then(function(b){
+      var src = URL.createObjectURL(b);
+      var html = '';
+      if (/^image\//.test(mime)) html = `<img src="${src}" alt="">`;
+      else if (/^video\//.test(mime)) html = `<video src="${src}" controls autoplay playsinline></video>`;
+      else if (/^audio\//.test(mime)) html = `<audio src="${src}" controls autoplay style="width:min(80vw,420px)"></audio>`;
+      else html = `<iframe src="${src}"></iframe>`;
+      $('#mbody').innerHTML = html;
+      $('#modal').classList.add('on');
+    }).catch(function(e){ toast(T('previewFail') + '：' + e.message); });
+  };
+  window.closeModal = function(){ $('#modal').classList.remove('on'); $('#mbody').innerHTML = ''; };
+  $('#modal').onclick = function(e){ if (e.target === this) closeModal(); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+
+  window.copyLink = function(encPath){
+    var url = API + '/api/dl?p=' + encPath;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(function(){ toast(T('linkCopied')); })
+      .catch(function(){ prompt(T('linkTitle'), url); });
+  };
+  window.rename = function(encPath){
+    var old = decodeURIComponent(encPath);
+    var to = prompt(T('renamePrompt'), old);
+    if (!to || to === old) return;
+    post('/api/mv', { from: old, to: to }).then(function(j){
+      if (j.ok) load(); else toast(j.error || T('renameFail'));
+    });
+  };
+  window.del = function(encPath){
+    var p = decodeURIComponent(encPath);
+    if (!confirm(T('delConfirm') + p + T('delConfirmEnd'))) return;
+    post('/api/rm', { path: p }).then(function(j){
+      if (j.ok) load(); else toast(j.error || T('delFail'));
+    });
+  };
+  var toastTimer;
+  function toast(msg){
+    var el = $('#toast');
+    if (!el){
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--mark);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;z-index:20';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.style.opacity = '0'; }, 1800);
+  }
+
+  /* ---------- 上传 ---------- */
+  $('#drop').onclick = function(){ $('#picker').click(); };
+  $('#picker').onchange = function(){ push(Array.prototype.slice.call(this.files)); this.value = ''; };
+  ['dragenter','dragover'].forEach(function(t){
+    $('#drop').addEventListener(t, function(e){ e.preventDefault(); this.classList.add('over'); });
+  });
+  ['dragleave','drop'].forEach(function(t){
+    $('#drop').addEventListener(t, function(e){ e.preventDefault(); this.classList.remove('over'); });
+  });
+  $('#drop').addEventListener('drop', function(e){
+    var fs = e.dataTransfer && e.dataTransfer.files;
+    if (fs && fs.length) push(Array.prototype.slice.call(fs));
+  });
+
+  function push(files){
+    if (!files.length) return;
+    $('#queue').style.display = 'block';
+    var chain = Promise.resolve();
+    files.forEach(function(f){ chain = chain.then(function(){ return uploadOne(f); }); });
+    chain.then(function(){ setTimeout(function(){ $('#queue').style.display='none'; $('#queue').innerHTML=''; }, 1200); load(); });
+  }
+
+  function row(file){
+    var el = document.createElement('div');
+    el.className = 'q';
+    el.innerHTML = '<div class="n">' + esc(file.name) + '</div><div class="track"><i></i></div><div class="p">0%</div>';
+    $('#queue').appendChild(el);
+    return {
+      set: function(pct, txt){
+        el.querySelector('i').style.width = pct + '%';
+        el.querySelector('.p').textContent = txt || (Math.round(pct) + '%');
+      },
+      done: function(txt){ el.querySelector('i').style.width = '100%'; el.querySelector('.p').textContent = txt || T('done'); }
+    };
+  }
+
+  function xhrUpload(path, fd, onProgress){
+    return new Promise(function(resolve, reject){
+      var x = new XMLHttpRequest();
+      x.open('POST', API + path, true);
+      x.setRequestHeader('Authorization', 'Bearer ' + getPw());
+      if (onProgress) x.upload.onprogress = function(e){ if (e.lengthComputable) onProgress(e.loaded / e.total); };
+      x.onload = function(){
+        var j;
+        try { j = JSON.parse(x.responseText); } catch(e){ j = { ok:false, error:'HTTP '+x.status }; }
+        if (x.status >= 200 && x.status < 300 && j.ok) resolve(j);
+        else reject(new Error(j.error || ('HTTP ' + x.status)));
+      };
+      x.onerror = function(){ reject(new Error(T('netErr'))); };
+      x.send(fd);
+    });
+  }
+
+  function uploadOne(file){
+    var r = row(file);
+    var path = file.name;
+    var single = file.size <= SINGLE_MAX;
+
+    if (single){
+      var fd = new FormData();
+      fd.append('file', file, file.name);
+      fd.append('path', path);
+      return xhrUpload('/api/upload', fd, function(p){ r.set(p * 100); })
+        .then(function(){ r.done(T('done')); })
+        .catch(function(e){ r.done(T('fail')); toast(file.name + '：' + e.message); });
+    }
+
+    // 分片
+    var rand = crypto.getRandomValues(new Uint8Array(12));
+    var uploadId = Array.prototype.map.call(rand, function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+    var total = Math.ceil(file.size / CHUNK);
+    var i = 0;
+    var step = function(){
+      if (i >= total){
+        r.set(100, T('merging'));
+        return post('/api/commit', { uploadId: uploadId, path: path, name: file.name, total: total })
+          .then(function(j){ if (!j.ok) throw new Error(j.error || T('mergeFail')); r.done(T('done')); })
+          .catch(function(e){ r.done(T('fail')); toast(file.name + '：' + e.message); });
+      }
+      var blob = file.slice(i * CHUNK, Math.min((i + 1) * CHUNK, file.size));
+      var fd = new FormData();
+      fd.append('file', blob, 'part');
+      fd.append('uploadId', uploadId);
+      fd.append('index', String(i));
+      fd.append('total', String(total));
+      fd.append('name', file.name);
+      var base = i;
+      return xhrUpload('/api/chunk', fd, function(p){
+        r.set(((base + p) / total) * 100, Math.round(((base + p) / total) * 100) + '%');
+      }).then(function(){ i++; return step(); });
+    };
+    return step().catch(function(e){ r.done(T('fail')); toast(file.name + '：' + e.message); });
+  }
+
+  /* 语言跟随站点（localStorage.lzx.lang，默认英文）；父页面切语言会触发 storage 事件 */
+  window.addEventListener('storage', function(e){ if (e.key === 'lzx.lang') applyLabels(); });
+  window.addEventListener('message', function(e){ if (e.data && e.data.type === 'lzx-vpn-lang') { try { localStorage.setItem('lzx.lang', e.data.lang === 'zh' ? 'zh' : 'en'); } catch (err) {} applyLabels(); } });
+  window.addEventListener('focus', function(){ applyLabels(); });
+
+  applyLabels();
+  boot();
+})();
+</script>
+</body>
+</html>

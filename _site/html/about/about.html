@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.github.com https://loopzlx-oauth.vercel.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>关于我 · About · LOOPZLX</title>
+<meta name="description" content="LOOPZLX 的联系方式与留言板 / Contacts and guestbook.">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/app.css?v=d970217bb3">
+
+
+<link rel="stylesheet" href="../../css/blog.css">
+<link rel="stylesheet" href="../../css/about.css">
+<link rel="stylesheet" href="../../css/responsive.css">
+    <link rel="canonical" href="https://loopzlx.github.io/html/about/about.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LOOPZLX">
+    <meta property="og:url" content="https://loopzlx.github.io/html/about/about.html">
+    <meta property="og:title" content="关于我 · About · LOOPZLX">
+    <meta property="og:description" content="LOOPZLX 的联系方式与留言板 / Contacts and guestbook.">
+    <meta property="og:image" content="https://loopzlx.github.io/assets/og/about.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="关于我 · About · LOOPZLX">
+    <meta name="twitter:description" content="LOOPZLX 的联系方式与留言板 / Contacts and guestbook.">
+    <meta name="twitter:image" content="https://loopzlx.github.io/assets/og/about.png">
+</head>
+<body class="ab">
+<header class="bl-top">
+  <a class="bl-brand" href="#top" aria-label="About">LOOPZLX<b>/</b>ABOUT</a>
+  <nav class="bl-nav" aria-label="About">
+    <a href="#now" data-i="nav.now">近况</a>
+    <a href="#contact" data-i="nav.contact">联系</a>
+    <a href="#guestbook" data-i="nav.guest">留言板</a>
+  </nav>
+  <div class="bl-tools">
+    <label class="bl-select" title="Theme"><i class="fas fa-palette" aria-hidden="true"></i>
+      <select id="ab-theme" aria-label="Theme">
+        <option value="theme-cyber">Cyber</option><option value="theme-sweet-pink">Sweet</option>
+        <option value="theme-sunset">Sunset</option><option value="theme-ocean">Ocean</option>
+        <option value="theme-paper">Swiss 2.0</option><option value="theme-brutal">Brutal</option>
+      </select></label>
+    <button type="button" class="bl-btn" id="ab-lang" aria-label="Language">EN</button>
+    <a class="bl-btn" href="../../load.html" target="_top" data-i="nav.home">← 主页</a>
+  </div>
+</header>
+<main class="bl-main ab-main" id="top">
+  <section class="ab-hero">
+    <img class="ab-av" src="../../assets/avatar.png" alt="" width="96" height="96" loading="lazy" decoding="async">
+    <div><h1>LOOPZLX</h1><p data-i="hero.sub">UI · Web · Motion。写代码、做游戏、也拍照。欢迎来聊天。</p></div>
+  </section>
+
+  <section id="now" class="ab-sec" aria-labelledby="ab-h-now">
+    <div class="ab-head"><h2 id="ab-h-now" data-i="now.title">最近在做什么</h2><span class="ab-now-up" data-i="now.updated">更新于 2026-12</span></div>
+    <ul class="ab-now">
+      <li data-i="now.1">给 LOOPZLX 持续加功能：照片墙分类、博客系列，还有各种没人注意的小细节。</li>
+      <li data-i="now.2">维护 GameHub：osu! 和 Celeste 的 Web 复刻，手感与细节都尽量贴近原版。</li>
+      <li data-i="now.3">整理 Celeste Wiki 和站内工具集，顺手写点建站笔记。</li>
+      <li data-i="now.4">听歌、打 osu!，偶尔出门拍两张。</li>
+    </ul>
+  </section>
+
+  <section id="contact" class="ab-sec" aria-labelledby="ab-h-contact">
+    <h2 id="ab-h-contact" data-i="contact.title">联系我</h2>
+    <div class="ab-links" id="ab-links"></div>
+    <p class="bl-muted ab-note" id="ab-qq-note"></p>
+  </section>
+
+  <section id="guestbook" class="ab-sec" aria-labelledby="ab-h-guest">
+    <div class="ab-head"><h2 id="ab-h-guest" data-i="guest.title">留言板</h2><span class="ab-total" id="ab-total"></span></div>
+    <p class="bl-muted" data-i="guest.desc">留言保存在 GitHub Issues，用 GitHub 账号登录后发布；可以点赞（表情）和回复。默认只显示最新 8 条，其余折叠。</p>
+    <p class="bl-muted ab-note" data-i="guest.note">访问提示：GitHub Pages 波动时可改用镜像 loopzlx.vercel.app；GitHub 登录不可用时，可在评论区改用个人 GitHub Token 兜底（只保存在本机浏览器）。</p>
+    <div id="ab-guest"></div>
+  </section>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span data-i="foot.note">静态站 · 留言由 GitHub Issues 提供</span><a href="#top" data-i="foot.top">回到顶部 ↑</a></footer>
+<div class="ab-box" id="ab-qr" hidden role="dialog" aria-modal="true" aria-label="QR"><div class="ab-box-in"><div id="ab-qr-svg"></div><p id="ab-qr-t"></p><button type="button" class="bl-btn" id="ab-qr-x" data-i="qr.close">关闭</button></div></div>
+<noscript><p class="bl-state">需要启用 JavaScript / JavaScript required.</p></noscript>
+<script src="../../js/vendor/marked.min.js"></script>
+<script src="../../js/vendor/purify.min.js"></script>
+<script src="../../js/blog/blog-i18n.js"></script>
+<script src="../../js/app/oauth.js"></script>
+<script src="../../js/blog/blog-comments.js"></script>
+<script src="../../js/app/ui/qr.js"></script>
+<script src="../../js/about/about.js"></script>
+</body>
+</html>

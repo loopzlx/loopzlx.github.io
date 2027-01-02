@@ -112,8 +112,8 @@
             return;
         }
         if (!opened) return;
-        var card = t.closest('.rs-card');
-        if (card) return show(card.dataset.resource);
+        var row = t.closest('.rs-row');
+        if (row) return show(row.dataset.resource);
         if (t.closest('#rs-back')) return show(null);
         if (t.closest('#rs-close')) return close();
     });

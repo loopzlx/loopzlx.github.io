@@ -1,7 +1,14 @@
 {
-  "version": "27w53u",
+  "version": "27w53v",
   "line": "2.1",
   "items": [
+    {
+      "version": "27w53v",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "资源库 UI 重做成极简列表（1px 线 + 明度差、无渐变/无阴影/8px 圆角）；新版本刷新条改成导航下方居中的悬浮小条，不再把导航顶下去；全站删除所有渐变色（主样式、各模块样式、工具页与 JS 动态样式里的 gradient 全部换成纯色）",
+      "noteEn": "Resources UI rebuilt as a minimal list (1px lines + value steps, no gradients/shadows, 8px radius); the update notice is now a small floating pill centered below the nav instead of pushing the nav down; all gradients removed site-wide (main styles, module styles, tool pages and JS-injected styles now use solid colors)"
+    },
     {
       "version": "27w53u",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-01",
       "note": "新增「资源库」栏目：独立覆盖层（入口在首页快捷区与 More 菜单），首个资源是 TG Drive 网盘——页面挂在站内、走 Authorization 头跨域调用 Worker（不再依赖第三方 Cookie）；样式沿用 Tools / GameHub 主题变量，手机单列，含深链 ?resources 与 /warp resources",
       "noteEn": "New Resources section: a standalone overlay (entry in quick launch and More menu) whose first resource is TG Drive — the page lives on the site and calls the Worker cross-origin with an Authorization header instead of third-party cookies; styling follows Tools / GameHub theme variables, single column on mobile, with ?resources deep link and /warp resources"
-    },
-    {
-      "version": "2.1.9",
-      "line": "2.1",
-      "date": "2027-01-01",
-      "note": "补齐 GameHub 玩具栏的「详情」入口：上一版只写了数据没接线，按钮一直是隐藏的；顺带让 .gh-btn[hidden] 真的隐藏，并在 39 用例里钉死这条入口",
-      "noteEn": "Wire up the toy bar's DETAIL link: the previous build shipped the data but never bound it, so the button stayed hidden; .gh-btn[hidden] now truly hides, and test 39 pins this entry"
     }
   ]
 }

@@ -68,18 +68,20 @@ async def main():
                 bodyPad: cs.paddingTop,
                 isButton: bar.tagName === 'BUTTON',
                 pos: getComputedStyle(bar).position,
-                firstChild: document.body.firstElementChild === bar
+                firstChild: document.body.firstElementChild === bar,
+                vw: innerWidth, vh: innerHeight
             };
         }""")
         ok(not st.get("none"), "更新提示条出现")
-        ok(st.get("top") == 0 and st.get("width", 0) >= 1200, f"贴在视口顶端且满宽（top={st.get('top')} w={st.get('width')}）")
+        ok(st.get("pos") == "fixed" and st.get("top", 0) > 0 and st.get("width", 0) < st.get("vw", 0),
+           f"悬在导航下方居中的小条、不占满宽（position={st.get('pos')} top={st.get('top')} w={st.get('width')}/{st.get('vw')}）")
         ok(st.get("height", 0) >= 30 and st.get("height", 0) <= 40, f"是细条不是大按钮（高 {st.get('height')}）")
         ok(st.get("role") == "status" and st.get("live") == "polite", "role=status / aria-live=polite")
         ok(st.get("hasGo") and st.get("hasX"), "有「刷新」与 ✕")
         ok(bool(st.get("xLabel")), f"✕ 有可访问名（{st.get('xLabel')}）")
         ok("新版本" in (st.get("text") or ""), f"文案说清是新版本（{st.get('text')}）")
-        ok(st.get("pos") != "fixed" and st.get("firstChild"),
-           f"条在文档流首位、不是 fixed 覆盖层（position={st.get('pos')}，body 首个子元素={st.get('firstChild')}）")
+        ok(not st.get("firstChild") and st.get("bodyPad") in ("0px", ""),
+           f"不占文档流、不推动导航（body 首个子元素={st.get('firstChild')}，paddingTop={st.get('bodyPad')}）")
         ok(not st.get("isButton"), "不再是整块可点的大按钮")
 
         # 点「刷新」要真的走 navigator reload（先测这个：一旦 reload，当前页的 shown 标志就没了）
@@ -116,7 +118,7 @@ async def main():
         })""")
         ok(after["gone"], "点 ✕ 后条消失")
         ok(not after["cls"], "点 ✕ 后撤销 lzx-has-update")
-        ok(after["firstIsBar"] is False, "点 ✕ 后条从文档流里摘掉，页面立刻归位")
+        ok(after["firstIsBar"] is False, "点 ✕ 后条从 DOM 摘掉，页面无跳动")
         ok(after["dismissed"] is not None, "本会话记住了被关掉的版本（sessionStorage）")
 
         # 再派发一次：同一版本不该再打扰

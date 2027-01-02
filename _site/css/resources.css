@@ -1,0 +1,113 @@
+/* resources.css —— 资源库覆盖层（与 Tools / GameHub 同一套视觉语言：全屏、顶栏 + 居中标题 + 卡片）
+   颜色全部来自站点主题变量，8 套主题自动适配；首次打开时由 js/loaders/resources.js 懒加载。 */
+#resources-layer {
+  position: fixed; inset: 0; z-index: 125;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .26s ease, visibility .26s ease;
+  background: var(--bg-base, #050208); color: var(--text-main, #f0f4f8);
+}
+#resources-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+body.resources-open { overflow: hidden; }
+body.resources-open #main-nav { display: none; }
+body.resources-open #app > :not(#resources-layer) { content-visibility: hidden; }
+body.resources-open #audio-wrapper, body.resources-open #log-window { opacity: 0; pointer-events: none; }
+body.resources-open #preloader { display: none !important; }
+#resources-layer:focus { outline: none; }
+
+.rs-shell {
+  position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden;
+  font-family: 'Share Tech Mono', 'SFMono-Regular', Consolas, monospace;
+}
+.rs-shell::before {            /* 氛围层：主题色光晕 + 细网格（同 tools-shell） */
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .3;
+  background:
+    radial-gradient(90% 55% at 8% 0%, color-mix(in srgb, var(--primary) 70%, transparent), transparent 62%),
+    radial-gradient(70% 45% at 100% 100%, color-mix(in srgb, var(--secondary) 35%, transparent), transparent 65%),
+    linear-gradient(var(--grid-color) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px) 0 0 / 56px 56px;
+}
+
+/* 顶栏（与 tools-top 同一规格：62px 高、毛玻璃、36px 按钮） */
+.rs-top {
+  position: relative; z-index: 3; flex: 0 0 auto; height: 62px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 clamp(14px, 2.6vw, 38px);
+  border-bottom: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--bg-base) 72%, transparent); backdrop-filter: blur(14px);
+}
+.rs-top-left, .rs-top-actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rs-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.17em; white-space: nowrap; }
+.rs-brand > i { color: var(--primary); font-size: 18px; }
+.rs-brand b { color: var(--primary); }
+.rs-brand small { margin-left: 6px; font-size: 9px; font-weight: 400; letter-spacing: 0.16em; color: var(--text-muted); }
+.rs-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; cursor: pointer;
+  font-family: inherit; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-main); background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 8px;
+  text-decoration: none; transition: border-color .2s, color .2s, background .2s, transform .2s;
+}
+.rs-btn i { font-size: 12px; color: var(--primary); }
+.rs-btn:hover { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, var(--glass-bg)); }
+.rs-btn:focus-visible, .rs-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rs-btn[hidden] { display: none; }
+
+/* 首页：标题 + 卡片 */
+.rs-home {
+  position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(22px, 4vh, 40px);
+  padding: clamp(22px, 4vw, 56px) clamp(16px, 4vw, 64px);
+}
+.rs-home[hidden] { display: none; }
+.rs-hero { text-align: center; }
+.rs-hero :is(h1, .rs-hero-t) { margin: 0; font-size: clamp(28px, 5.4vw, 46px); font-weight: 850; letter-spacing: 0.34em; padding-left: .34em; }
+.rs-hero p { margin: 10px 0 0; font-size: 11px; letter-spacing: 0.38em; color: var(--primary); }
+.rs-cards { width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.rs-card {
+  position: relative; overflow: hidden; min-height: 190px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 24px 22px; text-align: left; cursor: pointer; font: inherit; color: var(--text-main);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 7%, var(--glass-bg)), var(--glass-bg) 70%);
+  border: 1px solid var(--glass-border); border-radius: 16px;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.rs-card::after {              /* 右上角的圆环装饰（同 tools-card） */
+  content: ''; position: absolute; right: -70px; top: -70px; width: 190px; height: 190px; border-radius: 50%; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  box-shadow: 0 0 0 22px color-mix(in srgb, var(--primary) 4%, transparent);
+  transition: transform .4s ease;
+}
+.rs-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 16px 38px color-mix(in srgb, var(--primary) 16%, transparent); }
+.rs-card:hover::after { transform: scale(1.12); }
+.rs-card-ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 4px; font-size: 22px; color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.rs-card-name { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; }
+.rs-card-desc { font-size: 11px; line-height: 1.7; letter-spacing: 0.04em; color: var(--text-muted); }
+.rs-log { width: min(1040px, 100%); margin: 0 auto; padding: 10px 14px; font-size: 10px; letter-spacing: 0.08em; color: var(--text-muted);
+  border: 1px dashed var(--glass-border); border-radius: 8px; background: color-mix(in srgb, var(--bg-base) 60%, var(--glass-bg)); }
+.rs-log > span:first-child { color: var(--primary); }
+
+/* 资源视图：iframe 铺满顶栏下方（与 tools-view 一致） */
+.rs-view { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; }
+.rs-view[hidden] { display: none; }
+.rs-view iframe { flex: 1; width: 100%; height: 100%; border: 0; background: var(--bg-base); }
+
+/* 浅色主题：卡片不用半透明白，改成微染色的纸面 */
+.theme-sneaker .rs-card, .theme-paper .rs-card { background: color-mix(in srgb, #fff 92%, var(--primary)); }
+.theme-sneaker .rs-shell::before, .theme-paper .rs-shell::before { opacity: .14; }
+
+/* 手机：顶栏紧凑，品牌副标题与卡片图标隐藏，按钮保证 42px 触控高度 */
+@media (max-width: 640px) {
+  .rs-top { height: auto; min-height: 56px; padding: 8px 12px; }
+  .rs-brand { font-size: 13px; letter-spacing: 0.12em; }
+  .rs-brand small, .rs-card-ico, .rs-btn span { display: none; }
+  .rs-btn { min-width: 42px; height: 42px; padding: 0 12px; justify-content: center; }
+  #rs-back span { display: inline; }
+  .rs-home { justify-content: flex-start; padding: 22px 14px calc(22px + env(safe-area-inset-bottom)); }
+  .rs-hero :is(h1, .rs-hero-t) { letter-spacing: 0.16em; padding-left: .18em; }
+  .rs-cards { grid-template-columns: minmax(0, 1fr); }
+  .rs-card { min-height: 0; padding: 18px 16px; gap: 8px; }
+  .rs-card-name { max-width: calc(100% - 64px); font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #resources-layer, .rs-card, .rs-card::after, .rs-btn { transition: none !important; }
+}

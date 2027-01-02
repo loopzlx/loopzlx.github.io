@@ -579,7 +579,7 @@
     if (menu) {
       if (P.img('menuBg')) {
         menu.style.backgroundImage =
-          'linear-gradient(rgba(8,5,14,.72), rgba(8,5,14,.86)), url(' + P.url('menuBg') + ')';
+          'url(' + P.url('menuBg') + ')';
         menu.style.backgroundSize = 'cover, cover';
         menu.style.backgroundPosition = 'center, center';
         menu.style.backgroundRepeat = 'no-repeat, no-repeat';

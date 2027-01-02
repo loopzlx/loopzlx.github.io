@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* 仓库由 loopzlx/loopzlx 改名为 loopzlx/loopzlx.github.io，站点从 /loopzlx/ 搬到根路径。
+   旧链接（/loopzlx/load.html 等）会落到这里，剥掉前缀原样跳过去；其它 404 不受影响。 */
+(function () {
+  var p = location.pathname;
+  if (p === "/loopzlx" || p.indexOf("/loopzlx/") === 0) {
+    var next = p.replace(/^\/loopzlx/, "") || "/";
+    location.replace(next + location.search + location.hash);
+  }
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icon-192.png">
+<meta name="color-scheme" content="light dark">
+<title>404 · LOOPZLX</title>
+<style>
+a{color:inherit}
+hr{width:220px;border:0;border-top:1px solid}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button[aria-pressed=true]{font-weight:700}
+</style>
+<link rel="stylesheet" href="css/responsive.css"></head>
+<body>
+<div align="center">
+  <br><br>
+  <svg viewBox="0 0 260 110" width="260" height="110" role="img" aria-label="404">
+    <text x="130" y="84" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      font-size="92" font-weight="700" letter-spacing="-4" fill="currentColor">404</text>
+  </svg>
+
+  <p>
+    <span data-l="en">This page doesn't exist.</span>
+    <span data-l="zh">这个页面不存在。</span>
+  </p>
+
+  <p>
+    <a id="home-link" href="/"><b data-l="en">Back to home</b><b data-l="zh">回到主页</b></a>
+    &nbsp;·&nbsp;
+    <a id="wiki-link" href="html/wiki/wiki.html" data-l="en">Wiki</a><a id="wiki-link-zh" href="html/wiki/wiki.html" data-l="zh">看看百科</a>
+  </p>
+
+  <hr>
+
+  <p><small role="group" aria-label="Language / 语言">
+    <button type="button" data-set="en">EN</button> /
+    <button type="button" data-set="zh">中文</button>
+  </small></p>
+</div>
+<script>
+(function () {
+  var root = document.documentElement, KEY = 'lzx.lang';
+
+  /* 站点可能挂在根目录（Vercel），也可能挂在 GitHub Pages 的 /loopzlx/ 子路径下：
+     按当前地址推断基准，别写死 "/"，否则子路径下会跳到根域的空白页 */
+  var BASE = (function () {
+    /* GitHub Pages 对任意不存在的路径都吐 404，pathname 可能是 /loopzlx/foo/bar，
+       所以只取第一段当仓库名；Vercel / 本地根目录直接 '/' */
+    if (/\.github\.io$/i.test(location.hostname)) {
+      var seg = location.pathname.split('/').filter(Boolean)[0];
+      if (seg && seg !== '404.html') return '/' + seg + '/';
+    }
+    return '/';
+  })();
+  function abs(rel) { return BASE + String(rel || '').replace(/^\/+/, ''); }
+  (function fixLinks() {
+    var h = document.getElementById('home-link'); if (h) h.href = abs('load.html');
+    ['wiki-link', 'wiki-link-zh'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = abs('html/wiki/wiki.html'); });
+  })();
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function pick() {
+    try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'zh' || q === 'en') return q; } catch (e) {}
+    var s = stored(); if (s === 'zh' || s === 'en') return s;
+    return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+  }
+  function apply(l) {
+    root.lang = l === 'zh' ? 'zh-CN' : 'en';
+    document.title = l === 'zh' ? '404 · 页面不存在 · LOOPZLX' : '404 · Not found · LOOPZLX';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-l]'), function (n) { n.hidden = n.getAttribute('data-l') !== l; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-set') === l ? 'true' : 'false'); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-set]'); if (!b) return;
+    var l = b.getAttribute('data-set'); apply(l); try { localStorage.setItem(KEY, l); } catch (x) {}
+  });
+  apply(pick());
+})();
+</script>
+
+<script>
+/* /ch/<n> 不是一个页面，是 QUIET CHANNEL 的入口。这里不走通用 404：留一行就够。
+   另外埋了一个假按钮：点它不会进任何地方，只会听到一段现场合成的「下行四音」。
+   不内置任何音频文件——零体积、零版权、离线也能响。 */
+(function () {
+  var p = location.pathname.replace(/\/+$/, '');
+  if (p.indexOf('/ch/') !== 0) return;
+  var n = p.slice(4).replace(/[^\w.-]/g, '').slice(0, 12) || '?';
+  var b = 0;
+  try { b = parseInt(localStorage.getItem('lzx.qch') || '0', 10) || 0; } catch (e) {}
+  var heard = !!(b & 2);              /* 第 1 环：先听见 1:07，谜面才给 */
+  if (heard) { try { localStorage.setItem('lzx.qch', String(b | 8)); } catch (e) {} }  /* 1<<3 */
+  var box = document.querySelector('div[align="center"]');
+  if (!box) return;
+  document.title = 'CH ' + n + ' · LOOPZLX';
+
+  var MONO = 'font:400 13px/2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+  var CAPS = 'font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.42em;opacity:.5';
+  var TITLE = 'font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.24em;margin-top:26px';
+
+  function el(tag, txt, style) {
+    var e = document.createElement(tag);
+    if (txt) e.textContent = txt;
+    if (style) e.setAttribute('style', style);
+    box.appendChild(e);
+    return e;
+  }
+
+  /* 半音下行四个音（G4 → F#4 → F4 → Eb4，最后一音下滑拉长），锯齿波过 1.1kHz 低通，
+     包络全部走极小数起落，避免起停爆音。 */
+  function debrief() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ac;
+    try { ac = new AC(); } catch (e) { return; }
+    var notes = [[392, 0.16], [370, 0.16], [349, 0.16], [311, 0.9]];
+    var t = ac.currentTime + 0.05, at = 0;
+    var master = ac.createGain();
+    master.gain.value = 0.15;
+    var lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1100;
+    master.connect(lp); lp.connect(ac.destination);
+    notes.forEach(function (note) {
+      var f = note[0], d = note[1];
+      var g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t + at);
+      g.gain.exponentialRampToValueAtTime(1, t + at + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + at + d);
+      g.connect(master);
+      [-7, 7].forEach(function (cents) {
+        var o = ac.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, t + at);
+        if (d > 0.5) o.frequency.exponentialRampToValueAtTime(f * 0.82, t + at + d);
+        o.detune.value = cents;
+        o.connect(g);
+        o.start(t + at);
+        o.stop(t + at + d + 0.04);
+      });
+      at += d;
+    });
+    setTimeout(function () { try { ac.close(); } catch (e) {} }, 2400);
+  }
+
+  /* 彩蛋音源：音乐仓库 loopzlx-music 的 audio/ 目录（站点源码里不再留任何音频文件）。
+     多源与中国线路判定照搬 js/app/ui/audio-player.js：
+       非中国 IP → Pages 直连 → raw.githubusercontent → jsDelivr → gh-proxy；
+       中国 IP   → gh-proxy 优先，其余依次兜底。任一源失败自动切下一个。 */
+  var TRACK    = 'never-gonna-give-you-up.mp3';
+  var M_DIRECT = 'https://loopzlx.github.io/loopzlx-music/audio/' + TRACK;
+  var M_RAW    = 'https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/audio/' + TRACK;
+  var M_JSD    = 'https://cdn.jsdelivr.net/gh/loopzlx/loopzlx-music@main/audio/' + TRACK;
+  var M_PROXY  = 'https://gh-proxy.com/' + M_RAW;
+  var GEO_KEY  = 'lzx.cnip';
+  var cnFirst  = false, geoKnown = false;
+  try {
+    var geoCached = sessionStorage.getItem(GEO_KEY);
+    if (geoCached === '1' || geoCached === '0') { cnFirst = geoCached === '1'; geoKnown = true; }
+  } catch (e) {}
+  if (!geoKnown) {   /* 接口回来前先按设备时区押注，中国访客不必等 */
+    try {
+      if (/^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Kashgar)$/i.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '')) cnFirst = true;
+    } catch (e) {}
+  }
+  function musicChain() {
+    return cnFirst ? [M_PROXY, M_DIRECT, M_RAW, M_JSD] : [M_DIRECT, M_RAW, M_JSD, M_PROXY];
+  }
+  function detectGeoCN() {
+    if (geoKnown || !window.fetch) return;
+    var done = false;
+    function finish(v) {
+      if (done || !v) return;
+      done = true;
+      var isCN = String(v).toUpperCase() === 'CN';
+      geoKnown = true; cnFirst = isCN;
+      try { sessionStorage.setItem(GEO_KEY, isCN ? '1' : '0'); } catch (e) {}
+    }
+    function lookup(url, pick, ms) {
+      return new Promise(function (resolve) {
+        var ctl = null, timer = 0;
+        try { ctl = window.AbortController ? new AbortController() : null; } catch (e) {}
+        timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} resolve(null); }, ms);
+        fetch(url, ctl ? { signal: ctl.signal } : undefined).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          clearTimeout(timer);
+          var v = d ? pick(d) : null;
+          resolve(v);
+          if (v) finish(v);
+        }, function () { clearTimeout(timer); resolve(null); });
+      });
+    }
+    lookup('https://api.country.is/', function (d) { return d && d.country; }, 1600).then(function (v) {
+      if (!done && !v) lookup('https://get.geojs.io/v1/ip/country.json', function (d) { return d && d.country; }, 1600).then(function (v2) { if (v2) finish(v2); });
+    });
+  }
+  detectGeoCN();
+
+  var audio = document.createElement('audio');
+  audio.id = 'qch-audio';
+  audio.preload = 'none';
+  audio.style.cssText = 'position:absolute;width:0;height:0;opacity:0';
+  document.body.appendChild(audio);
+
+  /* 依次试源；真出声（playing）才回调 onStart，全源失败/12 秒没响就 onFail（退回合成音）。
+     play() 的 reject 不能当源失效——那是自动播放策略，不是网络。 */
+  var track = { chain: [], idx: 0, started: false, dead: false };
+  function playTrack(onStart, onFail) {
+    var chain = musicChain();
+    track = { chain: chain, idx: 0, started: false, dead: false };
+    var guard = null;
+    function fallback() {
+      if (track.dead || track.started) return;
+      track.dead = true;
+      clearTimeout(guard);
+      try { audio.pause(); } catch (e) {}
+      try { audio.setAttribute('data-fb', '1'); } catch (e) {}   /* 给回归用例一个可观测点 */
+      onFail();
+    }
+    function step() {
+      if (track.idx >= chain.length) return fallback();
+      audio.src = chain[track.idx];
+      try { var pr = audio.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    }
+    audio.onerror = function () {
+      if (track.started || track.dead) return;
+      track.idx++;
+      step();
+    };
+    audio.onplaying = function () {
+      if (track.started) return;
+      track.started = true;
+      clearTimeout(guard);
+      onStart();
+    };
+    step();
+    guard = setTimeout(fallback, 12000);
+  }
+
+  function dupes() {
+    var n2 = 0;
+    try { n2 = parseInt(localStorage.getItem('lzx.qch.dupe') || '0', 10) || 0; } catch (e) {}
+    return n2;
+  }
+
+  function paint() {
+    box.textContent = '';
+    el('br');
+    el('br');
+    el('p', 'CH ' + n, CAPS);
+    el('p', heard ? 'SIGNAL FOUND' : 'NO SIGNAL', TITLE);
+    el('p', heard ? '六个字母，港口里装货的地方。把那个词打进搜索框。' : '先去有声音的地方。',
+       'margin-top:18px;font-size:13px;line-height:2');
+    if (heard) el('p', 'SIX LETTERS, WHERE CARGO WAITS. TYPE IT INTO SEARCH.',
+       'font:400 11px/2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;opacity:.45');
+
+    if (heard) {
+      var row = el('p', '', 'margin-top:24px');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'qch-open';
+      btn.textContent = '▸ OPEN CHANNEL';
+      btn.style.cssText = MONO + ';font-size:12px;letter-spacing:.18em;color:inherit;background:none;' +
+        'border:1px solid currentColor;border-radius:5px;padding:7px 13px;cursor:pointer;opacity:.62';
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        var dots = 0;
+        var iv = setInterval(function () {
+          btn.textContent = 'DECRYPTING ' + n + ' ' + new Array((dots % 3) + 2).join('·');
+          dots++;
+        }, 460);
+
+        var live = { head: null, status: null, back: false };
+        function restore() {
+          if (live.back) return;
+          live.back = true;
+          clearInterval(iv);
+          try { audio.pause(); } catch (e) {}
+          paint();
+        }
+        function onAir() {
+          if (live.head) live.head.textContent = 'CH ' + n + ' · ON AIR';
+          if (live.status) live.status.textContent = '▸ ON AIR　按 CLOSE CHANNEL 关掉';
+        }
+        function onFail() {
+          debrief();
+          if (live.head) live.head.textContent = 'CH ' + n + ' · NO CARRIER';
+          if (live.status) live.status.textContent = '▸ 源站不通，改用本地合成音';
+          setTimeout(restore, 5200);
+        }
+        playTrack(onAir, onFail);   /* 立刻开拨，不等那段假动画 */
+
+        setTimeout(function () {
+          var c = dupes() + 1;
+          try { localStorage.setItem('lzx.qch.dupe', String(c)); } catch (e) {}
+          box.textContent = '';
+          el('br'); el('br');
+          live.head = el('p', 'CH ' + n + ' · ' + (track.started ? 'ON AIR' : (track.dead ? 'NO CARRIER' : 'CONNECTING')), CAPS);
+          el('p', 'YOU HAVE BEEN DECEIVED', TITLE);
+          el('p', '你被骗了。', 'margin-top:18px;font-size:15px;font-weight:700;line-height:2');
+          el('p', '这里没有频道。解密进度是装的，信号是装的，六个字母也是装的。',
+             'margin-top:6px;font-size:12px;line-height:2;opacity:.66');
+          live.status = el('p', track.started ? '▸ ON AIR　按 CLOSE CHANNEL 关掉' : (track.dead ? '▸ 源站不通，改用本地合成音' : '▸ CONNECTING'),
+            MONO + ';margin-top:16px;font-size:11px;letter-spacing:.18em;opacity:.45');
+          if (c >= 3) el('p', '被骗 ' + c + ' 次也算一种坚持。',
+             MONO + ';margin-top:12px;font-size:12px;opacity:.5');
+          var row2 = el('p', '', 'margin-top:22px');
+          var close = document.createElement('button');
+          close.type = 'button';
+          close.id = 'qch-close';
+          close.textContent = '■ CLOSE CHANNEL';
+          close.style.cssText = MONO + ';font-size:12px;letter-spacing:.18em;color:inherit;background:none;' +
+            'border:1px solid currentColor;border-radius:5px;padding:7px 13px;cursor:pointer;opacity:.62';
+          close.addEventListener('click', restore);
+          row2.appendChild(close);
+          audio.onended = restore;
+        }, 1100);
+      });
+      row.appendChild(btn);
+    }
+
+    var back = el('p', '', 'margin-top:34px');
+    var a = document.createElement('a');
+    a.href = '/';
+    a.textContent = '← LOOPZLX';
+    back.appendChild(a);
+  }
+
+  paint();
+})();
+</script>
+</body>
+</html>

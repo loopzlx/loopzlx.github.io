@@ -69,7 +69,7 @@
 .cl-list { list-style: none; margin: 0; padding: 0; position: relative; }
 .cl-list::before {
     content: ''; position: absolute; left: 76px; top: 6px; bottom: 6px; width: 1px;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--primary) 45%, transparent), var(--glass-border) 30%, transparent);
+    background: var(--glass-border);
 }
 .cl-item { display: grid; grid-template-columns: 76px 1fr; gap: 16px; padding: 0 0 18px; }
 .cl-node { position: relative; padding-top: 2px; padding-right: 14px; text-align: right; }
