@@ -70,7 +70,7 @@ async def main():
                 body = {"ok": True, "authed": True}
             await route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
         ctx = await b.new_context(viewport={"width": 1100, "height": 800})
-        await ctx.route("https://tg-drive-8syo.onrender.com/**", fake_api)
+        await ctx.route("https://tgdrive.eu.cc/**", fake_api)
         pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(B + "/html/resources/tg-drive.html")
@@ -87,7 +87,7 @@ async def main():
         async def abort_api(route):
             await route.abort()
         ctx2 = await b.new_context(viewport={"width": 1100, "height": 800})
-        await ctx2.route("https://tg-drive-8syo.onrender.com/**", abort_api)
+        await ctx2.route("https://tgdrive.eu.cc/**", abort_api)
         pg2 = await ctx2.new_page(); errs = []
         pg2.on("pageerror", lambda e: errs.append(str(e)))
         await pg2.goto(B + "/html/resources/tg-drive.html")

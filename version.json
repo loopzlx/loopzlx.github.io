@@ -1,7 +1,14 @@
 {
-  "version": "27w53w",
+  "version": "27w53x",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53x",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "网盘接口切到自定义域名 tgdrive.eu.cc（Cloudflare Worker 自定义域名，国内可直连，不再依赖 Render 中转）；资源库备用入口改指 Render 入口",
+      "noteEn": "Point the drive API at the custom domain tgdrive.eu.cc (Cloudflare Worker custom domain, reachable from mainland China without the Render hop); the in-page fallback entry now points at the Render relay"
+    },
     {
       "version": "27w53w",
       "line": "2.1",

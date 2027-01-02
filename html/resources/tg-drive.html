@@ -140,7 +140,7 @@
   <p class="muted" id="offlineMsg">入口可能正在唤醒（约 1 分钟）或当前网络不通，点重试再试一次。</p>
   <div class="row">
     <button type="button" class="primary" id="btnRetry">重试</button>
-    <a class="alt" id="altLink" href="https://tg-drive.loopelzetaeucc.workers.dev" target="_blank" rel="noopener noreferrer">备用入口（workers.dev）↗</a>
+    <a class="alt" id="altLink" href="https://tg-drive-8syo.onrender.com" target="_blank" rel="noopener noreferrer">备用入口（Render）↗</a>
   </div>
 </section>
 
@@ -176,10 +176,10 @@
 <script>
 (function(){
   'use strict';
-  /* 网盘后端（Cloudflare Worker，经 Render 免费入口转发，国内可直连）。
+  /* 网盘后端（Cloudflare Worker，挂在自定义域名 tgdrive.eu.cc 上）。
      页面挂在 GitHub Pages 上，跨域请求靠 Authorization: Bearer，密码只存本机 localStorage，
      不依赖 Cookie，避免第三方 Cookie 被浏览器拦掉。 */
-  var API = 'https://tg-drive-8syo.onrender.com';
+  var API = 'https://tgdrive.eu.cc';
   var PW_KEY = 'lzx.tgdrive.pw';
   var SINGLE_MAX = 20 * 1024 * 1024;              // 与 Worker 的 MAX_MB 保持一致
   var CHUNK      = 18 * 1024 * 1024;              // 分片大小，必须 < 20MB
@@ -193,7 +193,7 @@
       logout:'退出',
       offlineTitle:'连不上网盘服务',
       offlineMsg:'入口可能正在唤醒（约 1 分钟）或当前网络不通，点重试再试一次。',
-      retry:'重试', altLink:'备用入口（workers.dev）↗',
+      retry:'重试', altLink:'备用入口（Render）↗',
       dropStrong:'拖入文件', dropOr:'或', dropClick:'点击选择', dropHint:'单文件 ≤ 20 MB 直传，更大的自动分片',
       searchPh:'搜索文件名 / 路径', reload:'刷新', close:'关闭',
       preview:'预览', download:'下载', link:'链接', rename:'改名', del:'删除',
@@ -211,7 +211,7 @@
       logout:'Sign out',
       offlineTitle:'Cannot reach the drive service',
       offlineMsg:'The entry point may be waking up (about a minute) or the network is down. Tap retry to try again.',
-      retry:'Retry', altLink:'Fallback entry (workers.dev) ↗',
+      retry:'Retry', altLink:'Fallback entry (Render) ↗',
       dropStrong:'Drop files', dropOr:'or', dropClick:'click to choose', dropHint:'Single file ≤ 20 MB direct, larger ones are chunked automatically',
       searchPh:'Search name / path', reload:'Refresh', close:'Close',
       preview:'Preview', download:'Download', link:'Link', rename:'Rename', del:'Delete',

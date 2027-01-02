@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53w",
+    "version": "27w53x",
     "line": "2.1",
     "date": "2027-01-02",
-    "note": "网盘页改用站点主题变量与本地字体，改成极简列表；文件按目录分组（可折叠，搜索时平铺），上传进度显示已传/总大小；新增离线提示卡（重试 + workers.dev 备用入口）与顶栏「已连接 · 退出」；资源库行加「需密码」标签",
-    "noteEn": "TG Drive page now uses site theme tokens and local fonts in a minimal list layout; files grouped by folder (collapsible, flat when searching), upload progress shows transferred/total size; added an offline card (retry + workers.dev fallback) and an 'Connected · sign out' header status; the resource row gets a password-required tag"
+    "note": "网盘接口切到自定义域名 tgdrive.eu.cc（Cloudflare Worker 自定义域名，国内可直连，不再依赖 Render 中转）；资源库备用入口改指 Render 入口",
+    "noteEn": "Point the drive API at the custom domain tgdrive.eu.cc (Cloudflare Worker custom domain, reachable from mainland China without the Render hop); the in-page fallback entry now points at the Render relay"
   }
 }
