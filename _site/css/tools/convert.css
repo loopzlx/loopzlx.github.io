@@ -33,7 +33,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:320px}
 .out img{max-height:150px;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg3)}
 canvas{max-width:100%;display:block;background:var(--bg3);border:1px solid var(--line);border-radius:10px}
 .ico-preview{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:
-  repeating-conic-gradient(rgba(127,127,127,.14) 0 25%,transparent 0 50%) 0 0/16px 16px,var(--bg3)}
+  var(--bg3)}
 .ico-preview figure{margin:0;text-align:center;color:var(--dim);font-size:11px;font-family:var(--mono)}
 .ico-preview img{display:block;image-rendering:auto}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}

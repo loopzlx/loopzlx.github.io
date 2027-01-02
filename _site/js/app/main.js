@@ -116,10 +116,10 @@
         resources_library: ['资源库', 'RESOURCES'],
         resources_meta: ['个人网盘 · TG Drive', 'Personal drive · TG Drive'],
         all_resources: ['全部资源', 'ALL RESOURCES'],
-        loopzlx_resource_library: ['LOOPZLX · 资源库', 'LOOPZLX · RESOURCE LIBRARY'],
         select_a_resource: ['选择一项资源', 'SELECT A RESOURCE'],
         tg_drive: ['TG Drive 网盘', 'TG Drive'],
         tg_drive_desc: ['Telegram 频道存文件 · 密码登录 · 上传 / 下载 / 预览', 'Files in a Telegram channel · password login · upload / download / preview'],
+        tg_drive_tag: ['需密码', 'Password'],
         resources_log_note: ['1 个资源 · 个人自托管', '1 resource · self-hosted'],
         dev_notes: ['开发笔记', 'dev notes'],
         latest: ['最近', 'LATEST'],
@@ -700,11 +700,11 @@
             const nb = (cs.getPropertyValue('--bg-base') || '#000').trim();
             const old = document.getElementById('lzx-theme-fade'); if (old) old.remove();
             const el = document.createElement('div'); el.id = 'lzx-theme-fade';
-            el.style.cssText = 'position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:1;background-size:300% 300%;background-position:0% 50%;' +
-                'background-image:linear-gradient(120deg,' + snap.bg + ' 0%,' + snap.p + ' 38%,' + snap.s + ' 52%,' + nb + ' 70%,' + nb + ' 100%);' +
-                'transition:background-position .75s cubic-bezier(.4,0,.2,1),opacity .55s ease .25s';
+            el.style.cssText = 'position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:1;' +
+                'background-color:' + snap.bg + ';' +
+                'transition:opacity .55s ease .25s';
             document.body.appendChild(el);
-            requestAnimationFrame(() => requestAnimationFrame(() => { el.style.backgroundPosition = '100% 50%'; el.style.opacity = '0'; }));
+            requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '0'; }));
             setTimeout(() => el.remove(), 1100);
         } catch (e) {}
     }

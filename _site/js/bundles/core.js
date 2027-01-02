@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v27w53u — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v27w53y — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/site-nav.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js */
 /* ==== js/app/ui/site-nav.js ==== */
 /*
@@ -1056,8 +1056,8 @@ window.CyberAudioPlayer = (function () {
                 });
             }
 
-            /* 音源失效处理：非中国 IP 主源（GitHub Pages）→ raw.githubusercontent → jsDelivr → gh-proxy → alt；
-               中国 IP 改为 gh-proxy 优先，其余镜像依次兜底。任一源失败自动切下一个镜像；
+            /* 音源失效处理：非中国 IP 主源（GitHub Pages）→ raw.githubusercontent → jsDelivr → Cloudflare（loopzlx.eu.cc）→ gh-proxy → alt；
+               中国 IP 改为 Cloudflare 优先，其次 gh-proxy，其余镜像依次兜底。任一源失败自动切下一个镜像；
                全部失败才标记「失效」并（在用户想播放时）自动顺延下一首。
                GitHub Pages 偶尔 503，多镜像兜底避免单曲/整张歌单单点失效。attempt 编号用来忽略过期回调。 */
             let shuffleOn = false;
@@ -1070,6 +1070,7 @@ window.CyberAudioPlayer = (function () {
             const deadTracks = new Set();
             const MUSIC_RAW = 'https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/audio/';
             const MUSIC_JSD = 'https://cdn.jsdelivr.net/gh/loopzlx/loopzlx-music@main/audio/';
+            const MUSIC_CF = 'https://loopzlx.eu.cc/music/';
             const MUSIC_PROXY = 'https://gh-proxy.com/' + MUSIC_RAW;
             const mirrorSrc = (u, base) => {
                 if (typeof u !== 'string') return null;
@@ -1139,12 +1140,13 @@ window.CyberAudioPlayer = (function () {
                 const direct = track && track.src;
                 const raw = mirrorSrc(direct, MUSIC_RAW);
                 const jsd = mirrorSrc(direct, MUSIC_JSD);
+                const cf = mirrorSrc(direct, MUSIC_CF);
                 const proxy = mirrorSrc(direct, MUSIC_PROXY);
                 const alt = track && track.alt;
                 if (cnMirrorFirst) {
-                    add(proxy); add(direct); add(raw); add(jsd); add(alt);
+                    add(cf); add(proxy); add(direct); add(raw); add(jsd); add(alt);
                 } else {
-                    add(direct); add(raw); add(jsd); add(proxy); add(alt);
+                    add(direct); add(raw); add(jsd); add(cf); add(proxy); add(alt);
                 }
                 return out;
             }
@@ -2246,10 +2248,10 @@ window.CyberAudioPlayer = (function () {
         resources_library: ['资源库', 'RESOURCES'],
         resources_meta: ['个人网盘 · TG Drive', 'Personal drive · TG Drive'],
         all_resources: ['全部资源', 'ALL RESOURCES'],
-        loopzlx_resource_library: ['LOOPZLX · 资源库', 'LOOPZLX · RESOURCE LIBRARY'],
         select_a_resource: ['选择一项资源', 'SELECT A RESOURCE'],
         tg_drive: ['TG Drive 网盘', 'TG Drive'],
         tg_drive_desc: ['Telegram 频道存文件 · 密码登录 · 上传 / 下载 / 预览', 'Files in a Telegram channel · password login · upload / download / preview'],
+        tg_drive_tag: ['需密码', 'Password'],
         resources_log_note: ['1 个资源 · 个人自托管', '1 resource · self-hosted'],
         dev_notes: ['开发笔记', 'dev notes'],
         latest: ['最近', 'LATEST'],
@@ -2830,11 +2832,11 @@ window.CyberAudioPlayer = (function () {
             const nb = (cs.getPropertyValue('--bg-base') || '#000').trim();
             const old = document.getElementById('lzx-theme-fade'); if (old) old.remove();
             const el = document.createElement('div'); el.id = 'lzx-theme-fade';
-            el.style.cssText = 'position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:1;background-size:300% 300%;background-position:0% 50%;' +
-                'background-image:linear-gradient(120deg,' + snap.bg + ' 0%,' + snap.p + ' 38%,' + snap.s + ' 52%,' + nb + ' 70%,' + nb + ' 100%);' +
-                'transition:background-position .75s cubic-bezier(.4,0,.2,1),opacity .55s ease .25s';
+            el.style.cssText = 'position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:1;' +
+                'background-color:' + snap.bg + ';' +
+                'transition:opacity .55s ease .25s';
             document.body.appendChild(el);
-            requestAnimationFrame(() => requestAnimationFrame(() => { el.style.backgroundPosition = '100% 50%'; el.style.opacity = '0'; }));
+            requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '0'; }));
             setTimeout(() => el.remove(), 1100);
         } catch (e) {}
     }

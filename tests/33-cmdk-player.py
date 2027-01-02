@@ -23,7 +23,7 @@ async def main():
                 await route.fulfill(status=206, body=body[st:en + 1], headers=h)
             else:
                 await route.fulfill(status=200, body=body, headers=h)
-        for pat in ("**/lz.qaiu.top/**", "**/webgetstore.com/**", "**/loopzlx-music/**", "**/gh-proxy.com/**", "**/assets/audio/**"):
+        for pat in ("**/lz.qaiu.top/**", "**/webgetstore.com/**", "**/loopzlx-music/**", "**/loopzlx.eu.cc/music/**", "**/gh-proxy.com/**", "**/assets/audio/**"):
             await pg.route(pat, serve)
         await pg.goto(f"http://localhost:{PORT}/load.html"); await pg.wait_for_timeout(3500)
 
@@ -82,7 +82,7 @@ async def main():
 
         # 组高亮跟曲目走，且初始没有
         ctx2 = await b.new_context(viewport={"width": 1280, "height": 860}); pg2 = await ctx2.new_page()
-        for pat in ("**/lz.qaiu.top/**", "**/webgetstore.com/**", "**/loopzlx-music/**", "**/gh-proxy.com/**", "**/assets/audio/**"):
+        for pat in ("**/lz.qaiu.top/**", "**/webgetstore.com/**", "**/loopzlx-music/**", "**/loopzlx.eu.cc/music/**", "**/gh-proxy.com/**", "**/assets/audio/**"):
             await pg2.route(pat, serve)
         await pg2.goto(f"http://localhost:{PORT}/load.html"); await pg2.wait_for_timeout(3200)
         await pg2.evaluate("window.scrollTo(0, document.body.scrollHeight)"); await pg2.wait_for_timeout(400)

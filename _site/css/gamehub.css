@@ -21,11 +21,7 @@
 #gamehub-app button { font-family: inherit; cursor: pointer; }
 #gamehub-app::before {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background-image:
-    radial-gradient(120% 80% at 10% 0%, var(--primary, #8a2be2), transparent 58%),
-    linear-gradient(var(--glass-border, rgba(138,43,226,.2)) 1px, transparent 1px),
-    linear-gradient(90deg, var(--glass-border, rgba(138,43,226,.2)) 1px, transparent 1px);
-  background-size: auto, 56px 56px, 56px 56px;
+  background-image: none;
   opacity: .26;
 }
 
@@ -85,7 +81,7 @@ html.theme-paper .gh-brand b, html.theme-brutal .gh-brand b { color: #111; }
   position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
   padding: 22px 20px; border-radius: 16px; text-align: left; min-height: 150px; cursor: pointer;
   border: 1px solid var(--glass-border, rgba(138,43,226,.4));
-  background: linear-gradient(150deg, color-mix(in srgb, var(--gh-accent, #8a2be2) 7%, var(--glass-bg, rgba(15,8,25,.7))), var(--glass-bg, rgba(15,8,25,.7)) 70%);
+  background: var(--glass-bg, rgba(15,8,25,.7));
   color: var(--text-main, #fff);
   transition: border-color .22s, transform .22s, box-shadow .22s;
 }
@@ -108,7 +104,7 @@ html.theme-paper .gh-brand b, html.theme-brutal .gh-brand b { color: #111; }
   padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--gh-accent, #8a2be2) 45%, transparent); border-radius: 99px;
 }
 .gh-card-osu { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 18px; min-height: 0; padding: 22px 24px;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--gh-accent2, #ff69b4) 16%, var(--glass-bg, rgba(15,8,25,.7))), var(--glass-bg, rgba(15,8,25,.7)) 72%); }
+  background: var(--glass-bg, rgba(15,8,25,.7)); }
 .gh-card-osu .gh-card-ico { width: 56px; height: 56px; font-size: 26px; margin: 0; flex: none; color: var(--gh-accent2, #ff69b4);
   border-color: color-mix(in srgb, var(--gh-accent2, #ff69b4) 50%, transparent); background: color-mix(in srgb, var(--gh-accent2, #ff69b4) 12%, transparent); }
 .gh-card-osu .gh-card-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -351,7 +347,7 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   position: absolute; inset: 0; z-index: 2;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   text-align: center; padding: 20px;
-  background: radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, var(--gh-accent, #8a2be2) 18%, transparent), transparent 70%), #06040a;
+  background: #06040a;
   transition: opacity .3s ease, visibility .3s ease;
 }
 .gh-toy-load b { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--text-main, #fff); }
@@ -393,8 +389,8 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 #gamehub-app::before {                    /* 背景只留一层很淡的顶部光，不再铺网格 */
-  background-image: radial-gradient(80% 50% at 50% -10%, color-mix(in srgb, var(--primary, #8a2be2) 22%, transparent), transparent 70%);
-  background-size: auto; opacity: .5;
+  background-image: none;
+  opacity: .5;
 }
 #gamehub-app .gh-top { height: 56px; }
 

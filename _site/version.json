@@ -1,7 +1,35 @@
 {
-  "version": "27w53u",
+  "version": "27w53y",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53y",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "音乐与照片加一路 Cloudflare 源：站点 Worker 在 loopzlx.eu.cc 上提供 /music/ 与 /photos/ 反代（边缘缓存 + Range + CORS）；中国 IP 音乐优先走 Cloudflare 再 gh-proxy，非中国保持直连优先后补 Cloudflare；照片墙 Cloudflare 优先，其余镜像依次兜底",
+      "noteEn": "Add a Cloudflare source for music and photos: the site Worker on loopzlx.eu.cc now proxies /music/ and /photos/ (edge cache + Range + CORS); China IPs try Cloudflare first for audio (then gh-proxy), other regions keep direct-first and fall back to Cloudflare; the photo wall tries Cloudflare first with existing mirrors as fallbacks"
+    },
+    {
+      "version": "27w53x",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "网盘接口切到自定义域名 tgdrive.eu.cc（Cloudflare Worker 自定义域名，国内可直连，不再依赖 Render 中转）；资源库备用入口改指 Render 入口",
+      "noteEn": "Point the drive API at the custom domain tgdrive.eu.cc (Cloudflare Worker custom domain, reachable from mainland China without the Render hop); the in-page fallback entry now points at the Render relay"
+    },
+    {
+      "version": "27w53w",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "网盘页改用站点主题变量与本地字体，改成极简列表；文件按目录分组（可折叠，搜索时平铺），上传进度显示已传/总大小；新增离线提示卡（重试 + workers.dev 备用入口）与顶栏「已连接 · 退出」；资源库行加「需密码」标签",
+      "noteEn": "TG Drive page now uses site theme tokens and local fonts in a minimal list layout; files grouped by folder (collapsible, flat when searching), upload progress shows transferred/total size; added an offline card (retry + workers.dev fallback) and an 'Connected · sign out' header status; the resource row gets a password-required tag"
+    },
+    {
+      "version": "27w53v",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "资源库 UI 重做成极简列表（1px 线 + 明度差、无渐变/无阴影/8px 圆角）；新版本刷新条改成导航下方居中的悬浮小条，不再把导航顶下去；全站删除所有渐变色（主样式、各模块样式、工具页与 JS 动态样式里的 gradient 全部换成纯色）",
+      "noteEn": "Resources UI rebuilt as a minimal list (1px lines + value steps, no gradients/shadows, 8px radius); the update notice is now a small floating pill centered below the nav instead of pushing the nav down; all gradients removed site-wide (main styles, module styles, tool pages and JS-injected styles now use solid colors)"
+    },
     {
       "version": "27w53u",
       "line": "2.1",
@@ -148,13 +176,6 @@
       "date": "2026-12-31",
       "note": "歌单补全歌手（Eric Enyou / SØRIXEN / Kendrick Lamar），PHONK & DARK 前三首改成 Next to You → Fallen Down (Øneheart Remix) → nightexpress；贪吃蛇与 2048 的 HUD 跟棋盘同宽居中（宽屏下分数不再贴屏幕两端）；横屏矮屏时脑力/反应/扫雷改顶对齐，顶部内容不再被挤出屏幕；新增 npm run check:responsive 多分辨率体检",
       "noteEn": "Filled in the three missing artists, reordered the PHONK & DARK shelf to open with Next to You → Fallen Down (Øneheart Remix) → nightexpress, aligned the snake and 2048 HUD to the board width so scores stop hugging the screen edges on wide displays, switched brain/reflex/mines to top-aligned on short landscape viewports so their header no longer scrolls out of reach, and added npm run check:responsive for multi-resolution audits"
-    },
-    {
-      "version": "26w53t",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "修图标不可见：首页内联的关键 CSS 只是采集到的规则子集，切模式后才出现的 repeat/shuffle 和上一首按钮只剩 transparent 背景，图标整片空白；补高特异性兜底并写进 critical 生成器。顺序播放的箭头换成实心（原来 24px 描边缩到 10px 几乎看不见），单曲循环角标加重",
-      "noteEn": "Fix invisible icons: the inlined landing-page CSS is only the subset of rules collected at build time, so icons that appear later (repeat / shuffle, the previous-track button) were left with a transparent background and rendered blank. Added a high-specificity fallback and baked it into the critical-CSS generator; the in-order arrow is now solid instead of a 24px stroked glyph shrunk to 10px, and the repeat-one badge got weight"
     }
   ],
   "date": "2027-01-01",

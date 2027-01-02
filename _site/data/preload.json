@@ -1,5 +1,5 @@
 {
- "generated": "27w53u",
+ "generated": "27w53y",
  "modules": {
   "osu": {
    "files": [
@@ -29,7 +29,7 @@
     "js/osu/osu-ui.js",
     "js/vendor/jszip.min.js"
    ],
-   "bytes": 1217550
+   "bytes": 1215015
   },
   "gamehub": {
    "files": [
@@ -47,21 +47,21 @@
     "js/gamehub/games/game-snake.js",
     "js/gamehub/games/game-wasm.js"
    ],
-   "bytes": 219602
+   "bytes": 218772
   },
   "resources": {
    "files": [
     "css/resources.css",
     "html/resources/tg-drive.html"
    ],
-   "bytes": 29490
+   "bytes": 34886
   },
   "madeline": {
    "files": [
     "html/celeste/madeline.html",
     "html/celeste/madeline.js"
    ],
-   "bytes": 561026
+   "bytes": 560888
   },
   "tools": {
    "files": [
@@ -105,7 +105,7 @@
     "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 1289004
+   "bytes": 1288504
   },
   "glyph": {
    "files": [
@@ -147,7 +147,7 @@
     "img/photos/p28-960.webp",
     "img/photos/p28.webp"
    ],
-   "bytes": 2134295
+   "bytes": 2134211
   },
   "blog": {
    "files": [
@@ -168,7 +168,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 457001
+   "bytes": 456423
   },
   "wiki": {
    "files": [

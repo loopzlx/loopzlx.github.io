@@ -1,5 +1,5 @@
 {
- "generated": "27w53x",
+ "generated": "27w53y",
  "modules": {
   "osu": {
    "files": [
@@ -147,7 +147,7 @@
     "img/photos/p28-960.webp",
     "img/photos/p28.webp"
    ],
-   "bytes": 2134146
+   "bytes": 2134211
   },
   "blog": {
    "files": [
@@ -168,7 +168,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 456424
+   "bytes": 456423
   },
   "wiki": {
    "files": [

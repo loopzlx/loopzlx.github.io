@@ -129,7 +129,7 @@ html.theme-paper .gl button.act { color: #fff; }
 .gl td.mono{font-family:ui-monospace,Consolas,monospace}
 .gl .hint{color:var(--dim);font-size:12px}
 .gl .rating{font-size:15px}
-.gl .target{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 70%);box-shadow:0 0 0 2px rgba(255,255,255,.18);
+.gl .target{position:absolute;border-radius:50%;background:#2563eb;box-shadow:0 0 0 2px rgba(255,255,255,.18);
   cursor:crosshair;animation:tin .12s ease}
 @keyframes tin{from{transform:scale(.4);opacity:.2}to{transform:scale(1);opacity:1}}
 .gl .miss{position:absolute;width:26px;height:26px;border:2px solid #ef4444;border-radius:50%;pointer-events:none;animation:mf .3s ease forwards}

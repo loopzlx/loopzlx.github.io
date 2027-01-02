@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53x",
+    "version": "27w53y",
     "line": "2.1",
     "date": "2027-01-02",
-    "note": "网盘接口切到自定义域名 tgdrive.eu.cc（Cloudflare Worker 自定义域名，国内可直连，不再依赖 Render 中转）；资源库备用入口改指 Render 入口",
-    "noteEn": "Point the drive API at the custom domain tgdrive.eu.cc (Cloudflare Worker custom domain, reachable from mainland China without the Render hop); the in-page fallback entry now points at the Render relay"
+    "note": "音乐与照片加一路 Cloudflare 源：站点 Worker 在 loopzlx.eu.cc 上提供 /music/ 与 /photos/ 反代（边缘缓存 + Range + CORS）；中国 IP 音乐优先走 Cloudflare 再 gh-proxy，非中国保持直连优先后补 Cloudflare；照片墙 Cloudflare 优先，其余镜像依次兜底",
+    "noteEn": "Add a Cloudflare source for music and photos: the site Worker on loopzlx.eu.cc now proxies /music/ and /photos/ (edge cache + Range + CORS); China IPs try Cloudflare first for audio (then gh-proxy), other regions keep direct-first and fall back to Cloudflare; the photo wall tries Cloudflare first with existing mirrors as fallbacks"
   }
 }

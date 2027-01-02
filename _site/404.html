@@ -157,12 +157,13 @@ button[aria-pressed=true]{font-weight:700}
 
   /* 彩蛋音源：音乐仓库 loopzlx-music 的 audio/ 目录（站点源码里不再留任何音频文件）。
      多源与中国线路判定照搬 js/app/ui/audio-player.js：
-       非中国 IP → Pages 直连 → raw.githubusercontent → jsDelivr → gh-proxy；
-       中国 IP   → gh-proxy 优先，其余依次兜底。任一源失败自动切下一个。 */
+       非中国 IP → Pages 直连 → raw.githubusercontent → jsDelivr → Cloudflare（loopzlx.eu.cc）→ gh-proxy；
+       中国 IP   → Cloudflare 优先，其次 gh-proxy，其余依次兜底。任一源失败自动切下一个。 */
   var TRACK    = 'never-gonna-give-you-up.mp3';
   var M_DIRECT = 'https://loopzlx.github.io/loopzlx-music/audio/' + TRACK;
   var M_RAW    = 'https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/audio/' + TRACK;
   var M_JSD    = 'https://cdn.jsdelivr.net/gh/loopzlx/loopzlx-music@main/audio/' + TRACK;
+  var M_CF     = 'https://loopzlx.eu.cc/music/' + TRACK;
   var M_PROXY  = 'https://gh-proxy.com/' + M_RAW;
   var GEO_KEY  = 'lzx.cnip';
   var cnFirst  = false, geoKnown = false;
@@ -176,7 +177,7 @@ button[aria-pressed=true]{font-weight:700}
     } catch (e) {}
   }
   function musicChain() {
-    return cnFirst ? [M_PROXY, M_DIRECT, M_RAW, M_JSD] : [M_DIRECT, M_RAW, M_JSD, M_PROXY];
+    return cnFirst ? [M_CF, M_PROXY, M_DIRECT, M_RAW, M_JSD] : [M_DIRECT, M_RAW, M_JSD, M_CF, M_PROXY];
   }
   function detectGeoCN() {
     if (geoKnown || !window.fetch) return;

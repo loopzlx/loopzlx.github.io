@@ -57,17 +57,20 @@
     function titleOf(p) { return isZh() ? p.zh : p.en; }
 
     /* ---------- 图源：镜像优先，超时/失败逐级回退 ----------
-       ① gh-proxy 镜像（国内快） ② GitHub raw ③ 站内本地副本（最后兜底，GitHub 挂了也能看）
+       ① Cloudflare 反代（loopzlx.eu.cc/photos，边缘缓存、国内可直连） ② gh-proxy 镜像 ③ GitHub raw ④ 站内本地副本（最后兜底，GitHub 挂了也能看）
        用 fetch 拿，好处是「只等响应头」：HEADERS 超时（1.6s）就换源，而一旦开始下数据就不再掐，
        避免大图（400KB+）因为下得慢被判成超时；拿到后转 blob，同一张图的多个副本共用一份，不重复下载 */
     var HOSTS = [
+        'https://loopzlx.eu.cc/photos/',
         'https://gh-proxy.com/https://raw.githubusercontent.com/loopzlx/photos/main/photos/',
         'https://raw.githubusercontent.com/loopzlx/photos/main/photos/',
         '../../img/photos/'
     ];
+    var LOCAL_HOST = HOSTS.length - 1;            /* 站内本地副本：永远最后兜底 */
     var HEAD_TIMEOUT = 1300, BODY_TIMEOUT = 20000;
     var MAX_FETCH = 6;                            /* 同时只放 6 个头请求：图多时一起挤，镜像反而排队超时 */
-    var hostDead = [false, false, false], mirrorMiss = 0;
+    var hostDead = HOSTS.map(function () { return false; });
+    var mirrorMiss = 0;
     var photoUrl = {};                            /* name+variant -> Promise<可用地址>，一次就够 */
     var running = 0, waiters = [];
 
@@ -108,11 +111,11 @@
             return grab(HOSTS[h] + fileOf(p, variant), HEAD_TIMEOUT, BODY_TIMEOUT);
         }).then(function (b) {
             release();
-            if (h === 0) mirrorMiss = 0;
+            if (h === 1) mirrorMiss = 0;
             return URL.createObjectURL(b);
         }, function (e) {
             release();
-            if (h === 0 && ++mirrorMiss >= 4) hostDead[0] = true;
+            if (h === 1 && ++mirrorMiss >= 4) hostDead[1] = true;
             throw e;
         });
     }
@@ -122,16 +125,16 @@
         if (photoUrl[key]) return photoUrl[key];
         var chain = null;
         if (!window.fetch || !window.URL || !URL.createObjectURL) {
-            photoUrl[key] = Promise.resolve(HOSTS[2] + fileOf(p, variant));
+            photoUrl[key] = Promise.resolve(HOSTS[LOCAL_HOST] + fileOf(p, variant));
             return photoUrl[key];
         }
         /* 判死是「用到那一刻」才判：排在队列里等着的图，轮到它时镜像已经被判死就跳过，不再白等一轮 */
-        [0, 1, 2].forEach(function (h) {
+        HOSTS.forEach(function (_, h) {
             var go = function () { return grabFrom(p, h, variant); };
             chain = chain ? chain.catch(go) : go();
         });
-        /* 三条路都断：退回站内直连（浏览器原生加载，最后一道） */
-        photoUrl[key] = chain.catch(function () { return HOSTS[2] + fileOf(p, variant); });
+        /* 所有路都断：退回站内直连（浏览器原生加载，最后一道） */
+        photoUrl[key] = chain.catch(function () { return HOSTS[LOCAL_HOST] + fileOf(p, variant); });
         return photoUrl[key];
     }
 

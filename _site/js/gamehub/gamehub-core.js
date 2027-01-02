@@ -215,7 +215,7 @@
         'madeline': {
             name: 'MADELINE · 原版机制',
             nameEn: 'MADELINE · ORIGINAL MECHANICS',
-            url: './html/celeste/madeline.html?v=27w53u',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
+            url: './html/celeste/madeline.html?v=27w53y',   /* 占位：build.mjs 统一换成当前版本，免得改了页面用户还吃旧缓存 */
             local: true,             /* 本地页面：不挂 B 站版权条，也不要那个「解锁」按钮 */
             detail: './html/projects/project-celeste.html',  /* 玩具栏上的「详情 ↗」：打通 GameHub 与作品页 */
             engine: './html/celeste/madeline.js?v=362e7e23bd'   /* 占位：build.mjs 换成引擎内容哈希，预取才不重复下载 */

@@ -1,7 +1,7 @@
 """QUIET CHANNEL（站内彩蛋）：六环全部可走通，终局解锁隐藏页；不污染首屏与导航。
 
-彩蛋音源已改到音乐仓库 loopzlx-music，这里把四个源全部本地打桩成一段静音 wav：
-既不让 CI 真去下 8.5MB 的曲子，也能校验「中国 IP 走 gh-proxy、否则直连」这条线路规则。
+彩蛋音源已改到音乐仓库 loopzlx-music，这里把全部源（含 Cloudflare 反代 loopzlx.eu.cc/music）本地打桩成一段静音 wav：
+既不让 CI 真去下 8.5MB 的曲子，也能校验「中国 IP 走 Cloudflare、否则直连」这条线路规则。
 """
 import os, re, struct
 from playwright.async_api import async_playwright
@@ -17,8 +17,8 @@ def wav_bytes(seconds=8.0, rate=8000):
             struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16) +
             b"data" + struct.pack("<I", len(data)) + data)
 
-# 命中音乐仓库四个源（Pages 直连 / raw / jsDelivr / gh-proxy）
-MUSIC_RE = re.compile(r"loopzlx-music")
+# 命中音乐仓库全部源（Cloudflare 反代 / Pages 直连 / raw / jsDelivr / gh-proxy）
+MUSIC_RE = re.compile(r"loopzlx-music|loopzlx\.eu\.cc/music")
 GEO_RE = re.compile(r"api\.country\.is|get\.geojs\.io")
 def music_stub(body):
     return lambda r: r.fulfill(status=200, body=body, headers={"content-type": "audio/wav",
@@ -115,11 +115,11 @@ async def main():
         await pg2.evaluate("localStorage.setItem('lzx.qch','2')")
         await pg2.goto(B + "/ch/107"); await pg2.wait_for_timeout(300)
         await pg2.click("#qch-open"); await pg2.wait_for_timeout(1900)
-        ok(await pg2.evaluate("document.getElementById('qch-audio').getAttribute('data-fb') === '1'"), "四个源全挂退回合成音")
+        ok(await pg2.evaluate("document.getElementById('qch-audio').getAttribute('data-fb') === '1'"), "全部源挂掉退回合成音")
         ok(await pg2.evaluate("document.getElementById('qch-audio').paused"), "回退后不再尝试下载")
         await c2.close()
 
-        # 中国 IP：四个源里 gh-proxy 必须排第一（与音乐条同一套判定）
+        # 中国 IP：Cloudflare 反代必须排第一（与音乐条同一套判定）
         c3 = await b.new_context(viewport={"width": 1200, "height": 850}, service_workers="block")
         await c3.route("**/ch/107", lambda r: r.fulfill(status=404, body=html404,
                                                         headers={"content-type": "text/html; charset=utf-8"}))
@@ -132,8 +132,8 @@ async def main():
         await pg3.goto(B + "/ch/107"); await pg3.wait_for_timeout(300)
         await pg3.click("#qch-open"); await pg3.wait_for_timeout(1600)
         src3 = await pg3.evaluate("document.getElementById('qch-audio').src")
-        ok(src3.startswith("https://gh-proxy.com/http"), "中国 IP 第一源是 gh-proxy 镜像")
-        ok("loopzlx-music" in src3, "镜像指向同一首曲子")
+        ok(src3.startswith("https://loopzlx.eu.cc/music/"), "中国 IP 第一源是 Cloudflare 反代")
+        ok("never-gonna-give-you-up.mp3" in src3, "镜像指向同一首曲子")
         ok(await pg3.evaluate("sessionStorage.getItem('lzx.cnip') === '1'"), "线路判定结果进了会话缓存")
         await c3.close()
 

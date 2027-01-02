@@ -843,8 +843,8 @@ window.CyberAudioPlayer = (function () {
                 });
             }
 
-            /* 音源失效处理：非中国 IP 主源（GitHub Pages）→ raw.githubusercontent → jsDelivr → gh-proxy → alt；
-               中国 IP 改为 gh-proxy 优先，其余镜像依次兜底。任一源失败自动切下一个镜像；
+            /* 音源失效处理：非中国 IP 主源（GitHub Pages）→ raw.githubusercontent → jsDelivr → Cloudflare（loopzlx.eu.cc）→ gh-proxy → alt；
+               中国 IP 改为 Cloudflare 优先，其次 gh-proxy，其余镜像依次兜底。任一源失败自动切下一个镜像；
                全部失败才标记「失效」并（在用户想播放时）自动顺延下一首。
                GitHub Pages 偶尔 503，多镜像兜底避免单曲/整张歌单单点失效。attempt 编号用来忽略过期回调。 */
             let shuffleOn = false;
@@ -857,6 +857,7 @@ window.CyberAudioPlayer = (function () {
             const deadTracks = new Set();
             const MUSIC_RAW = 'https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/audio/';
             const MUSIC_JSD = 'https://cdn.jsdelivr.net/gh/loopzlx/loopzlx-music@main/audio/';
+            const MUSIC_CF = 'https://loopzlx.eu.cc/music/';
             const MUSIC_PROXY = 'https://gh-proxy.com/' + MUSIC_RAW;
             const mirrorSrc = (u, base) => {
                 if (typeof u !== 'string') return null;
@@ -926,12 +927,13 @@ window.CyberAudioPlayer = (function () {
                 const direct = track && track.src;
                 const raw = mirrorSrc(direct, MUSIC_RAW);
                 const jsd = mirrorSrc(direct, MUSIC_JSD);
+                const cf = mirrorSrc(direct, MUSIC_CF);
                 const proxy = mirrorSrc(direct, MUSIC_PROXY);
                 const alt = track && track.alt;
                 if (cnMirrorFirst) {
-                    add(proxy); add(direct); add(raw); add(jsd); add(alt);
+                    add(cf); add(proxy); add(direct); add(raw); add(jsd); add(alt);
                 } else {
-                    add(direct); add(raw); add(jsd); add(proxy); add(alt);
+                    add(direct); add(raw); add(jsd); add(cf); add(proxy); add(alt);
                 }
                 return out;
             }

@@ -74,7 +74,7 @@ html, body {
   content: "";
   position: fixed; left: 0; right: 0; top: 0;
   height: calc(60px + env(safe-area-inset-top, 0px));
-  background: linear-gradient(to bottom, rgba(20, 20, 20, .97), rgba(20, 20, 20, .62) 42%, rgba(20, 20, 20, 0));
+  background: rgba(20, 20, 20, .85);
   pointer-events: none; z-index: 5;
 }
 
@@ -82,7 +82,7 @@ html, body {
 .hud::before {
   content: "";
   position: fixed; left: 0; right: 0; bottom: 0; height: 148px;
-  background: linear-gradient(to top, rgba(10, 10, 10, .94), rgba(10, 10, 10, .62) 32%, rgba(10, 10, 10, 0));
+  background: rgba(10, 10, 10, .85);
   pointer-events: none; z-index: -1;
 }
 .hud {

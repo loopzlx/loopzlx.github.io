@@ -198,7 +198,7 @@ body.lefty #acts .tbtn[data-k="demo"]{right:auto;left:calc(112px * var(--tsize))
 /* ---------- 载入面板 ---------- */
 #loader{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  padding:20px;background:radial-gradient(120% 90% at 50% 0%,#131316 0%,#0b0b0c 70%);
+  padding:20px;background:#0b0b0c;
   z-index:5;overflow:auto;
 }
 #loader.hide{display:none}
@@ -245,7 +245,7 @@ body.widget-mode #stage{cursor:grab}
 .btn.primary{background:var(--primary,var(--txt))!important;border-color:var(--primary,var(--txt))!important;color:var(--bg)!important}
 .btn.primary:hover{filter:brightness(.94);background:var(--primary,var(--txt))!important;border-color:var(--primary,var(--txt))!important}
 /* 载入面板原来是一块写死的深色渐变，浅色主题下整页发黑 */
-#loader{background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--bg) 72%,var(--txt)) 0%,var(--bg) 70%)!important}
+#loader{background:var(--bg)!important}
 .kslot:hover{border-color:var(--line2)!important}
 .srow input[type=range]{accent-color:var(--primary,var(--txt))!important}
 #settings .stabs button.on{border-bottom-color:var(--primary,var(--txt))!important;color:var(--txt)!important}

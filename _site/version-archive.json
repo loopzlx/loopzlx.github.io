@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53t",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "修图标不可见：首页内联的关键 CSS 只是采集到的规则子集，切模式后才出现的 repeat/shuffle 和上一首按钮只剩 transparent 背景，图标整片空白；补高特异性兜底并写进 critical 生成器。顺序播放的箭头换成实心（原来 24px 描边缩到 10px 几乎看不见），单曲循环角标加重",
+      "noteEn": "Fix invisible icons: the inlined landing-page CSS is only the subset of rules collected at build time, so icons that appear later (repeat / shuffle, the previous-track button) were left with a transparent background and rendered blank. Added a high-specificity fallback and baked it into the critical-CSS generator; the in-order arrow is now solid instead of a 24px stroked glyph shrunk to 10px, and the repeat-one badge got weight"
+    },
+    {
       "version": "27w53t",
       "line": "8.2",
       "date": "2027-01-01",
