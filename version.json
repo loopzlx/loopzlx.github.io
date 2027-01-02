@@ -1,7 +1,14 @@
 {
-  "version": "27w53y",
+  "version": "27w53z",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "27w53z",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "照片墙按视口与图片比例自适应列数/列宽/间距，消除部分分辨率下重复补图和全宽巨图",
+      "noteEn": "Photo wall now adapts columns, width and gaps to viewport and image ratios, removing duplicate fillers and oversized tiles"
+    },
     {
       "version": "27w53y",
       "line": "2.1",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "作品页改成站内内嵌打开：More 菜单的 All Projects、终端 /projects、首页作品卡都在当前窗口里展开（同源 iframe，重复顶栏自动隐藏），右下角留「New tab ↗」给想新开标签的；贪吃蛇棋盘按 dvh 计算并给工具栏抬高层级，手机地址栏伸缩时棋盘不再被裁，暂停 / 重开 / PLAY AGAIN 都点得动；WASM 街机删掉自带 PvZ 预设和全部渐变装饰，只剩贴 URL 与拖 zip 两件事；Blog 手机顶栏压回单行、后台入口收起，新增常驻悬浮回顶，文章首屏间距收紧",
       "noteEn": "Projects now open in-page: the More menu entry, the terminal /projects command and the home card all mount a same-origin iframe overlay whose own top bar hides itself, with a New tab shortcut kept in the corner. The snake board sizes off dvh and the toolbar got its own stacking layer, so the board is no longer clipped when mobile browser chrome resizes and pause / restart / PLAY AGAIN all respond. The WASM loader drops the bundled PvZ preset and every gradient decoration, leaving just URL and zip. On phones the blog header fits one row again, a persistent back-to-top button appears while reading, and the article header is tightened"
-    },
-    {
-      "version": "26w53u",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "歌单补全歌手（Eric Enyou / SØRIXEN / Kendrick Lamar），PHONK & DARK 前三首改成 Next to You → Fallen Down (Øneheart Remix) → nightexpress；贪吃蛇与 2048 的 HUD 跟棋盘同宽居中（宽屏下分数不再贴屏幕两端）；横屏矮屏时脑力/反应/扫雷改顶对齐，顶部内容不再被挤出屏幕；新增 npm run check:responsive 多分辨率体检",
-      "noteEn": "Filled in the three missing artists, reordered the PHONK & DARK shelf to open with Next to You → Fallen Down (Øneheart Remix) → nightexpress, aligned the snake and 2048 HUD to the board width so scores stop hugging the screen edges on wide displays, switched brain/reflex/mines to top-aligned on short landscape viewports so their header no longer scrolls out of reach, and added npm run check:responsive for multi-resolution audits"
     }
   ],
   "date": "2027-01-01",

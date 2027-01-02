@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v27w53y — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v27w53z — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/site-nav.js、js/app/ui/audio-player.js、js/app/main-repos.js、js/app/main.js、js/app/ui/gallery.js */
 /* ==== js/app/ui/site-nav.js ==== */
 /*

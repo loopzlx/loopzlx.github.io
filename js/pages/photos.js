@@ -320,22 +320,55 @@
         return h;
     }
 
+    /* ---------- 自适应布局参数 ----------
+       按「视口宽高 + 当前照片的总高宽比」算列数 / 列宽 / 间距：
+       让「一列铺满的高度」≈ 一个纵向循环周期，这样 10 张图正好填满一屏，
+       不必为了凑高度把同一张图重复塞进别的列（旧做法在竖屏/大屏上会看到同一张图出现好几次）。 */
+    function layoutSpec(vw, vh, items) {
+        var S = 0;
+        items.forEach(function (p) { S += p.rh / p.rw; });
+        if (!S) S = 1;
+        var r = vw <= 720 ? 0.10 : 0.18;                 /* 间距占列宽的比例 */
+        function dimsFor(nn) {
+            var w = vw / (nn + (nn - 1) * r);
+            var maxW = Math.min(vw <= 720 ? 260 : 520, vw * 0.56);   /* 分类照片少时也别拉成全屏巨图 */
+            var minCols = Math.max(2, Math.ceil(vw / maxW));
+            if (nn < minCols) nn = minCols;
+            w = vw / (nn + (nn - 1) * r);
+            if (w < 96) {                                 /* 超窄屏兜底：列宽不小于 96，列数多放一列 */
+                w = 96;
+                nn = Math.max(minCols, Math.ceil((vw + 96 * r) / (96 * (1 + r)) - 0.02));
+            }
+            var gapL = Math.max(8, Math.round(w * r));
+            var wf = Math.floor((vw - (nn - 1) * gapL) / nn);
+            if (wf < 40) wf = 40;
+            return { n: nn, w: wf, gap: gapL };
+        }
+        var n = Math.max(1, Math.min(8, Math.round(Math.sqrt(vw * S / ((1 + r) * vh)))));
+        var d = dimsFor(n);
+        /* 若均摊后「一列」明显不足一屏高（纵向循环会在屏幕内重复同一张图），少一列换大图再算 */
+        while (d.n > 1) {
+            var avg = d.w * S / d.n + d.gap * Math.max(0, (items.length / d.n) - 1);
+            if (avg >= vh * 0.96) break;
+            var next = dimsFor(d.n - 1);
+            if (next.n >= d.n) break;                    /* 已到列数下限，别死循环 */
+            d = next;
+        }
+        return d;
+    }
+
     /* ---------- 布局 ---------- */
     function build() {
         var vw = window.innerWidth, vh = window.innerHeight;
         var narrow = vw <= 720;
         vwNow = vw; narrowNow = narrow; snapFrom = null;
-        /* 手机上两列刚好铺满整宽（Wt = 屏宽），横向循环的接缝正好落在屏幕外 */
-        /* 手机 3 列：一屏能看 6~9 张，密度接近相册；两列时一张图就占半个屏幕，墙的感觉出不来 */
-        var nCols = 3;
-        gap = narrow ? 12 : 0;
-        colW = narrow ? Math.floor((vw - gap * (nCols - 1)) / nCols) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
-        if (!narrow) gap = Math.round(colW * 0.19);
-        /* 列数取「刚好铺满并溢出一点」，让照片在左右两边咬边，墙才像没边 */
-        colsN = narrow ? nCols : Math.max(3, Math.ceil((vw + gap) / (colW + gap)));
+        if (!VIEW.length) VIEW = PHOTOS.slice();
+        var spec = layoutSpec(vw, vh, VIEW);
+        colsN = spec.n; colW = spec.w; gap = spec.gap;
         step = colW + gap;
-        /* 周期必须带上末尾那道 gap：否则副本首尾相接时，最后一列与下一份第一列之间会贴死（0 间隙） */
-        Wt = colsN * step;
+        /* 周期必须带上末尾那道 gap：否则副本首尾相接时，最后一列与下一份第一列之间会贴死（0 间隙）；
+           单列时独占一列、不横排，横向循环周期就是这一列的宽度 */
+        Wt = colsN === 1 ? colW : colsN * step;
 
         stage.style.setProperty('--col', colW + 'px');
         stage.style.setProperty('--gap', gap + 'px');
@@ -345,16 +378,15 @@
         /* 先把照片分到最矮的那一列（瀑布流） */
         var buckets = [], heights = [];
         for (var c = 0; c < colsN; c++) { buckets.push([]); heights.push(0); }
-        if (!VIEW.length) VIEW = PHOTOS.slice();
         VIEW.forEach(function (p) {
             var k = heights.indexOf(Math.min.apply(null, heights));
             buckets[k].push(p);
             heights[k] += colW * p.rh / p.rw + gap;
         });
 
-        /* 每列补到「高于一屏」，否则无限循环时同一张图会在同一列里上下重复出现
-           （同一列内绝不重复，宁可跨列重复；照片越多这步越不起作用） */
-        var target = vh + 200, guard = 0, cursor = 0;
+        /* 每列补到「一个纵向周期 ≥ 一屏高」，否则无限循环时同一张图会在同一列里上下重复出现。
+           列宽已按屏高算过，常态下不用补；分类筛选后照片很少时才会补齐（尽量跨列，别同列重复）。 */
+        var target = Math.max(0, vh - gap), guard = 0, cursor = 0;
         while (guard++ < 400) {
             var low = 0;
             for (var q = 1; q < colsN; q++) if (heights[q] < heights[low]) low = q;
@@ -391,8 +423,8 @@
             });
         }, 6000);
 
-        /* 初始：左右两侧各露出一半余量（照片咬边），纵向从顶开始 */
-        m = (Wt - vw) / 2;
+        /* 初始：从第一列左边缘开始对齐，纵向从顶开始；列宽按屏宽反算，左右不会被裁一半 */
+        m = 0;
         sy = 0;
         apply();
         relayout();
@@ -493,10 +525,10 @@
     }
 
     /* ---------- 帧循环：惯性 + 手机端横向吸附 + 「动起来就放大一点」 ---------- */
-    /* 吸附目标：离当前位置最近的「列边界 + 居中相位」（phase 让两侧出血等宽） */
+    /* 吸附目标：离当前位置最近的列边界（整列对齐屏幕左缘） */
     function snapTargetX() {
-        var phase = (Wt - vwNow) / 2;
-        return Math.round((m - phase) / step) * step + phase;
+        var periodX = colsN === 1 ? Wt : step;
+        return Math.round(m / periodX) * periodX;
     }
     function loop() {
         var active = false;
@@ -635,7 +667,7 @@
         reset();
     });
     function reset() {
-        m = Math.max(0, (Wt - window.innerWidth) / 2);
+        m = 0;
         sy = 0;
         vx = vy = 0;
         kick();
@@ -647,13 +679,13 @@
         if (vv && Math.abs(vv.scale - 1) > 0.02) return;
         if (rzTimer) clearTimeout(rzTimer);
         rzTimer = setTimeout(function () {
-            var vw = window.innerWidth;
+            var vw = window.innerWidth, vh = window.innerHeight;
             if (vv && Math.abs(vv.scale - 1) > 0.02) return;
-            /* 只是高度变化（手机地址栏收起）或宽度没跨档：只重排，不重建 */
-            var narrow = vw <= 720;
-            var nCol = narrow ? Math.round((vw - 14) / 2) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
-            lastVW = vw; lastVH = window.innerHeight;
-            if (nCol === colW && (narrow ? 2 : colsN) === colsN) { relayout(); return; }
+            var spec = layoutSpec(vw, vh, VIEW.length ? VIEW : PHOTOS);
+            /* 宽高变化后列数/列宽/间距没变：只重排副本位移；变了就按新视口重建 */
+            var changed = spec.n !== colsN || spec.w !== colW || spec.gap !== gap;
+            lastVW = vw; lastVH = vh;
+            if (!changed) { relayout(); return; }
             var keepM = m, keepSy = sy;
             build();
             m = keepM; sy = keepSy; apply();
