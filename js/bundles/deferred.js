@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v28w01e — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v28w01f — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/achievements.js、js/app/rum.js、js/app/oauth.js、js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js、js/app/qch.js、js/app/ui/cmdk.js */
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -3127,6 +3127,66 @@
         }
         body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">' + L('GITHUB 账号', 'GITHUB ACCOUNT') + '</div><div id="co-acc" class="lzx-co-note">' + L('读取中…', 'Loading…') + '</div></div>';
         var acc = body.querySelector('#co-acc');
+        /* 评论头像：存在本机，随评论 / 留言板显示（控制台「账号」分区） */
+        (function avatarPane() {
+            var KEY = 'lzx.blog.guest';
+            function getG() {
+                try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.name) return o; } catch (e) {}
+                return { name: 'guest-' + Math.random().toString(36).slice(2, 8), badge: '', avatar: '' };
+            }
+            function putG(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} }
+            function resize(file, cb) {
+                var fr = new FileReader();
+                fr.onerror = function () { cb(''); };
+                fr.onload = function () {
+                    var img = new Image();
+                    img.onerror = function () { cb(''); };
+                    img.onload = function () {
+                        try {
+                            var size = 96, c = document.createElement('canvas');
+                            c.width = c.height = size;
+                            var ctx = c.getContext('2d');
+                            var s = Math.min(img.width, img.height);
+                            ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+                            var out = c.toDataURL('image/webp', 0.8);
+                            if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', 0.8);
+                            if (out.length > 60000) out = c.toDataURL('image/jpeg', 0.6);
+                            cb(out.length <= 60000 ? out : '');
+                        } catch (e) { cb(''); }
+                    };
+                    img.src = fr.result;
+                };
+                fr.readAsDataURL(file);
+            }
+            var pane = el('div', 'lzx-co');
+            pane.innerHTML = '<div class="lzx-co-t">' + L('评论头像', 'COMMENT AVATAR') + '</div>' +
+                '<div class="lzx-co-av"><span class="lzx-co-avprev" id="co-av-prev"></span>' +
+                '<div class="lzx-co-btns"><button type="button" id="co-av-pick">' + L('选择图片', 'Choose image') + '</button>' +
+                '<button type="button" id="co-av-reset">' + L('恢复默认', 'Reset') + '</button></div></div>' +
+                '<div class="lzx-co-note">' + L('自动裁成 96×96，存在这台设备，会随你的评论和留言板一起显示。', 'Cropped to 96×96, kept on this device, and shown with your comments and guestbook posts.') + '</div>';
+            var g = getG();
+            var prev = pane.querySelector('#co-av-prev');
+            var file = document.createElement('input');
+            file.type = 'file'; file.accept = 'image/*'; file.hidden = true; file.id = 'co-av-file';
+            function paintAv() {
+                prev.innerHTML = '';
+                if (g.avatar) {
+                    var im = document.createElement('img'); im.alt = ''; im.src = g.avatar; prev.appendChild(im);
+                } else {
+                    var ch = document.createElement('span'); ch.className = 'lzx-co-avch';
+                    ch.textContent = String(g.name || '?').trim().charAt(0).toUpperCase() || '?'; prev.appendChild(ch);
+                }
+            }
+            paintAv();
+            pane.appendChild(file);
+            pane.querySelector('#co-av-pick').onclick = function () { file.click(); };
+            pane.querySelector('#co-av-reset').onclick = function () { g.avatar = ''; putG(g); paintAv(); };
+            file.onchange = function () {
+                var f = file.files && file.files[0]; if (!f) return;
+                resize(f, function (url) { if (!url) return; g.avatar = url; putG(g); paintAv(); });
+            };
+            body.querySelector('.lzx-tool-pane').appendChild(pane);
+        })();
         if (!window.LZXOAuth) { acc.textContent = L('登录模块未加载', 'Sign-in module not loaded'); return; }
         /* 登录凭据存在浏览器里，勾上就只写 sessionStorage：关掉标签页即失效，公用电脑更安全 */
         function sessionOnlyRow() {

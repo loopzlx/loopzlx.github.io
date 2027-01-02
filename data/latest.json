@@ -1,7 +1,14 @@
 {
-  "version": "28w01e",
+  "version": "28w01f",
   "line": "2.1",
   "items": [
+    {
+      "version": "28w01f",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "控制台新增评论头像设置（账号分区），评论区只保留头像显示与入口；后台界面简化美化（分段式验证、D1 评论搜索与头像）；Telegram 验证码 5 分钟后自动清理、用过即删",
+      "noteEn": "Comment avatar settings moved into the console Account tab (comment area keeps only the avatar display and a link); admin UI simplified and refreshed (segmented sign-in, D1 comment search and avatars); Telegram one-time codes auto-purge after 5 minutes and are deleted once used"
+    },
     {
       "version": "28w01e",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-02",
       "note": "评论卡片排版修复：补访客首字母头像，恢复头像+正文两列网格，表情与操作按钮不再竖排换行",
       "noteEn": "Fix comment card layout: add a guest initial avatar so the avatar + body two-column grid works again; reactions and actions no longer stack vertically"
-    },
-    {
-      "version": "28w01c",
-      "line": "2.1",
-      "date": "2027-01-02",
-      "note": "修复评论发了不显示：Service Worker 不再缓存 /api/ 接口并清理旧缓存，发评论后立即显示；保留 GitHub Issues 评论方案，可通过 blog/data/config.json 的 comments.provider 切换",
-      "noteEn": "Fix comments not appearing after posting: the service worker no longer caches /api/ endpoints and purges stale entries; new comments show immediately. Keep the GitHub Issues comment backend selectable via comments.provider in blog/data/config.json"
     }
   ]
 }

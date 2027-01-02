@@ -1863,6 +1863,13 @@ html.theme-paper #live-clock { color: #0a0a0a !important; opacity: 1; }
 .lzx-co-btns button:disabled { opacity: .45; cursor: default; }
 .lzx-co-only { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--text-muted); cursor: pointer; }
 .lzx-co-only input { margin-top: 2px; accent-color: var(--primary); }
+.lzx-co-av { display: flex; align-items: center; gap: 12px; margin: 8px 0 4px; }
+.lzx-co-avprev { flex: none; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  border: 1px solid var(--glass-border); background: var(--glass-bg); }
+.lzx-co-avprev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lzx-co-avch { font: 700 17px/1 'Share Tech Mono', monospace; color: var(--text-main); }
+.lzx-co-av .lzx-co-btns { margin: 0; }
+html.theme-paper .lzx-co-avprev { border-radius: 0; }
 .lzx-co-me { display: flex; align-items: center; gap: 10px; }
 .lzx-co-me img { border-radius: 50%; }
 html.theme-paper :is(.lzx-co-theme, .lzx-co-seg, .lzx-co-tg, .lzx-co-btns button) { border-radius: 0; border-color: #0a0a0a; }
@@ -2343,6 +2350,17 @@ html.theme-paper #transmission .console-run { background: #fff; color: #e10600; 
   color: var(--text-muted); margin-bottom: 6px;
 }
 .log-block-head em { font-style: normal; text-transform: none; letter-spacing: 0; opacity: .72; }
+
+.log-av { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.log-av-prev { flex: none; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--bg-base) 60%, transparent); }
+.log-av-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.log-av-ch { font: 700 14px/1 'Share Tech Mono', ui-monospace, monospace; color: var(--text-main); }
+.log-av-btn { appearance: none; border: 1px solid var(--glass-border); background: transparent; color: var(--text-main);
+  font: inherit; font-size: 10px; letter-spacing: .08em; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+.log-av-btn:hover, .log-av-btn:focus-visible { border-color: var(--primary); color: var(--primary-ink, var(--primary)); outline: none; }
+.log-av-file { display: none; }
+.log-av-tip { flex: 1 1 100%; font-style: normal; font-size: 9px; color: var(--text-muted); opacity: .8; }
 
 .cmd-grid {
   display: grid;

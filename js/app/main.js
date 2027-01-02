@@ -1056,6 +1056,82 @@
             P.playIndex(i);
             addLog('Playing: ' + list[i]);
         },
+        '/avatar': (arg) => {
+            const a = String(arg || '').trim(), low = a.toLowerCase();
+            const KEY = 'lzx.blog.guest';
+            const guest = () => {
+                try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.name) return o; } catch (e) {}
+                return { name: 'guest-' + Math.random().toString(36).slice(2, 8), badge: '', avatar: '' };
+            };
+            const save = (g) => { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} };
+            const resize = (file, cb) => {
+                const fr = new FileReader();
+                fr.onerror = () => cb('');
+                fr.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => cb('');
+                    img.onload = () => {
+                        try {
+                            const size = 96, c = document.createElement('canvas');
+                            c.width = c.height = size;
+                            const ctx = c.getContext('2d');
+                            const s = Math.min(img.width, img.height);
+                            ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+                            let out = c.toDataURL('image/webp', 0.8);
+                            if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', 0.8);
+                            if (out.length > 60000) out = c.toDataURL('image/jpeg', 0.6);
+                            cb(out.length <= 60000 ? out : '');
+                        } catch (e) { cb(''); }
+                    };
+                    img.src = fr.result;
+                };
+                fr.readAsDataURL(file);
+            };
+            const g = guest();
+            if (low === 'reset' || low === 'clear' || low === 'off') { g.avatar = ''; save(g); addLog('Avatar: reset to default'); return; }
+            if (/^https:\/\/\S+$/i.test(a)) { g.avatar = a.slice(0, 300); save(g); addLog('Avatar: updated from URL'); return; }
+            if (a && low !== 'set') { addLog(TL('用法：/avatar、/avatar reset、/avatar <https 图片链接>', 'Usage: /avatar, /avatar reset, /avatar <https image url>')); return; }
+
+            const wrap = document.createElement('div');
+            wrap.className = 'log-av';
+            const prev = document.createElement('span');
+            prev.className = 'log-av-prev';
+            const file = document.createElement('input');
+            file.type = 'file'; file.accept = 'image/*'; file.className = 'log-av-file';
+            const pick = document.createElement('button');
+            pick.type = 'button'; pick.className = 'log-av-btn'; pick.textContent = TL('选择图片', 'Choose image');
+            const reset = document.createElement('button');
+            reset.type = 'button'; reset.className = 'log-av-btn'; reset.textContent = TL('恢复默认', 'Reset');
+            const tip = document.createElement('em');
+            tip.className = 'log-av-tip';
+            tip.textContent = TL('96×96 · 存在本机 · 随评论显示', '96×96 · stored on this device · shown with comments');
+            const render = () => {
+                prev.innerHTML = '';
+                if (g.avatar) {
+                    const im = document.createElement('img');
+                    im.className = 'log-av-img'; im.alt = ''; im.src = g.avatar;
+                    prev.appendChild(im);
+                } else {
+                    const ch = document.createElement('span');
+                    ch.className = 'log-av-ch';
+                    ch.textContent = String(g.name || '?').trim().charAt(0).toUpperCase() || '?';
+                    prev.appendChild(ch);
+                }
+            };
+            render();
+            pick.onclick = () => file.click();
+            reset.onclick = () => { g.avatar = ''; save(g); render(); addLog('Avatar: reset to default'); };
+            file.onchange = () => {
+                const f = file.files && file.files[0];
+                if (!f) return;
+                resize(f, (url) => {
+                    if (!url) { addLog('Error: avatar unreadable or too large'); return; }
+                    g.avatar = url; save(g); render(); addLog('Avatar: updated');
+                });
+            };
+            wrap.append(prev, pick, reset, file, tip);
+            addLogBlock('AVATAR', wrap, g.name);
+        },
         '/theme': (arg) => {
             const ids = { cyber: 'theme-cyber', ocean: 'theme-ocean', sunset: 'theme-sunset', sweet: 'theme-sweet-pink', paper: 'theme-paper', brutal: 'theme-brutal' };
             const alias = { swiss: 'paper', 'sweet-pink': 'sweet', pink: 'sweet', 'neo-brutalism': 'brutal' };
@@ -1320,6 +1396,7 @@
             const name = v.slice(0, sp), arg = v.slice(sp + 1).toLowerCase();
             const SETS = {
                 '/theme': ['cyber', 'ocean', 'sunset', 'sweet', 'paper', 'brutal'],
+                '/avatar': ['reset'],
                 '/open': Object.keys(OPEN_TARGETS),
                 '/goto': ['home'].concat(Object.keys(OPEN_TARGETS)),
                 '/lang': ['zh', 'en']
@@ -1354,6 +1431,7 @@
         '/open': ['打开任意模块（tools / photos / blog / glyph / wiki / achievements / projects…）', 'Open any view (tools / photos / blog / glyph / wiki / achievements / projects…)'],
         '/play': ['按关键词播放歌单里的歌（/play 歌名）', 'Play a playlist track by keyword (/play title)'],
         '/ls': ['列出所有模块', 'List all modules'],
+        '/avatar': ['设置评论头像（/avatar、/avatar reset、/avatar <https 图片链接>）', 'Set your comment avatar (/avatar, /avatar reset, /avatar <https image url>)'],
         '/theme': ['切换主题（cyber / ocean / sunset / sweet / paper / brutal）', 'Switch theme (cyber / ocean / sunset / sweet / paper / brutal)'],
         '/lang': ['切换语言（/lang zh|en）', 'Switch language (/lang zh|en)'],
         '/ach': ['打开成就墙（/ach list 看文本列表）', 'Open the achievement wall (/ach list for text)'],
@@ -1687,6 +1765,8 @@
                         const arg = v.slice(sp + 1).toLowerCase();
                         const SETS = {
                             '/theme': ['cyber', 'ocean', 'sunset', 'sweet', 'paper', 'brutal'],
+                            '/avatar': ['reset'],
+                '/avatar': ['reset'],
                             '/open': Object.keys(OPEN_TARGETS),
                             '/goto': ['home'].concat(Object.keys(OPEN_TARGETS)),
                             '/lang': ['zh', 'en']
@@ -1862,6 +1942,15 @@
     let deepBusy = false;
     function deepLink() {
         const h = String(location.hash || '').replace(/^#/, '').toLowerCase();
+        if (h === 'console') {
+            /* #console：打开控制台面板（账号分区里有评论头像设置）；面板模块没到时退回终端 */
+            if (window.LZXTool && window.LZXTool.open) { window.LZXTool.open('account'); return; }
+            const sec = document.getElementById('transmission');
+            if (sec) sec.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+            const inp = document.getElementById('danmaku-input');
+            if (inp) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 350);
+            return;
+        }
         const target = DEEP[h];
         if (!target || deepBusy) return;
         deepBusy = true;

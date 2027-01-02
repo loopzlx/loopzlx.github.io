@@ -25,17 +25,17 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"博客首屏：把 276KB 的串行脚本拆成按需加载","description":"LCP 1.79 秒的根因不是图片也不是字体，是四个没人看的脚本排在正文前面。记录拆解过程、拆完之后出现的那个 null 崩溃，以及为什么最后敢砍。","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"zh-CN","image":"https://loopzlx.github.io/blog/og/blog-lcp-byte-diet.png","url":"https://loopzlx.github.io/blog/p/blog-lcp-byte-diet.html","mainEntityOfPage":"https://loopzlx.github.io/blog/p/blog-lcp-byte-diet.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.github.io/"},"keywords":"性能, LCP, JavaScript","articleSection":"性能","relatedLink":["https://loopzlx.github.io/blog/p/ci-four-minutes-to-ninety.html","https://loopzlx.github.io/blog/p/hello-loopzlx.html"]}</script>
 <script src="../../js/blog/blog-theme-init.js"></script>
 <script src="../../js/blog/blog-css-defer.js" defer></script>
-<link rel="preload" as="style" data-lzx-defer-css href="../../css/app.css?v=0cd51e20e0">
+<link rel="preload" as="style" data-lzx-defer-css href="../../css/app.css?v=0891542abd">
 <link rel="preload" as="style" data-lzx-defer-css href="../../css/blog.css">
 <link rel="preload" as="style" data-lzx-defer-css href="../../css/responsive.css">
 <noscript>
-<link rel="stylesheet" href="../../css/app.css?v=0cd51e20e0">
+<link rel="stylesheet" href="../../css/app.css?v=0891542abd">
 <link rel="stylesheet" href="../../css/blog.css">
 <link rel="stylesheet" href="../../css/responsive.css">
 </noscript>
 <style id="lzx-critical">
 /* 生成物，别手改：npm run build:critical（python3 tools/build-critical.py --only=blog）
-   目标页 blog/index.html + blog/p/blog-lcp-byte-diet.html · 来源 css/app.css(v=0cd51e20e0) + css/tailwind.local.css(v=7348c869ab) */
+   目标页 blog/index.html + blog/p/blog-lcp-byte-diet.html · 来源 css/app.css(v=0891542abd) + css/tailwind.local.css(v=7348c869ab) */
 @font-face { font-family: Inter; font-weight: 100 900; font-style: normal; font-display: swap; src: url("../assets/fonts/inter-var.woff2") format("woff2"); }
 @font-face { font-family: Orbitron; font-weight: 400 900; font-style: normal; font-display: swap; src: url("../assets/fonts/orbitron-var.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-style: normal; font-display: swap; src: url("../assets/fonts/space-grotesk-var.woff2") format("woff2"); }

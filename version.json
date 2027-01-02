@@ -1,7 +1,14 @@
 {
-  "version": "28w01e",
+  "version": "28w01f",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "28w01f",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "控制台新增评论头像设置（账号分区），评论区只保留头像显示与入口；后台界面简化美化（分段式验证、D1 评论搜索与头像）；Telegram 验证码 5 分钟后自动清理、用过即删",
+      "noteEn": "Comment avatar settings moved into the console Account tab (comment area keeps only the avatar display and a link); admin UI simplified and refreshed (segmented sign-in, D1 comment search and avatars); Telegram one-time codes auto-purge after 5 minutes and are deleted once used"
+    },
     {
       "version": "28w01e",
       "line": "2.1",
@@ -169,13 +176,6 @@
       "date": "2027-01-01",
       "note": "把「发版这事本身」做可靠，然后把 27w53 这一串快照收成一个里程碑：①新增 npm run ship，把构建→关键CSS→升版本→发布包自检→推送固化成一条命令（顺序错会悄悄发坏包，之前 index.html 的 ?v=0.0.0 就是单跑 build-index 留下的）②构建体检新增缓存串断言：入口页与 madeline 地址的 ?v= 必须等于 version.json，且不许出现 0.0.0 ③新增 tests/38-boot-lock 回归：慢网下在加载动画上拖拽/滚轮必须一动不动、解锁后不留 fixed（这个 bug 当时 37 个用例全绿也没抓到）④GameHub 的 MADELINE 加了失败兜底：同源页先 HEAD 预检，边缘 5xx 不再是黑板，环停下给一句人话 + 重试，3 秒慢提示、页面自己 postMessage 报就绪/出错，地址也带版本串不再吃旧缓存；新增 tests/39-toy-fallback ⑤madeline 页自身：竖屏提示横屏、脚本异常上报宿主、6 秒没进世界就报警 ⑥本批 17 条快照并入版本归档，更新日志回到可读状态",
       "noteEn": "Making the release process itself reliable, and folding the 27w53 snapshots into one milestone: (1) npm run ship now runs build → critical CSS → version bump → package self-check → push in one command, because a wrong order ships a broken build silently (the ?v=0.0.0 in index.html came from running build-index alone). (2) The build check now asserts every ?v= on the entry pages and on the madeline address equals version.json and is never 0.0.0. (3) New tests/38-boot-lock: under a slow network, dragging or wheeling on the landing animation must not move the page, and no fixed body may be left behind — the original bug shipped with all 37 tests green. (4) MADELINE inside GameHub gets a real failure path: same-origin HEAD probe, so an edge 5xx is no longer a black board; the ring stops, says what happened and offers RETRY, a 3s slow hint, the page posts ready/error to its host, and its address carries a version string. New tests/39-toy-fallback covers it. (5) The madeline page itself: a rotate-for-more-room hint in portrait, script errors reported to the host, and a 6s alarm if the world never starts. (6) The 17 snapshots from this batch move into the version archive so the changelog reads again."
-    },
-    {
-      "version": "27w53c",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "蔚蓝换成 up主 madeline 复刻那套机制：待机招式库（原版 IdleMoves 17 种 · 导演按地形挑，闲着自己耍、一碰键交还）+ 新的合成音效引擎（振荡器与噪声现场合成，跳/墙跳/冲刺/落地/死亡/重生/抓墙/爬跳/羽毛/梦境/入水/草莓/水晶/弹簧/通关全覆盖，音量与开关进设置）；冲刺方向与移动拆成两条线，蹲冲与斜冲按招式走；顺手修掉落地与冲刺双响、死亡无声",
-      "noteEn": "Celeste now runs on the madeline-replica mechanics: the original 17 IdleMoves with a terrain-aware director (it goofs around when you idle and hands control back on any key), plus a new synthesised sound engine (oscillators and noise, covering jump / wall jump / dash / land / death / respawn / grab / climb hop / feather / dream / water / berry / crystal / spring / clear, with volume and toggle in settings). Dash aim is now separate from movement so crouch-dash and diagonals follow the move script; landing and dash no longer double-fire and death is audible again."
     }
   ],
   "date": "2027-01-01",

@@ -138,11 +138,10 @@ async def main():
         ok(await pg.locator(".bl-badge").count() == 1, "作者徽章")
         ok(await pg.locator("#bl-cm-ta").count() == 1, "无需登录即可输入评论")
         ok("guest-" in await pg.inner_text("#bl-cm-auth"), "自动分配访客昵称")
-        import base64
-        open("/tmp/lzx-av.png", "wb").write(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
-        await pg.set_input_files("#bl-cm-avfile", "/tmp/lzx-av.png"); await pg.wait_for_timeout(700)
-        ok(await pg.evaluate("()=>{const m=JSON.parse(localStorage.getItem('lzx.blog.guest')||'{}');return (m.avatar||'').indexOf('data:image/')===0}"), "自定义头像保存到本机")
-        ok(await pg.locator("#bl-cm-auth img.bl-av").count() == 1, "头像预览显示")
+        ok(await pg.locator('#bl-cm-auth a[href*="load.html#console"]').count() == 1, "头像入口指向控制台")
+        await pg.evaluate("()=>{const g=JSON.parse(localStorage.getItem('lzx.blog.guest')||'{}');g.avatar='data:image/png;base64,iVBORw0KGgo=';localStorage.setItem('lzx.blog.guest',JSON.stringify(g));}")
+        await pg.reload(); await pg.wait_for_selector(".bl-c"); await pg.wait_for_timeout(400)
+        ok(await pg.locator("#bl-cm-auth img.bl-av").count() == 1, "控制台设置的头像在评论区显示")
         # 发表 + 删除
         await pg.fill("#bl-cm-ta", "第一条评论 **bold**"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(800)
         ok(any(c[0] == "POST" and "/api/comments" in c[1] for c in calls), "POST 评论发出")

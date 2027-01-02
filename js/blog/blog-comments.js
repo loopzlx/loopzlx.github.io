@@ -136,24 +136,10 @@
             a.innerHTML = avatarHtml(S.me.name, S.me.avatar) +
                 '<span>' + esc(t('c.as', { x: S.me.name })) + '</span>' +
                 '<button type="button" class="bl-link" id="bl-cm-name">' + esc(t('c.editname')) + '</button>' +
-                '<button type="button" class="bl-link" id="bl-cm-avbtn">' + esc(t('c.avatar')) + '</button>' +
-                '<form id="bl-cm-namef" hidden><input id="bl-cm-namei" maxlength="40" value="' + esc(S.me.name) + '" aria-label="' + esc(t('c.editname')) + '"><button type="submit" class="bl-btn">' + esc(t('c.save')) + '</button></form>' +
-                '<form id="bl-cm-avf" class="bl-cm-avf" hidden>' +
-                '<p class="bl-cm-auth-hint">' + esc(t('c.avatar.hint')) + '</p>' +
-                '<input type="file" id="bl-cm-avfile" accept="image/*" aria-label="' + esc(t('c.avatar')) + '">' +
-                '<button type="button" class="bl-btn" id="bl-cm-avreset">' + esc(t('c.avatar.reset')) + '</button>' +
-                '</form>';
+                '<a class="bl-link" href="../load.html#console" title="' + esc(t('c.avatar.hint')) + '">' + esc(t('c.avatar')) + ' ↗</a>' +
+                '<form id="bl-cm-namef" hidden><input id="bl-cm-namei" maxlength="40" value="' + esc(S.me.name) + '" aria-label="' + esc(t('c.editname')) + '"><button type="submit" class="bl-btn">' + esc(t('c.save')) + '</button></form>';
             $('bl-cm-name').onclick = function () { var f = $('bl-cm-namef'); f.hidden = !f.hidden; if (!f.hidden) $('bl-cm-namei').focus(); };
             $('bl-cm-namef').onsubmit = function (ev) { ev.preventDefault(); var v = $('bl-cm-namei').value.trim(); if (v) { S.me.name = v; setMe(S.me); renderAuth(); renderEditor(); } $('bl-cm-namef').hidden = true; };
-            $('bl-cm-avbtn').onclick = function () { var f = $('bl-cm-avf'); f.hidden = !f.hidden; };
-            $('bl-cm-avfile').onchange = function (ev) {
-                var f = ev.target.files && ev.target.files[0]; if (!f) return;
-                resizeAvatar(f, function (url) {
-                    if (!url) { say(t('c.avatar.bad'), 'bad'); return; }
-                    S.me.avatar = url; setMe(S.me); say('', ''); renderAuth(); renderList();
-                });
-            };
-            $('bl-cm-avreset').onclick = function () { S.me.avatar = ''; setMe(S.me); renderAuth(); renderList(); };
         }
         function renderEditor() {
             var ed = $('bl-cm-edit');

@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "27w53c",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "蔚蓝换成 up主 madeline 复刻那套机制：待机招式库（原版 IdleMoves 17 种 · 导演按地形挑，闲着自己耍、一碰键交还）+ 新的合成音效引擎（振荡器与噪声现场合成，跳/墙跳/冲刺/落地/死亡/重生/抓墙/爬跳/羽毛/梦境/入水/草莓/水晶/弹簧/通关全覆盖，音量与开关进设置）；冲刺方向与移动拆成两条线，蹲冲与斜冲按招式走；顺手修掉落地与冲刺双响、死亡无声",
+      "noteEn": "Celeste now runs on the madeline-replica mechanics: the original 17 IdleMoves with a terrain-aware director (it goofs around when you idle and hands control back on any key), plus a new synthesised sound engine (oscillators and noise, covering jump / wall jump / dash / land / death / respawn / grab / climb hop / feather / dream / water / berry / crystal / spring / clear, with volume and toggle in settings). Dash aim is now separate from movement so crouch-dash and diagonals follow the move script; landing and dash no longer double-fire and death is audible again."
+    },
+    {
       "version": "27w53b",
       "line": "8.2",
       "date": "2026-12-31",

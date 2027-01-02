@@ -44,7 +44,7 @@ async def main():
         await ctx.route("https://loopzlx.eu.cc/api/**", adm)
         await ctx.route("https://api.github.com/**", gh)
         await pg.goto(f"http://localhost:{PORT}/admin.html"); await pg.wait_for_selector("#a-tok-f", state="attached")
-        await pg.evaluate("document.querySelectorAll('.ad-gate-alt').forEach(d=>d.open=true)")
+        await pg.click('.ad-gt[data-g="gh"]'); await pg.evaluate("document.querySelectorAll('.ad-gate-alt').forEach(d=>d.open=true)")
         async def set_tok(v, submit=True):
             # 门禁每次失败会重渲染表单，#a-tok 会被替换：先等新节点可交互再填，避免 fill 打到脱离的旧节点
             await pg.wait_for_selector("#a-tok", state="visible", timeout=10000)
@@ -62,7 +62,7 @@ async def main():
         # —— 新验证方式：站长口令 / Telegram 验证码
         await pg.evaluate("()=>{localStorage.removeItem('lzx.gh.auth');localStorage.removeItem('lzx.admin.tk')}")
         await pg.reload(); await pg.wait_for_selector("#a-pw-f", state="attached")
-        await pg.evaluate("document.querySelectorAll('.ad-gate-alt').forEach(d=>d.open=true)")
+        await pg.click('.ad-gt[data-g="pw"]')
         await pg.fill("#a-pw", "wrong"); await pg.click("#a-pw-f button"); await pg.wait_for_timeout(400)
         ok(await pg.locator("#a-gate").is_visible(), "错误口令留在门禁")
         await pg.fill("#a-pw", "pw-ok"); await pg.click("#a-pw-f button"); await pg.wait_for_timeout(700)
@@ -74,6 +74,7 @@ async def main():
         ok(any(m == "DELETE" and "/api/comments" in u for m, u in adm_calls), "口令登录后能删除评论")
         await pg.click("#a-out"); await pg.wait_for_timeout(300)
         ok(await pg.locator("#a-gate").is_visible(), "退出后回到门禁")
+        await pg.click('.ad-gt[data-g="otp"]')
         await pg.click("#a-otp-send"); await pg.wait_for_timeout(400)
         await pg.fill("#a-otp", "123456"); await pg.click("#a-otp-f button"); await pg.wait_for_timeout(700)
         ok(not await pg.locator("#a-gate").is_visible(), "Telegram 验证码进入后台")

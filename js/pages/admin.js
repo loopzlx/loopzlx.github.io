@@ -883,15 +883,21 @@
   function renderD1Comments() {
     var box = $('#a-clist');
     if (!box) return;
+    var q = (($('#a-c-q') && $('#a-c-q').value) || '').trim().toLowerCase();
+    var list = q ? d1Cache.filter(function (it) {
+      var who = ((it.user && it.user.login) || it.author || '') + ' ' + (it.slug || '') + ' ' + (it.body || '');
+      return who.toLowerCase().indexOf(q) >= 0;
+    }) : d1Cache;
     var bulk = $('#a-c-bulk');
-    if (bulk) bulk.textContent = 'D1 共 ' + d1Cache.length + ' 条';
-    if (!d1Cache.length) { box.innerHTML = '<li class="ad-msg">暂无评论</li>'; return; }
-    box.innerHTML = d1Cache.map(function (it) {
+    if (bulk) bulk.textContent = 'D1 ' + list.length + (q ? ' / ' + d1Cache.length : '') + ' 条';
+    if (!list.length) { box.innerHTML = '<li class="ad-msg">' + (q ? '没有匹配的评论' : '暂无评论') + '</li>'; return; }
+    box.innerHTML = list.map(function (it) {
       var d = new Date(it.created_at || Date.now());
       var gone = it.status === 'deleted';
       var who = (it.user && it.user.login) || it.author || '?';
+      var av = (it.user && it.user.avatar_url) ? '<img class="ad-cav" alt="" src="' + esc(it.user.avatar_url) + '" referrerpolicy="no-referrer">' : '<span class="ad-cav ad-cav-t">' + esc(String(who).trim().charAt(0).toUpperCase() || '?') + '</span>';
       return '<li class="ad-citem" data-d1="' + Number(it.id) + '">' +
-        '<div class="ad-chead"><div class="ad-cmain"><span>' + esc(who) + '</span>' +
+        '<div class="ad-chead">' + av + '<div class="ad-cmain"><span>' + esc(who) + '</span>' +
         ' <span class="ad-badge">' + (gone ? '已删除' : (it.author_association === 'OWNER' ? '站长' : '正常')) + '</span>' +
         '<span class="ad-cmeta">#' + Number(it.id) + ' · ' + esc(it.slug || '') + ' · ' + d.toLocaleString() + '</span>' +
         '<div class="ad-cmeta">' + esc(String(it.body || '').slice(0, 300)) + '</div></div>' +
@@ -913,6 +919,7 @@
   async function loadComments() {
     var box = $('#a-clist');
     if (!box || !unlocked()) return;
+    var cstate = $('#a-c-state'); if (cstate) cstate.style.display = hasAdmin() ? 'none' : '';
     if (hasAdmin()) return loadD1Comments();
     var repo = CFG && CFG.comments && CFG.comments.repo;
     if (!repo) { box.innerHTML = '<li class="ad-msg">没有配置评论仓库</li>'; return; }
@@ -1053,12 +1060,25 @@
       if (location.hash.length > 1) showTab(location.hash.slice(1)); // 支持 admin.html#write 直落
       window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
 
+      /* 门禁：验证方式分段切换（站长口令 / Telegram 验证码 / GitHub） */
+      document.querySelectorAll('.ad-gt').forEach(function (b) {
+        b.onclick = function () {
+          var g = b.getAttribute('data-g');
+          document.querySelectorAll('.ad-gt').forEach(function (x) {
+            var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          document.querySelectorAll('.ad-gp').forEach(function (p) { p.classList.toggle('is-on', p.getAttribute('data-gp') === g); });
+          var ge = $('#a-gate-err'); if (ge) ge.textContent = '';
+        };
+      });
+
       var flt = $('#a-filter'); if (flt) flt.onchange = renderPostList;
       var search = $('#a-search'); if (search) search.addEventListener('input', renderPostList);
       var rf = $('#a-refresh'); if (rf) rf.onclick = function () { loadList(); loadOverview(); };
 
       var cst = $('#a-c-state'); if (cst) cst.onchange = loadComments;
       var crf = $('#a-c-refresh'); if (crf) crf.onclick = loadComments;
+      var cq = $('#a-c-q'); if (cq) cq.addEventListener('input', function () { if (hasAdmin()) renderD1Comments(); });
       var clist = $('#a-clist');
       if (clist) clist.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-c]');
