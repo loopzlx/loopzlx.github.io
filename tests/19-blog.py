@@ -133,6 +133,7 @@ async def main():
         # —— 评论：D1 API
         await pg.goto(BASE + "#/post/github-issues-comments"); await pg.wait_for_selector(".bl-c")
         ok(await pg.locator(".bl-c").count() == 2, "匿名读到 2 条评论")
+        ok(await pg.locator(".bl-c .bl-av-txt").count() == 2 and await pg.evaluate("()=>document.querySelector('.bl-c-main').getBoundingClientRect().width > 200"), "评论卡片保持「头像 + 正文」两列布局")
         ok(await pg.evaluate("()=>window.__xss") is None, "评论里的 <script>/onerror 已被清洗")
         ok(await pg.locator(".bl-badge").count() == 1, "作者徽章")
         ok(await pg.locator("#bl-cm-ta").count() == 1, "无需登录即可输入评论")

@@ -1,7 +1,14 @@
 {
-  "version": "28w01c",
+  "version": "28w01d",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "28w01d",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "评论卡片排版修复：补访客首字母头像，恢复头像+正文两列网格，表情与操作按钮不再竖排换行",
+      "noteEn": "Fix comment card layout: add a guest initial avatar so the avatar + body two-column grid works again; reactions and actions no longer stack vertically"
+    },
     {
       "version": "28w01c",
       "line": "2.1",
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "三个工具页引用的共享样式脚本（主题皮肤 / 双语层）之前停在 26w53w，改版后浏览器一直吃旧缓存，现在纳入发版统一换串",
       "noteEn": "The shared script behind the three Tools pages (theme skin + bilingual layer) was stuck at 26w53w, so browsers kept serving a stale cached copy; it is now versioned by the release itself."
-    },
-    {
-      "version": "27w53a",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "Tools 三页工具跟随全站全部 6 套主题：Swiss 纯白、Brutal 米白硬边（零圆角粗黑边）各有专属配色，四套深色主题的底色与面板各自跟随；页面自带的深浅切换按钮与「豆包 AI 生成」下载水印一并删除，站点切主题会联动重绘画布与图表",
-      "noteEn": "The three Tools pages now follow all six site themes — Swiss white and Brutal off-white with hard edges get their own palette, and each dark theme supplies its own base and panel colours. Their built-in light/dark toggles and the download watermark are gone, and switching the site theme re-renders canvases and charts."
     }
   ],
   "date": "2027-01-01",

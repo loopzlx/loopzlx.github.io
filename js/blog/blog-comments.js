@@ -175,7 +175,9 @@
             var mine = S.me && S.me.name === u.login;
             var badge = c.author_association === 'OWNER' ? '<span class="bl-badge">' + esc(t('c.badge.owner')) + '</span>' : '';
             var edited = c.updated_at !== c.created_at ? ' <em class="bl-muted">· ' + esc(t('c.edited')) + '</em>' : '';
+            var initial = String(u.login || '?').trim().charAt(0).toUpperCase() || '?';
             return '<li class="bl-c" id="bl-c-' + c.id + '" data-id="' + c.id + '" data-login="' + esc(u.login) + '">' +
+                '<div class="bl-av bl-av-txt" aria-hidden="true">' + esc(initial) + '</div>' +
                 '<div class="bl-c-main"><div class="bl-c-meta"><span class="bl-c-name">' + esc(u.login) + '</span>' + badge +
                 '<time datetime="' + esc(c.created_at) + '">' + esc(ago(c.created_at)) + '</time>' + edited + '</div>' +
                 '<div class="bl-md bl-c-body">' + (c.body_html || safeHtml(esc(c.body))) + '</div>' +

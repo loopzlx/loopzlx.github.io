@@ -175,6 +175,8 @@ a { color: inherit; text-decoration: none; }
 .bl-c-empty { list-style: none; padding: 24px; text-align: center; border: 1px dashed var(--glass-border); border-radius: 12px; }
 .bl-av { width: 40px; height: 40px; border-radius: 50%; background: var(--glass-bg); object-fit: cover; flex: none; }
 .bl-cm-auth .bl-av { width: 28px; height: 28px; }
+/* D1 访客没有头像：用首字母占位，保持和 GitHub 版同一套「头像 + 正文」网格 */
+.bl-av-txt { display: grid; place-items: center; font-size: 15px; font-weight: 700; line-height: 1; color: var(--text-main); border: 1px solid var(--glass-border); user-select: none; }
 .bl-c-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; }
 .bl-c-name { font-weight: 700; font-size: 14px; }
 .bl-badge { padding: 1px 8px; border-radius: 99px; background: var(--primary); color: var(--on-primary, #fff); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; }

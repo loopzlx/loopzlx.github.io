@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "28w01c",
+    "version": "28w01d",
     "line": "2.1",
     "date": "2027-01-02",
-    "note": "修复评论发了不显示：Service Worker 不再缓存 /api/ 接口并清理旧缓存，发评论后立即显示；保留 GitHub Issues 评论方案，可通过 blog/data/config.json 的 comments.provider 切换",
-    "noteEn": "Fix comments not appearing after posting: the service worker no longer caches /api/ endpoints and purges stale entries; new comments show immediately. Keep the GitHub Issues comment backend selectable via comments.provider in blog/data/config.json"
+    "note": "评论卡片排版修复：补访客首字母头像，恢复头像+正文两列网格，表情与操作按钮不再竖排换行",
+    "noteEn": "Fix comment card layout: add a guest initial avatar so the avatar + body two-column grid works again; reactions and actions no longer stack vertically"
   }
 }

@@ -1,7 +1,14 @@
 {
-  "version": "28w01c",
+  "version": "28w01d",
   "line": "2.1",
   "items": [
+    {
+      "version": "28w01d",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "评论卡片排版修复：补访客首字母头像，恢复头像+正文两列网格，表情与操作按钮不再竖排换行",
+      "noteEn": "Fix comment card layout: add a guest initial avatar so the avatar + body two-column grid works again; reactions and actions no longer stack vertically"
+    },
     {
       "version": "28w01c",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-02",
       "note": "博客与留言板评论迁移到 Cloudflare D1 + Worker + TG bot 通知：免登录昵称留言、Markdown、表情回应、编辑与删除",
       "noteEn": "Blog and guestbook comments moved to Cloudflare D1 + Worker + Telegram bot notifications: name-only posting, Markdown, reactions, edit and delete"
-    },
-    {
-      "version": "28w01a",
-      "line": "2.1",
-      "date": "2027-01-02",
-      "note": "回滚照片墙自适应改动，恢复 27w53y 稳定布局（待重新设计）",
-      "noteEn": "Revert photo wall adaptive experiment, restore the stable 27w53y layout for a redesign"
     }
   ]
 }
