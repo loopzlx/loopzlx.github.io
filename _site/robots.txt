@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /ch/
-Disallow: /html/echo/
-
-Sitemap: https://loopzlx.github.io/sitemap.xml
