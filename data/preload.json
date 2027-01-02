@@ -1,5 +1,5 @@
 {
- "generated": "27w53z",
+ "generated": "28w01a",
  "modules": {
   "osu": {
    "files": [
@@ -168,7 +168,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 456423
+   "bytes": 456424
   },
   "wiki": {
    "files": [

@@ -49,11 +49,19 @@ function archivedEntries() {
 /* 26w52a → 26w52b → …；跨周自动换前缀，跨年也不会撞（27w01a） */
 function snapshotId() {
     const d = new Date();
-    const pre = String(d.getFullYear()).slice(-2) + 'w' + String(isoWeek(d)).padStart(2, '0');
+    let yr = d.getFullYear(), wk = isoWeek(d);
+    let pre = String(yr).slice(-2) + 'w' + String(wk).padStart(2, '0');
     let top = '';
     for (const e of [...(cfg.changelog || []), ...archivedEntries()]) {
         const m = /^(\d{2}w\d{2})([a-z])$/.exec(String(e.version || ''));
         if (m && m[1] === pre && (!top || m[2] > top)) top = m[2];
+    }
+    /* 当天快照字母用尽（…z）时进位到下一周，而不是生成非法的「{」 */
+    if (top === 'z') {
+        wk += 1;
+        if (wk > 53) { wk = 1; yr += 1; }
+        pre = String(yr).slice(-2) + 'w' + String(wk).padStart(2, '0');
+        top = '';
     }
     return pre + String.fromCharCode(top ? top.charCodeAt(0) + 1 : 97);
 }
