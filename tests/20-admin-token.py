@@ -31,6 +31,8 @@ async def main():
                 return await route.fulfill(status=401, headers=H, body=json.dumps({"error": "bad password"}))
             if u.startswith("/api/admin/whoami"):
                 return await route.fulfill(status=200 if r.headers.get("authorization") == "Bearer T1" else 403, headers=H, body=json.dumps({"ok": True}))
+            if u.startswith("/api/admin/queue"):
+                return await route.fulfill(headers=H, body=json.dumps({"items": []}))
             if u.startswith("/api/admin/comments"):
                 return await route.fulfill(headers=H, body=json.dumps({"items": [{"id": 7, "slug": "hello-loopzlx", "author": "alice", "user": {"login": "alice"}, "body": "hi there", "created_at": "2027-01-02T00:00:00Z", "status": "ok"}]}))
             if u.startswith("/api/comments?") and m == "DELETE":
@@ -67,7 +69,8 @@ async def main():
         ok(await pg.locator("#a-gate").is_visible(), "错误口令留在门禁")
         await pg.fill("#a-pw", "pw-ok"); await pg.click("#a-pw-f button"); await pg.wait_for_timeout(700)
         ok(not await pg.locator("#a-gate").is_visible() and "站长已验证" in await pg.inner_text("#a-status"), "站长口令进入后台")
-        await pg.click('.ad-tab[data-tab="comments"]'); await pg.wait_for_timeout(700)
+        await pg.click('.ad-tab[data-tab="comments"]'); await pg.wait_for_timeout(500)
+        await pg.select_option("#a-c-mode", "all"); await pg.wait_for_timeout(600)
         ok("alice" in await pg.inner_text("#a-clist"), "口令登录后能看 D1 评论")
         pg.once("dialog", lambda d: asyncio.ensure_future(d.accept()))
         await pg.locator('#a-clist [data-c="d1-del"]').click(); await pg.wait_for_timeout(600)

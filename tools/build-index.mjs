@@ -42,9 +42,10 @@ if (critical && critical.trim()) {
   head = head.replace('</head>', '<style id="lzx-critical">\n' + critical.trim() + '\n</style>\n</head>');
 }
 
-const styleM = load.match(/<\/head>\s*<style>\n([\s\S]*?)<\/style>\s*<body>/);
+const styleM = load.match(/<\/head>\s*<style>\n([\s\S]*?)<\/style>\s*<body([^>]*)>/);
 if (!styleM) throw new Error('load.html 里找不到加载器内联样式块');
 const loaderCss = styleM[1].trimEnd();
+const bodyAttrs = styleM[2] || '';
 
 const bodyEnd = load.lastIndexOf('</body>');
 if (bodyEnd < 0) throw new Error('load.html 里找不到 </body>');
@@ -57,7 +58,7 @@ const out = [
   '<style>',
   bootCss,
   '</style>',
-  '<body>',
+  '<body' + bodyAttrs + '>',
   '<div id="app"></div>',
   '<div id="lzx-boot" class="lzx-skel" role="status" aria-live="polite">',
   '  <div class="lzx-ldr" aria-hidden="true"><div class="lzx-ldr-sq"><i></i></div></div>',

@@ -238,7 +238,7 @@
 
     /* m：横向循环相位（屏幕 px，0 ≤ m < P）　sy：纵向滚动量（未缩放 px，各列按自己高度取模） */
     var m = 0, sy = 0;
-    var Wt = 0, step = 0, colW = 0, gap = 0, colsN = 0, maxH = 0;
+    var Wt = 0, step = 0, colW = 0, gap = 0, colsN = 0, maxH = 0, loopY = true;
     var cols_ = [];
     var vx = 0, vy = 0, raf = null, dragging = false, captured = false, moved = 0, lastX = 0, lastY = 0, lastT = 0, cur = 0;
     /* 手机端横向吸附：松手（+惯性）后把整面墙对齐到列边界，屏幕上永远是「整列 | 整列 | 两侧各咬一点边」，
@@ -283,7 +283,7 @@
     }
 
     /* ---------- 一列：先量真实高度，再按高度铺副本 ---------- */
-    function addColumn(items, left, lazy) {
+    function addColumn(items, left, lazy, loop) {
         var wrap = document.createElement('div');
         wrap.className = 'colwrap';
         wrap.style.left = left + 'px';
@@ -299,9 +299,10 @@
         var h = first.getBoundingClientRect().height || 1;
         var period = h + gap;
 
-        /* 份数：缩到最小时首尾也接得上（不用多，多一份就是多一批 DOM） */
+        /* 份数：缩到最小时首尾也接得上（不用多，多一份就是多一批 DOM）。
+           只有整列高度 ≥ 一屏时才做纵向循环；照片太少（分类筛选后）就只放一份，绝不重复同一张图 */
         var need = window.innerHeight + 40;
-        var copiesY = Math.max(2, Math.min(6, Math.ceil(need / period) + 1));
+        var copiesY = loop === false ? 1 : Math.max(2, Math.min(6, Math.ceil(need / period) + 1));
         for (var k = 1; k < copiesY; k++) {
             var col = document.createElement('div');
             col.className = 'col';
@@ -320,19 +321,68 @@
         return h;
     }
 
+    /* ---------- 自适应布局参数 ----------
+       列数由「一列内容高度必须 ≥ 一屏」反推：这样每列纵向循环一圈至少隔一屏，
+       屏幕里永远不会同时出现同一张图两次，也就不需要以前那种「补高」复制（那正是重复的根源）。
+       照片太少（分类筛选后）填不满一屏时，改用有限高度（不做纵向循环），只铺一份。 */
+    function masonryHeights(items, cw, g, n) {
+        var hs = [];
+        for (var i = 0; i < n; i++) hs.push(0);
+        items.forEach(function (p) {
+            var k = 0;
+            for (var j = 1; j < n; j++) if (hs[j] < hs[k]) k = j;
+            hs[k] += cw * p.rh / p.rw + g;
+        });
+        return hs;
+    }
+    function computeCols(vw, vh, items) {
+        var narrow = vw <= 720;
+        var r = narrow ? 0.08 : 0.12;
+        var S = 0;
+        items.forEach(function (p) { S += p.rh / p.rw; });
+        if (!S) S = 1;
+        function spec(n) {
+            var w = vw / (n + (n - 1) * r);
+            var g = Math.max(8, Math.round(w * r));
+            var cw = Math.floor((vw - (n - 1) * g) / n);
+            return { n: n, w: cw, gap: g };
+        }
+        var pick = null;
+        for (var n = 1; n <= 8; n++) {
+            var sp = spec(n);
+            if (sp.w < 92) break;
+            var avg = sp.w * S / n + sp.gap * Math.max(0, items.length / n - 1);
+            if (avg >= vh * 1.02) pick = sp;
+        }
+        /* 至少两列：一列会把一张图拉成整屏宽（"全宽巨图"），宁可改为有限高度 */
+        if (pick && pick.n < 2) pick = null;
+        if (pick) {
+            for (var t = 0; t < 4 && pick.n > 1; t++) {
+                var hs = masonryHeights(items, pick.w, pick.gap, pick.n);
+                if (Math.min.apply(null, hs) >= vh * 0.99) break;
+                pick = spec(pick.n - 1);
+            }
+            if (pick.n < 2) pick = null;        /* 降列降成单列：改用有限高度的多列兜底 */
+            if (pick) {
+                var hs2 = masonryHeights(items, pick.w, pick.gap, pick.n);
+                if (Math.min.apply(null, hs2) >= vh * 0.99) { pick.loopY = true; return pick; }
+            }
+        }
+        var n2 = narrow ? 2 : Math.max(2, Math.min(4, Math.round(vw / 320)));
+        n2 = Math.min(n2, Math.max(1, items.length));   /* 空列比小图更难看：列数不超过照片数 */
+        var sp2 = spec(n2);
+        sp2.loopY = false;
+        return sp2;
+    }
+
     /* ---------- 布局 ---------- */
     function build() {
         var vw = window.innerWidth, vh = window.innerHeight;
         var narrow = vw <= 720;
         vwNow = vw; narrowNow = narrow; snapFrom = null;
-        /* 手机上两列刚好铺满整宽（Wt = 屏宽），横向循环的接缝正好落在屏幕外 */
-        /* 手机 3 列：一屏能看 6~9 张，密度接近相册；两列时一张图就占半个屏幕，墙的感觉出不来 */
-        var nCols = 3;
-        gap = narrow ? 12 : 0;
-        colW = narrow ? Math.floor((vw - gap * (nCols - 1)) / nCols) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
-        if (!narrow) gap = Math.round(colW * 0.19);
-        /* 列数取「刚好铺满并溢出一点」，让照片在左右两边咬边，墙才像没边 */
-        colsN = narrow ? nCols : Math.max(3, Math.ceil((vw + gap) / (colW + gap)));
+        if (!VIEW.length) VIEW = PHOTOS.slice();
+        var spec = computeCols(vw, vh, VIEW);
+        colsN = spec.n; colW = spec.w; gap = spec.gap; loopY = !!spec.loopY;
         step = colW + gap;
         /* 周期必须带上末尾那道 gap：否则副本首尾相接时，最后一列与下一份第一列之间会贴死（0 间隙） */
         Wt = colsN * step;
@@ -342,32 +392,14 @@
         stage.innerHTML = '';
         cols_ = [];
 
-        /* 先把照片分到最矮的那一列（瀑布流） */
+        /* 把照片分到最矮的那一列（瀑布流） */
         var buckets = [], heights = [];
         for (var c = 0; c < colsN; c++) { buckets.push([]); heights.push(0); }
-        if (!VIEW.length) VIEW = PHOTOS.slice();
         VIEW.forEach(function (p) {
             var k = heights.indexOf(Math.min.apply(null, heights));
             buckets[k].push(p);
             heights[k] += colW * p.rh / p.rw + gap;
         });
-
-        /* 每列补到「高于一屏」，否则无限循环时同一张图会在同一列里上下重复出现
-           （同一列内绝不重复，宁可跨列重复；照片越多这步越不起作用） */
-        var target = vh + 200, guard = 0, cursor = 0;
-        while (guard++ < 400) {
-            var low = 0;
-            for (var q = 1; q < colsN; q++) if (heights[q] < heights[low]) low = q;
-            if (heights[low] >= target) break;
-            var pick = null, tries = 0;
-            do {
-                pick = VIEW[cursor % VIEW.length];
-                cursor++; tries++;
-            } while (tries < VIEW.length && buckets[low].indexOf(pick) > -1);
-            if (buckets[low].indexOf(pick) > -1) break;
-            buckets[low].push(pick);
-            heights[low] += colW * pick.rh / pick.rw + gap;
-        }
 
         /* 横向份数：只要保证「移动放大到最大时」右边也不露空就够，份数越少越省 */
         var copiesX = Math.max(2, Math.min(4, Math.ceil(1 + vw / (Wt * 1.055))));
@@ -375,7 +407,7 @@
         maxH = 0;
         for (var kx = 0; kx < copiesX; kx++) {
             for (var c2 = 0; c2 < colsN; c2++) {
-                var h = addColumn(buckets[c2], kx * Wt + c2 * step, kx > 0);
+                var h = addColumn(buckets[c2], kx * Wt + c2 * step, kx > 0, loopY);
                 if (h > maxH) maxH = h;
             }
         }
@@ -428,7 +460,7 @@
         stage.style.transform = 'translate3d(' + (-m).toFixed(2) + 'px,0,0)';
         for (var i = 0; i < cols_.length; i++) {
             var c = cols_[i];
-            var y = -mod(sy, c.p);
+            var y = loopY ? -mod(sy, c.p) : 0;
             if (y > -0.01 && y < 0) y = 0;
             c.el.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
         }

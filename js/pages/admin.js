@@ -880,10 +880,51 @@
   }
   /* D1 评论管理（站长口令 / Telegram 验证即可） */
   var d1Cache = [];
+  /* 审核队列：被举报的评论 */
+  var queueCache = [];
+  function renderQueue() {
+    var box = $('#a-clist');
+    if (!box) return;
+    var bulk = $('#a-c-bulk');
+    if (bulk) bulk.textContent = '待处理 ' + queueCache.length + ' 条';
+    if (!queueCache.length) { box.innerHTML = '<li class="ad-msg">没有待处理的举报</li>'; return; }
+    box.innerHTML = queueCache.map(function (it) {
+      var who = (it.user && it.user.login) || it.author || '?';
+      var d = new Date(it.created_at || Date.now());
+      return '<li class="ad-citem" data-d1="' + Number(it.id) + '">' +
+        '<div class="ad-chead"><div class="ad-cmain"><span>' + esc(who) + '</span>' +
+        ' <span class="ad-badge ad-badge-warn">🚩 ' + Number(it.reports || 0) + ' 次举报</span>' +
+        '<span class="ad-cmeta">#' + Number(it.id) + ' · ' + esc(it.slug || '') + ' · ' + d.toLocaleString() + '</span>' +
+        '<div class="ad-cmeta">' + esc(String(it.body || '').slice(0, 300)) + '</div></div>' +
+        '<div class="ad-cacts">' +
+        '<button type="button" class="btn ad-del" data-c="mod-del">删除评论</button>' +
+        '<button type="button" class="btn" data-c="mod-dismiss">忽略举报</button>' +
+        '</div></div></li>';
+    }).join('');
+  }
+  async function loadQueue() {
+    var box = $('#a-clist');
+    if (!box) return;
+    box.innerHTML = '<li class="ad-msg">读取中…</li>';
+    try {
+      var j = await admFetch('/queue');
+      queueCache = j.items || [];
+      renderQueue();
+    } catch (e) { box.innerHTML = '<li class="ad-msg is-bad">读取失败：' + esc(e.message) + '</li>'; }
+  }
+  async function moderate(id, action) {
+    await fetch('https://loopzlx.eu.cc/api/admin/moderate', {
+      method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + ADMIN },
+      body: JSON.stringify({ id: id, action: action })
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); });
+  }
+
   function renderD1Comments() {
     var box = $('#a-clist');
     if (!box) return;
     var q = (($('#a-c-q') && $('#a-c-q').value) || '').trim().toLowerCase();
+    /* 审核模式下只展示队列里已有的条目，搜索框不影响它 */
+    if (($('#a-c-mode') && $('#a-c-mode').value || 'queue') === 'queue') return;
     var list = q ? d1Cache.filter(function (it) {
       var who = ((it.user && it.user.login) || it.author || '') + ' ' + (it.slug || '') + ' ' + (it.body || '');
       return who.toLowerCase().indexOf(q) >= 0;
@@ -920,7 +961,11 @@
     var box = $('#a-clist');
     if (!box || !unlocked()) return;
     var cstate = $('#a-c-state'); if (cstate) cstate.style.display = hasAdmin() ? 'none' : '';
-    if (hasAdmin()) return loadD1Comments();
+    var bk = $('#a-c-backup'); if (bk) bk.hidden = !hasAdmin();
+    if (hasAdmin()) {
+      var mode = ($('#a-c-mode') && $('#a-c-mode').value) || 'queue';
+      return mode === 'queue' ? loadQueue() : loadD1Comments();
+    }
     var repo = CFG && CFG.comments && CFG.comments.repo;
     if (!repo) { box.innerHTML = '<li class="ad-msg">没有配置评论仓库</li>'; return; }
     box.innerHTML = '<li class="ad-msg">读取中…</li>';
@@ -941,6 +986,17 @@
   async function handleCommentAction(btn) {
     var item = btn.closest('.ad-citem'); if (!item) return;
     var act = btn.getAttribute('data-c');
+    if (act === 'mod-del' || act === 'mod-dismiss') {
+      var qid = Number(item.getAttribute('data-d1'));
+      if (act === 'mod-del' && !confirm('确定删除这条评论吗？')) return;
+      btn.disabled = true; btn.textContent = '…';
+      try {
+        await moderate(qid, act === 'mod-del' ? 'delete' : 'dismiss');
+        cmsg(act === 'mod-del' ? ('已删除 #' + qid) : ('已忽略 #' + qid + ' 的举报'), false);
+        await loadQueue();
+      } catch (e) { cmsg('操作失败：' + e.message, true); btn.disabled = false; btn.textContent = act === 'mod-del' ? '删除评论' : '忽略举报'; }
+      return;
+    }
     if (act === 'd1-del') {
       var id = Number(item.getAttribute('data-d1'));
       if (!confirm('确定删除这条评论吗？')) return;
@@ -1078,7 +1134,21 @@
 
       var cst = $('#a-c-state'); if (cst) cst.onchange = loadComments;
       var crf = $('#a-c-refresh'); if (crf) crf.onclick = loadComments;
-      var cq = $('#a-c-q'); if (cq) cq.addEventListener('input', function () { if (hasAdmin()) renderD1Comments(); });
+      var cmode = $('#a-c-mode'); if (cmode) cmode.onchange = loadComments;
+      var cbk = $('#a-c-backup');
+      if (cbk) cbk.onclick = function () {
+        fetch('https://loopzlx.eu.cc/api/admin/backup', { headers: { Authorization: 'Bearer ' + ADMIN } })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+          .then(function (blob) {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'loopzlx-comments-' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a); a.click(); a.remove();
+            cmsg('备份已导出', false);
+          })
+          .catch(function (e) { cmsg('导出失败：' + e.message, true); });
+      };
+      var cq = $('#a-c-q'); if (cq) cq.addEventListener('input', function () { if (hasAdmin() && (($('#a-c-mode') && $('#a-c-mode').value) || 'queue') === 'all') renderD1Comments(); });
       var clist = $('#a-clist');
       if (clist) clist.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-c]');

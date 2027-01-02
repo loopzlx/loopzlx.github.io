@@ -6,9 +6,17 @@
 (function () {
     'use strict';
     var API = 'https://loopzlx.eu.cc/api/comments';
+    /* Cloudflare Turnstile：站点 key 未配置时自动跳过；失败/超时不阻塞评论 */
+    var TS_SITE = '';   /* 在 blog/data/config.json 的 comments.turnstile 里配置 siteKey 后启用 */
     var MAXLEN = 4000, COOLDOWN = 60;
     var MAX_LINKS = 3, FLOOD_MAX = 5, FLOOD_WINDOW = 10 * 60 * 1000, DUP_WINDOW = 10 * 60 * 1000;
     var GUEST_KEY = 'lzx.blog.guest';
+    var tsToken = '';
+    function turnstileRender(container, onToken) {
+        if (!TS_SITE || !window.turnstile) { onToken(''); return null; }
+        try { return window.turnstile.render(container, { sitekey: TS_SITE, callback: onToken, 'expired-callback': function () { onToken(''); } }); }
+        catch (e) { onToken(''); return null; }
+    }
     var t = function (k, v) { return window.BlogI18n.t(k, v); };
     var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var safeHtml = function (h) { return window.DOMPurify ? DOMPurify.sanitize(h, { ADD_ATTR: ['target'] }) : esc(h); };
@@ -225,20 +233,32 @@
             var mine = S.me && S.me.name === u.login;
             var badge = c.author_association === 'OWNER' ? '<span class="bl-badge">' + esc(t('c.badge.owner')) + '</span>' : '';
             var edited = c.updated_at !== c.created_at ? ' <em class="bl-muted">· ' + esc(t('c.edited')) + '</em>' : '';
-            return '<li class="bl-c" id="bl-c-' + c.id + '" data-id="' + c.id + '" data-login="' + esc(u.login) + '">' +
+            /* 回复关系：有 parent 且父评论在已加载列表里，就显示「回复 @xxx」引用行 */
+            var parent = c.parent_id ? items.filter(function (x) { return x.id === c.parent_id; })[0] : null;
+            var ref = parent ? '<a class="bl-c-ref" href="#bl-c-' + parent.id + '"><span>@' + esc(parent.user.login) + '</span>' + esc(String(parent.body || '').split('\n')[0].slice(0, 60)) + (String(parent.body || '').length > 60 ? '…' : '') + '</a>' : '';
+            return '<li class="bl-c' + (parent ? ' is-reply' : '') + '" id="bl-c-' + c.id + '" data-id="' + c.id + '" data-login="' + esc(u.login) + '">' +
                 avatarHtml(u.login, u.avatar_url) +
                 '<div class="bl-c-main"><div class="bl-c-meta"><span class="bl-c-name">' + esc(u.login) + '</span>' + badge +
                 '<time datetime="' + esc(c.created_at) + '">' + esc(ago(c.created_at)) + '</time>' + edited + '</div>' +
+                ref +
                 '<div class="bl-md bl-c-body">' + (c.body_html || safeHtml(esc(c.body))) + '</div>' +
                 '<div class="bl-c-act">' + reactionBtns(c) + '<span class="bl-sp"></span>' +
                 '<button type="button" class="bl-link" data-act="reply">' + esc(t('c.reply')) + '</button>' +
                 (mine ? '<button type="button" class="bl-link" data-act="edit">' + esc(t('c.edit')) + '</button><button type="button" class="bl-link" data-act="del">' + esc(t('c.delete')) + '</button>' : '') +
+                '<button type="button" class="bl-link bl-link-dim" data-act="report">' + esc(t('c.report')) + '</button>' +
                 '</div></div></li>';
         }
         function renderList() {
             if (!items.length) { listEl.innerHTML = S.loading ? '' : '<li class="bl-muted bl-c-empty">' + esc(t('c.none')) + '</li>'; moreBtn.hidden = true; return; }
-            listEl.innerHTML = (shown ? items.slice(0, shown) : items).map(renderItem).join('');
-            var more = shown ? (items.length > shown || items.length < S.count) : (S.count > items.length);
+            /* 回复排在被回复的那条后面：同一页内按「父在前、子在后」排列，别把回复甩到下一屏 */
+            var sorted = items.slice().sort(function (a, b) {
+                if (!a.parent_id && !b.parent_id) return 0;
+                if (a.parent_id === b.id) return 1;
+                if (b.parent_id === a.id) return -1;
+                return 0;
+            });
+            listEl.innerHTML = (shown ? sorted.slice(0, shown) : sorted).map(renderItem).join('');
+            var more = shown ? (sorted.length > shown || sorted.length < S.count) : (S.count > sorted.length);
             moreBtn.hidden = !more;
             if (!moreBtn.hidden) moreBtn.textContent = t('c.more') + (shown ? ' (' + Math.max(0, S.count - shown) + ')' : '');
         }
@@ -266,7 +286,21 @@
                 ta.hidden = false; ta.dispatchEvent(new Event('input')); ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
             } else if (a === 'del') {
                 if (!confirm(t('c.confirmdel'))) return;
-                try { await api('?id=' + id + '&author=' + encodeURIComponent(S.me.name), { method: 'DELETE' }); say(t('c.deleted'), 'ok'); await reload(); } catch (e) { say(errText(e), 'bad'); }
+                try {
+                    await api('?id=' + id + '&author=' + encodeURIComponent(S.me.name), { method: 'DELETE' });
+                    items = items.filter(function (x) { return x.id !== id && x.parent_id !== id; });
+                    S.count = Math.max(0, S.count - 1);
+                    if (opts && opts.onCount) opts.onCount(S.count);
+                    $('bl-cm-n').textContent = '· ' + t('c.count', { n: S.count });
+                    say(t('c.deleted'), 'ok'); renderList();
+                } catch (e) { say(errText(e), 'bad'); }
+            } else if (a === 'report') {
+                var reason = prompt(t('c.report.ask'), t('c.report.reasons'));
+                if (!reason) return;
+                try {
+                    await api('/report', { method: 'POST', body: { id: id, by: S.me.name, reason: String(reason).slice(0, 200) } });
+                    say(t('c.report.ok'), 'ok');
+                } catch (e) { say(errText(e), 'bad'); }
             } else if (a === 'edit') {
                 var body = li.querySelector('.bl-c-body');
                 body.innerHTML = '<textarea class="bl-cm-editta" rows="4" maxlength="' + MAXLEN + '"></textarea><div class="bl-cm-actions"><button type="button" class="bl-btn" data-x="c">' + esc(t('c.cancel')) + '</button><button type="button" class="bl-btn bl-btn-pri" data-x="s">' + esc(t('c.save')) + '</button></div>';

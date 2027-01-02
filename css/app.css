@@ -4466,6 +4466,19 @@ html.theme-paper .footer-stats b { color: #0a0a0a; }
 #lzx-update .lzx-up-go:focus-visible { background: var(--primary); color: var(--bg-base); }
 @media (max-width: 640px) { #lzx-update { top: calc(60px + env(safe-area-inset-top, 0px)); font-size: 11px; padding-left: 10px; } }
 
+
+/* ============================================================
+   主页去圆角（用户要求：网站主页所有 CSS 圆角一律去掉）
+   只作用于 load.html / index.html 的 body.lzx-home，不影响博客 / 工具 / 关于等独立页面
+   ============================================================ */
+/* 用 :not(#…) 提高优先级，压过 critical.css 里带 ID 的圆角声明 */
+html body.lzx-home,
+html body.lzx-home *:not(#lzx-never-radius#lzx-never-radius2),
+html body.lzx-home *::before,
+html body.lzx-home *::after {
+  border-radius: 0 !important;
+}
+
 /* ===== css/icons.css ===== */
 /* 由 tools/build-icons.mjs 生成，请勿手改。图标：Font Awesome Free 7.1.0, CC BY 4.0 (https://fontawesome.com/license/free)。
    用法与 Font Awesome 兼容：<i class="fas fa-play"></i>、<i class="fab fa-github"></i>、fa-spin。颜色跟随 currentColor，大小跟随 font-size。 */

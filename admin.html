@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Admin · LOOPZLX</title>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-<link rel="stylesheet" href="css/app.css?v=0891542abd">
+<link rel="stylesheet" href="css/app.css?v=bb73739d6e">
 
 <style>
   :root{
@@ -148,6 +148,7 @@
     border:1px solid var(--ad-line);background:var(--ad-panel-2);font-size:13px;font-weight:700;color:var(--ad-fg);overflow:hidden}
   .ad-cacts{display:flex;gap:6px;flex-wrap:wrap;flex:none}
   .ad-cacts .btn{font-size:12px;padding:5px 10px}
+  .ad-badge-warn{color:var(--ad-bad);border-color:color-mix(in srgb,var(--ad-bad) 45%,var(--ad-line))}
   .ad-creply{margin-top:10px}
   .ad-creply textarea{min-height:72px;margin:0 0 8px;font-family:inherit;font-size:13px;line-height:1.6}
   .ad-creply .ad-cacts{justify-content:flex-end}
@@ -307,6 +308,10 @@
 
   <section class="ad-sec" id="sec-comments" data-sec="comments">
     <div class="ad-filterbar">
+      <select id="a-c-mode">
+        <option value="queue">待处理举报</option>
+        <option value="all">全部评论</option>
+      </select>
       <input type="text" id="a-c-q" placeholder="搜索作者 / 文章 / 内容" autocomplete="off">
       <select id="a-c-state">
         <option value="open">开放中</option>
@@ -314,6 +319,7 @@
         <option value="closed">已关闭</option>
       </select>
       <button type="button" class="btn" id="a-c-refresh">刷新</button>
+      <button type="button" class="btn" id="a-c-backup" hidden>导出备份</button>
       <span class="ad-bulk" id="a-c-bulk"></span>
     </div>
     <div class="ad-msg" id="a-c-msg"></div>

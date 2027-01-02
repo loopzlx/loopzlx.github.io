@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "28w01g",
+    "version": "28w01h",
     "line": "2.1",
     "date": "2027-01-02",
-    "note": "修正留言板/评论区头像入口的相对路径（about 页也能正确跳到控制台）",
-    "noteEn": "Fix the avatar link path on the guestbook and comments so the About page also opens the console correctly"
+    "note": "照片墙重做：按一列高度≥一屏反推列数，去掉补高复制，各分辨率与分类不再重复或全宽巨图；评论支持回复引用、举报与站内即时删除，后台新增举报审核队列和 D1 备份导出；主页去掉所有 CSS 圆角",
+    "noteEn": "Photo wall rewritten: columns are derived from the requirement that one column fills a screen, removing filler copies so no duplicates or full-width tiles at any resolution/category. Comments gain reply references, reporting and instant in-page delete; admin adds a moderation queue and D1 backup export; homepage now has no CSS border radius anywhere"
   }
 }

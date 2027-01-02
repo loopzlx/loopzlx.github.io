@@ -26,7 +26,7 @@ async def main():
              "created_at": "2026-12-02T00:00:00Z", "updated_at": "2026-12-02T00:00:00Z", "html_url": "#",
              "body": "thanks", "body_html": "<p>thanks</p>", "reactions": {}}], "mode": "ok"}
         def shape(c):
-            return {"id": c["id"], "slug": c.get("slug", "github-issues-comments"), "parent_id": 0,
+            return {"id": c["id"], "slug": c.get("slug", "github-issues-comments"), "parent_id": c.get("parent_id", 0),
                     "user": c["user"], "author_association": c.get("author_association", "NONE"),
                     "body": c["body"], "body_html": c.get("body_html", "<p>" + c["body"] + "</p>"),
                     "created_at": c["created_at"], "updated_at": c["updated_at"],
@@ -49,7 +49,9 @@ async def main():
                 return await route.fulfill(headers=H, body=json.dumps({"count": len(arr), "items": [shape(c) for c in arr[off:off + lim]], "myReactions": []}))
             if path.endswith("/api/comments") and m == "POST":
                 body = json.loads(req.post_data)
-                c = {"id": 99, "slug": body.get("slug", ""), "user": {"login": body.get("author", "guest"), "avatar_url": body.get("avatar", ""), "html_url": "#"},
+                nid = max([x["id"] for x in state["comments"]] or [98]) + 1
+                c = {"id": nid, "slug": body.get("slug", ""), "parent_id": int(body.get("parent_id") or 0),
+                     "user": {"login": body.get("author", "guest"), "avatar_url": body.get("avatar", ""), "html_url": "#"},
                      "author_association": "NONE", "created_at": "2026-12-05T00:00:00Z", "updated_at": "2026-12-05T00:00:00Z",
                      "body": body.get("body", ""), "body_html": "<p>new</p>", "reactions": {}}
                 state["comments"].append(c); return await route.fulfill(status=201, headers=H, body=json.dumps({"item": shape(c)}))
@@ -61,6 +63,8 @@ async def main():
                 for c in state["comments"]:
                     if c["id"] == cid: c["body"] = body.get("body", c["body"]); c["updated_at"] = "2026-12-06T00:00:00Z"
                 return await route.fulfill(headers=H, body=json.dumps({"item": shape(next(c for c in state["comments"] if c["id"] == cid))}))
+            if path.endswith("/api/comments/report") and m == "POST":
+                return await route.fulfill(headers=H, body=json.dumps({"ok": True, "count": 1}))
             if path.endswith("/api/comments/react") and m == "POST":
                 body = json.loads(req.post_data); cid = int(body.get("id", 0)); kind = body.get("kind", "+1")
                 for c in state["comments"]:
@@ -146,6 +150,21 @@ async def main():
         await pg.fill("#bl-cm-ta", "第一条评论 **bold**"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(800)
         ok(any(c[0] == "POST" and "/api/comments" in c[1] for c in calls), "POST 评论发出")
         ok(await pg.locator(".bl-c").count() == 3, "发表后列表刷新为 3 条")
+        # 回复关系 + 举报（先清掉本地冷却，测试里不等 60 秒）
+        await pg.evaluate("()=>localStorage.removeItem('lzx.blog.lastpost')")
+        await pg.locator("#bl-c-11 [data-act=reply]").click(); await pg.wait_for_timeout(200)
+        ta2 = pg.locator("#bl-cm-ta"); await ta2.fill("这是回复")
+        await pg.click("#bl-cm-send"); await pg.wait_for_timeout(600)
+        ok(await pg.locator(".bl-c.is-reply").count() >= 1, "回复评论有引用行")
+        ok(await pg.locator(".bl-c-ref").count() >= 1, "回复显示 @父评论")
+        pg.once("dialog", lambda d: asyncio.ensure_future(d.accept("spam link")))
+        await pg.locator("#bl-c-11 [data-act=report]").click(); await pg.wait_for_timeout(500)
+        ok("举报" in await pg.inner_text("#bl-cm-msg") or "Report" in await pg.inner_text("#bl-cm-msg"), "举报成功提示")
+        # 删除后立即从列表消失（不刷新也能看到）
+        n_before = await pg.locator(".bl-c").count()
+        pg.once("dialog", lambda d: asyncio.ensure_future(d.accept()))
+        await pg.locator(".bl-c [data-act=del]").first.click(); await pg.wait_for_timeout(400)
+        ok(await pg.locator(".bl-c").count() == n_before - 1, "删除后评论立即从列表消失")
         ok(await pg.locator(".bl-c img.bl-av").count() >= 1, "评论显示自定义头像")
         await pg.locator(".bl-cm").screenshot(path=os.path.join(os.environ.get("OUT_DIR", "/tmp"), "blog-comments.png"))
         await pg.fill("#bl-cm-ta", "太快了"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(300)
