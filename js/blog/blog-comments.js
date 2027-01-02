@@ -6,7 +6,7 @@
 (function () {
     'use strict';
     var API = 'https://loopzlx.eu.cc/api/comments';
-    var MAXLEN = 4000, COOLDOWN = 20;
+    var MAXLEN = 4000, COOLDOWN = 60;
     var MAX_LINKS = 3, FLOOD_MAX = 5, FLOOD_WINDOW = 10 * 60 * 1000, DUP_WINDOW = 10 * 60 * 1000;
     var GUEST_KEY = 'lzx.blog.guest';
     var t = function (k, v) { return window.BlogI18n.t(k, v); };
@@ -39,7 +39,14 @@
         }
         var data;
         try { data = await res.json(); } catch (e) { throw ApiError('other', res.status); }
-        if (!res.ok) throw ApiError(res.status === 429 ? 'rate' : (res.status === 403 ? 'perm' : 'other'), res.status);
+        if (!res.ok) {
+            var err = ApiError(res.status === 429 ? 'rate' : (res.status === 403 ? 'perm' : 'other'), res.status);
+            err.code = data && data.error;
+            var ra = res.headers.get('x-lzx-retry-after') || res.headers.get('retry-after');
+            err.retryAfter = ra ? Math.max(1, +ra) : 0;
+            err.dailyLimit = res.headers.get('x-lzx-daily-limit') === '1';
+            throw err;
+        }
         if (key) { cache[key] = { t: Date.now(), v: data }; storedPut(key, data); }
         else clearCache();
         return data;
@@ -47,7 +54,7 @@
     function errText(e) {
         var k = e && e.kind;
         if (k === 'net') return t('c.err.net');
-        if (k === 'rate') return t('c.flood');
+        if (k === 'rate') return e && e.dailyLimit ? t('c.daily') : (e && e.retryAfter ? t('c.cooldown', { n: e.retryAfter }) : t('c.flood'));
         if (k === 'perm') return t('c.err.perm');
         return t('c.err.other', { x: (e && e.status) || '?' });
     }
@@ -65,11 +72,40 @@
             if (o && o.name) return o;
         } catch (e) {}
         var n = 'guest-' + Math.random().toString(36).slice(2, 8);
-        var me = { name: n, badge: '' };
+        var me = { name: n, badge: '', avatar: '' };
         try { localStorage.setItem(GUEST_KEY, JSON.stringify(me)); } catch (e) {}
         return me;
     }
     function setMe(me) { try { localStorage.setItem(GUEST_KEY, JSON.stringify(me)); } catch (e) {} }
+    function avatarHtml(name, avatar, extra) {
+        if (avatar) return '<img class="bl-av' + (extra ? ' ' + extra : '') + '" alt="" src="' + esc(avatar) + '" referrerpolicy="no-referrer">';
+        var ch = String(name || '?').trim().charAt(0).toUpperCase() || '?';
+        return '<div class="bl-av bl-av-txt' + (extra ? ' ' + extra : '') + '" aria-hidden="true">' + esc(ch) + '</div>';
+    }
+    /* 本机把图片裁成 96×96 的小图（webp 优先，退 jpeg），体积控制在 60KB 内 */
+    function resizeAvatar(file, cb) {
+        var fr = new FileReader();
+        fr.onerror = function () { cb(''); };
+        fr.onload = function () {
+            var img = new Image();
+            img.onerror = function () { cb(''); };
+            img.onload = function () {
+                try {
+                    var size = 96, c = document.createElement('canvas');
+                    c.width = c.height = size;
+                    var ctx = c.getContext('2d');
+                    var s = Math.min(img.width, img.height);
+                    ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+                    var out = c.toDataURL('image/webp', 0.8);
+                    if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', 0.8);
+                    if (out.length > 60000) out = c.toDataURL('image/jpeg', 0.6);
+                    cb(out.length <= 60000 ? out : '');
+                } catch (e) { cb(''); }
+            };
+            img.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+    }
 
     function mount(el, post, cfg, opts) {
         var C = (cfg && cfg.comments) || cfg || {};
@@ -97,10 +133,27 @@
         }
         function renderAuth() {
             var a = $('bl-cm-auth');
-            a.innerHTML = '<span>' + esc(t('c.as', { x: S.me.name })) + '</span> <button type="button" class="bl-link" id="bl-cm-name">' + esc(t('c.editname')) + '</button>' +
-                '<form id="bl-cm-namef" hidden><input id="bl-cm-namei" maxlength="40" value="' + esc(S.me.name) + '" aria-label="' + esc(t('c.editname')) + '"><button type="submit" class="bl-btn">' + esc(t('c.save')) + '</button></form>';
+            a.innerHTML = avatarHtml(S.me.name, S.me.avatar) +
+                '<span>' + esc(t('c.as', { x: S.me.name })) + '</span>' +
+                '<button type="button" class="bl-link" id="bl-cm-name">' + esc(t('c.editname')) + '</button>' +
+                '<button type="button" class="bl-link" id="bl-cm-avbtn">' + esc(t('c.avatar')) + '</button>' +
+                '<form id="bl-cm-namef" hidden><input id="bl-cm-namei" maxlength="40" value="' + esc(S.me.name) + '" aria-label="' + esc(t('c.editname')) + '"><button type="submit" class="bl-btn">' + esc(t('c.save')) + '</button></form>' +
+                '<form id="bl-cm-avf" class="bl-cm-avf" hidden>' +
+                '<p class="bl-cm-auth-hint">' + esc(t('c.avatar.hint')) + '</p>' +
+                '<input type="file" id="bl-cm-avfile" accept="image/*" aria-label="' + esc(t('c.avatar')) + '">' +
+                '<button type="button" class="bl-btn" id="bl-cm-avreset">' + esc(t('c.avatar.reset')) + '</button>' +
+                '</form>';
             $('bl-cm-name').onclick = function () { var f = $('bl-cm-namef'); f.hidden = !f.hidden; if (!f.hidden) $('bl-cm-namei').focus(); };
             $('bl-cm-namef').onsubmit = function (ev) { ev.preventDefault(); var v = $('bl-cm-namei').value.trim(); if (v) { S.me.name = v; setMe(S.me); renderAuth(); renderEditor(); } $('bl-cm-namef').hidden = true; };
+            $('bl-cm-avbtn').onclick = function () { var f = $('bl-cm-avf'); f.hidden = !f.hidden; };
+            $('bl-cm-avfile').onchange = function (ev) {
+                var f = ev.target.files && ev.target.files[0]; if (!f) return;
+                resizeAvatar(f, function (url) {
+                    if (!url) { say(t('c.avatar.bad'), 'bad'); return; }
+                    S.me.avatar = url; setMe(S.me); say('', ''); renderAuth(); renderList();
+                });
+            };
+            $('bl-cm-avreset').onclick = function () { S.me.avatar = ''; setMe(S.me); renderAuth(); renderList(); };
         }
         function renderEditor() {
             var ed = $('bl-cm-edit');
@@ -150,7 +203,7 @@
                 if (wait > 0) { say(t('c.cooldown', { n: wait }), 'bad'); return; }
                 if (S.busy) return; S.busy = true; send.disabled = true; send.textContent = t('c.sending');
                 try {
-                    var made = await api('', { method: 'POST', body: { slug: slug, author: S.me.name, body: body, parent_id: S.replyTo, hp: $('bl-cm-hp').value } });
+                    var made = await api('', { method: 'POST', body: { slug: slug, author: S.me.name, body: body, parent_id: S.replyTo, hp: $('bl-cm-hp').value, avatar: S.me.avatar || '' } });
                     /* 先把新评论放进列表：即使随后的刷新请求失败，也不会看起来「发了没显示」 */
                     if (made && made.item) { items.unshift(made.item); S.count++; renderList(); }
                     ta.value = ''; upd(); try {
@@ -160,7 +213,12 @@
                         localStorage.setItem('lzx.blog.lastbody', JSON.stringify({ h: hash, t: Date.now() }));
                     } catch (e) {}
                     S.replyTo = 0; say(t('c.posted'), 'ok'); await reload();
-                } catch (e) { say(errText(e), 'bad'); }
+                } catch (e) {
+                    say(errText(e), 'bad');
+                    if (e && e.kind === 'rate' && e.retryAfter) {
+                        try { localStorage.setItem('lzx.blog.lastpost', String(Date.now() - (COOLDOWN - e.retryAfter) * 1000)); } catch (x) {}
+                    }
+                }
                 S.busy = false; send.disabled = false; send.textContent = t('c.submit');
             };
         }
@@ -175,9 +233,8 @@
             var mine = S.me && S.me.name === u.login;
             var badge = c.author_association === 'OWNER' ? '<span class="bl-badge">' + esc(t('c.badge.owner')) + '</span>' : '';
             var edited = c.updated_at !== c.created_at ? ' <em class="bl-muted">· ' + esc(t('c.edited')) + '</em>' : '';
-            var initial = String(u.login || '?').trim().charAt(0).toUpperCase() || '?';
             return '<li class="bl-c" id="bl-c-' + c.id + '" data-id="' + c.id + '" data-login="' + esc(u.login) + '">' +
-                '<div class="bl-av bl-av-txt" aria-hidden="true">' + esc(initial) + '</div>' +
+                avatarHtml(u.login, u.avatar_url) +
                 '<div class="bl-c-main"><div class="bl-c-meta"><span class="bl-c-name">' + esc(u.login) + '</span>' + badge +
                 '<time datetime="' + esc(c.created_at) + '">' + esc(ago(c.created_at)) + '</time>' + edited + '</div>' +
                 '<div class="bl-md bl-c-body">' + (c.body_html || safeHtml(esc(c.body))) + '</div>' +

@@ -49,7 +49,7 @@ async def main():
                 return await route.fulfill(headers=H, body=json.dumps({"count": len(arr), "items": [shape(c) for c in arr[off:off + lim]], "myReactions": []}))
             if path.endswith("/api/comments") and m == "POST":
                 body = json.loads(req.post_data)
-                c = {"id": 99, "slug": body.get("slug", ""), "user": {"login": body.get("author", "guest"), "avatar_url": "", "html_url": "#"},
+                c = {"id": 99, "slug": body.get("slug", ""), "user": {"login": body.get("author", "guest"), "avatar_url": body.get("avatar", ""), "html_url": "#"},
                      "author_association": "NONE", "created_at": "2026-12-05T00:00:00Z", "updated_at": "2026-12-05T00:00:00Z",
                      "body": body.get("body", ""), "body_html": "<p>new</p>", "reactions": {}}
                 state["comments"].append(c); return await route.fulfill(status=201, headers=H, body=json.dumps({"item": shape(c)}))
@@ -133,15 +133,21 @@ async def main():
         # —— 评论：D1 API
         await pg.goto(BASE + "#/post/github-issues-comments"); await pg.wait_for_selector(".bl-c")
         ok(await pg.locator(".bl-c").count() == 2, "匿名读到 2 条评论")
-        ok(await pg.locator(".bl-c .bl-av-txt").count() == 2 and await pg.evaluate("()=>document.querySelector('.bl-c-main').getBoundingClientRect().width > 200"), "评论卡片保持「头像 + 正文」两列布局")
+        ok(await pg.locator(".bl-c .bl-av").count() == 2 and await pg.evaluate("()=>document.querySelector('.bl-c-main').getBoundingClientRect().width > 200"), "评论卡片保持「头像 + 正文」两列布局")
         ok(await pg.evaluate("()=>window.__xss") is None, "评论里的 <script>/onerror 已被清洗")
         ok(await pg.locator(".bl-badge").count() == 1, "作者徽章")
         ok(await pg.locator("#bl-cm-ta").count() == 1, "无需登录即可输入评论")
         ok("guest-" in await pg.inner_text("#bl-cm-auth"), "自动分配访客昵称")
+        import base64
+        open("/tmp/lzx-av.png", "wb").write(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
+        await pg.set_input_files("#bl-cm-avfile", "/tmp/lzx-av.png"); await pg.wait_for_timeout(700)
+        ok(await pg.evaluate("()=>{const m=JSON.parse(localStorage.getItem('lzx.blog.guest')||'{}');return (m.avatar||'').indexOf('data:image/')===0}"), "自定义头像保存到本机")
+        ok(await pg.locator("#bl-cm-auth img.bl-av").count() == 1, "头像预览显示")
         # 发表 + 删除
         await pg.fill("#bl-cm-ta", "第一条评论 **bold**"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(800)
         ok(any(c[0] == "POST" and "/api/comments" in c[1] for c in calls), "POST 评论发出")
         ok(await pg.locator(".bl-c").count() == 3, "发表后列表刷新为 3 条")
+        ok(await pg.locator(".bl-c img.bl-av").count() >= 1, "评论显示自定义头像")
         await pg.locator(".bl-cm").screenshot(path=os.path.join(os.environ.get("OUT_DIR", "/tmp"), "blog-comments.png"))
         await pg.fill("#bl-cm-ta", "太快了"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(300)
         ok("秒" in await pg.inner_text("#bl-cm-msg"), "冷却限制")

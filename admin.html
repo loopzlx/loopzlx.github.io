@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://api.github.com https://loopzlx-oauth.vercel.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://api.github.com https://loopzlx-oauth.vercel.app https://loopzlx.eu.cc; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin · LOOPZLX</title>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -165,12 +165,22 @@
       <h1>需要验证身份</h1>
       <p>这是一个私人后台。用 GitHub 登录，且账号必须是 <code>@loopzlx</code> 本人，验证通过后才会显示功能。</p>
       <button type="button" class="btn btn-primary" id="a-in"><i class="fab fa-github"></i> 用 GitHub 登录</button>
+      <details class="ad-gate-alt" open><summary>站长口令</summary>
+        <p>输入站长口令验证身份（可管理评论）。</p>
+        <form id="a-pw-f" autocomplete="off"><input type="password" id="a-pw" placeholder="站长口令" spellcheck="false" autocomplete="off"> <button type="submit" class="btn">验证</button></form>
+      </details>
+      <details class="ad-gate-alt"><summary>Telegram 验证码</summary>
+        <p>向管理员 Telegram 发送 6 位验证码，5 分钟内有效。</p>
+        <button type="button" class="btn" id="a-otp-send">发送验证码</button>
+        <form id="a-otp-f" autocomplete="off"><input type="text" id="a-otp" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code"> <button type="submit" class="btn">验证</button></form>
+      </details>
       <details class="ad-gate-alt"><summary>OAuth 服务不可用？用 Token 登录</summary>
         <p>fine-grained Token，仅选站点仓库，权限 <code>Contents: Read and write</code>。登录后会一直保存在这台设备上（可在后台退出），只发给 api.github.com。</p>
         <form id="a-tok-f" autocomplete="off"><input type="password" id="a-tok" placeholder="github_pat_…" spellcheck="false" autocomplete="off"> <button type="submit" class="btn">登录</button></form>
       </details>
       <div class="ad-gate-err" id="a-gate-err"></div>
       <div class="ad-gate-hint" id="a-gate-hint"></div>
+      <div class="ad-gate-hint">口令 / Telegram 验证可管理评论；写文章、改文章仍需 GitHub 登录。</div>
     </div>
   </div>
 

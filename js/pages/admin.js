@@ -67,6 +67,27 @@
   /* ---------- 门禁：先验身份，再显示功能 ---------- */
   var OWNER = 'loopzlx';
   function authed() { return !!TOKEN && LOGIN === OWNER; }
+  /* 站长验证（口令 / Telegram 验证码）：只解锁评论管理，写文章仍需 GitHub 写权限 */
+  var ADMIN = '';
+  var ADM_KEY = 'lzx.admin.tk';
+  var ADM_API = 'https://loopzlx.eu.cc/api/admin';
+  function savedAdmin() { try { return localStorage.getItem(ADM_KEY) || ''; } catch (e) { return ''; } }
+  function rememberAdmin(v) { ADMIN = v || ''; try { if (v) localStorage.setItem(ADM_KEY, v); else localStorage.removeItem(ADM_KEY); } catch (e) {} }
+  function hasAdmin() { return !!ADMIN; }
+  function unlocked() { return authed() || hasAdmin(); }
+  function admFetch(path, opt) {
+    opt = opt || {};
+    return fetch(ADM_API + path, {
+      method: opt.method || 'GET',
+      headers: Object.assign({ Authorization: 'Bearer ' + ADMIN }, opt.body ? { 'content-type': 'application/json' } : {}),
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error((j && j.error) || ('HTTP ' + r.status)); e.status = r.status; e.code = j && j.error; throw e; }
+        return j;
+      });
+    });
+  }
 
   function gate(on, msg) {
     var g = $('#a-gate'), tabs = $('#a-tabs'), st = $('#a-status'), main = $('.ad-main');
@@ -82,17 +103,23 @@
 
   function setStatus() {
     var box = $('#a-status');
-    if (authed()) {
+    if (unlocked()) {
       gate(true);
       if (box) {
         box.className = 'ad-state is-ok';
-        box.innerHTML = '已登录 <b>@' + esc(LOGIN) + '</b> · <a href="#" id="a-out">退出</a>';
+        if (authed()) box.innerHTML = '已登录 <b>@' + esc(LOGIN) + '</b> · <a href="#" id="a-out">退出</a>';
+        else box.innerHTML = '站长已验证（口令 / Telegram）· 仅可管理评论 · <a href="#" id="a-out">退出</a>';
       }
       var out = $('#a-out'); if (out) out.onclick = function (e) { e.preventDefault(); logout(); };
-      var f = $('#a-form'); if (f) { f.removeAttribute('disabled'); f.classList.remove('is-locked'); }
-      showTab(location.hash.slice(1));
-      if (draftDirty) { var dm = $('#a-msg'); if (dm && !dm.textContent.trim()) { dm.className = 'ad-msg'; dm.textContent = '已恢复本地草稿，可继续编辑或点「丢弃草稿」清空。'; } }
-      loadList(); loadOverview();
+      var f = $('#a-form'); if (f) { if (authed()) { f.removeAttribute('disabled'); f.classList.remove('is-locked'); } else { f.setAttribute('disabled', ''); f.classList.add('is-locked'); } }
+      if (authed()) {
+        showTab(location.hash.slice(1));
+        if (draftDirty) { var dm = $('#a-msg'); if (dm && !dm.textContent.trim()) { dm.className = 'ad-msg'; dm.textContent = '已恢复本地草稿，可继续编辑或点「丢弃草稿」清空。'; } }
+        loadList(); loadOverview();
+      } else {
+        showTab(location.hash.slice(1) === 'comments' ? 'comments' : 'comments');
+        loadComments();
+      }
       return;
     }
 
@@ -114,12 +141,52 @@
         LOGIN = u.login; rememberToken(v, u); setStatus();
       }).catch(function () { TOKEN = ''; LOGIN = ''; forgetToken(); setStatus(); var g = $('#a-gate-err'); if (g) g.textContent = 'Token 无效或已过期。'; });
     };
+    /* 站长口令 */
+    var pwf = $('#a-pw-f');
+    if (pwf) pwf.onsubmit = function (e) {
+      e.preventDefault();
+      var pw = ($('#a-pw').value || '').trim(); if (!pw) return;
+      $('#a-gate-err').textContent = '';
+      fetch('https://loopzlx.eu.cc/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: pw }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok || !x.j.token) throw new Error('口令不正确');
+          rememberAdmin(x.j.token); $('#a-pw').value = ''; setStatus();
+        })
+        .catch(function (er) { var g = $('#a-gate-err'); if (g) g.textContent = '验证失败：' + (er && er.message || '口令不正确'); });
+    };
+    /* Telegram 验证码 */
+    var otpSend = $('#a-otp-send');
+    if (otpSend) otpSend.onclick = function () {
+      otpSend.disabled = true; otpSend.textContent = '发送中…';
+      fetch('https://loopzlx.eu.cc/api/admin/otp/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j, status: r.status }; }); })
+        .then(function (x) {
+          if (!x.ok) throw new Error(x.j && x.j.error === 'cooldown' ? '发送太频繁，稍后再试' : '发送失败');
+          var g = $('#a-gate-hint'); if (g) g.textContent = '验证码已发送到管理员 Telegram。';
+        })
+        .catch(function (er) { var g = $('#a-gate-err'); if (g) g.textContent = er.message; })
+        .then(function () { otpSend.disabled = false; otpSend.textContent = '发送验证码'; });
+    };
+    var otpf = $('#a-otp-f');
+    if (otpf) otpf.onsubmit = function (e) {
+      e.preventDefault();
+      var code = ($('#a-otp').value || '').replace(/\D/g, ''); if (code.length !== 6) { $('#a-gate-err').textContent = '请输入 6 位验证码'; return; }
+      fetch('https://loopzlx.eu.cc/api/admin/otp/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok || !x.j.token) throw new Error('验证码不正确或已过期');
+          rememberAdmin(x.j.token); $('#a-otp').value = ''; setStatus();
+        })
+        .catch(function (er) { var g = $('#a-gate-err'); if (g) g.textContent = er.message; });
+    };
     lockForm();
   }
 
   function logout() {
     TOKEN = LOGIN = '';
     forgetToken();
+    rememberAdmin('');
     setStatus();
   }
 
@@ -128,16 +195,22 @@
   var CURTAB = 'overview';
   function showTab(name) {
     if (['overview', 'write', 'posts', 'comments'].indexOf(name) < 0) name = 'overview';
+    if (!authed() && (name === 'write' || name === 'posts')) name = 'comments';
     CURTAB = name;
     document.querySelectorAll('.ad-tab').forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });
     document.querySelectorAll('.ad-sec').forEach(function (s) { s.classList.toggle('is-on', s.dataset.sec === name); });
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
-    if (name === 'comments' && authed()) loadComments();
+    if (name === 'comments' && unlocked()) loadComments();
   }
 
   /* ---------- 概览 ---------- */
   async function loadOverview() {
     var stats = $('#a-stats'), cl = $('#a-commits');
+    if (!authed()) {
+      if (stats) stats.innerHTML = '<div class="ad-stat"><b>—</b><span>写文章需要 GitHub 登录</span></div>';
+      if (cl) cl.innerHTML = '<li class="ad-msg">概览与文章管理需要 GitHub 登录；站长口令 / Telegram 验证只解锁评论管理。</li>';
+      return;
+    }
     try {
       var idxFile = await gh('/repos/' + CFG.repo + '/contents/blog/data/posts.json?ref=main');
       var idx = idxFile ? JSON.parse(unb64(idxFile.content)) : { posts: [] };
@@ -805,9 +878,42 @@
         '<button type="button" class="btn btn-primary" data-c="reply-send">发送回复</button></div></div></li>';
     }).join('');
   }
+  /* D1 评论管理（站长口令 / Telegram 验证即可） */
+  var d1Cache = [];
+  function renderD1Comments() {
+    var box = $('#a-clist');
+    if (!box) return;
+    var bulk = $('#a-c-bulk');
+    if (bulk) bulk.textContent = 'D1 共 ' + d1Cache.length + ' 条';
+    if (!d1Cache.length) { box.innerHTML = '<li class="ad-msg">暂无评论</li>'; return; }
+    box.innerHTML = d1Cache.map(function (it) {
+      var d = new Date(it.created_at || Date.now());
+      var gone = it.status === 'deleted';
+      var who = (it.user && it.user.login) || it.author || '?';
+      return '<li class="ad-citem" data-d1="' + Number(it.id) + '">' +
+        '<div class="ad-chead"><div class="ad-cmain"><span>' + esc(who) + '</span>' +
+        ' <span class="ad-badge">' + (gone ? '已删除' : (it.author_association === 'OWNER' ? '站长' : '正常')) + '</span>' +
+        '<span class="ad-cmeta">#' + Number(it.id) + ' · ' + esc(it.slug || '') + ' · ' + d.toLocaleString() + '</span>' +
+        '<div class="ad-cmeta">' + esc(String(it.body || '').slice(0, 300)) + '</div></div>' +
+        '<div class="ad-cacts">' + (gone ? '' : '<button type="button" class="btn ad-del" data-c="d1-del">删除</button>') + '</div></div></li>';
+    }).join('');
+  }
+  async function loadD1Comments() {
+    var box = $('#a-clist');
+    if (!box) return;
+    box.innerHTML = '<li class="ad-msg">读取中…</li>';
+    try {
+      var j = await admFetch('/comments?limit=200');
+      d1Cache = j.items || [];
+      renderD1Comments();
+    } catch (e) {
+      box.innerHTML = '<li class="ad-msg is-bad">读取失败：' + esc(e.message) + '</li>';
+    }
+  }
   async function loadComments() {
     var box = $('#a-clist');
-    if (!box || !authed()) return;
+    if (!box || !unlocked()) return;
+    if (hasAdmin()) return loadD1Comments();
     var repo = CFG && CFG.comments && CFG.comments.repo;
     if (!repo) { box.innerHTML = '<li class="ad-msg">没有配置评论仓库</li>'; return; }
     box.innerHTML = '<li class="ad-msg">读取中…</li>';
@@ -827,9 +933,21 @@
   }
   async function handleCommentAction(btn) {
     var item = btn.closest('.ad-citem'); if (!item) return;
+    var act = btn.getAttribute('data-c');
+    if (act === 'd1-del') {
+      var id = Number(item.getAttribute('data-d1'));
+      if (!confirm('确定删除这条评论吗？')) return;
+      btn.disabled = true; btn.textContent = '…';
+      try {
+        var r = await fetch('https://loopzlx.eu.cc/api/comments?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + ADMIN } });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        cmsg('已删除 #' + id, false);
+        await loadD1Comments();
+      } catch (e) { cmsg('删除失败：' + e.message, true); btn.disabled = false; btn.textContent = '删除'; }
+      return;
+    }
     var num = Number(item.getAttribute('data-num'));
     var repo = CFG.comments.repo;
-    var act = btn.getAttribute('data-c');
     if (act === 'reply-toggle') { var rep = item.querySelector('.ad-creply'); if (rep) { rep.hidden = !rep.hidden; if (!rep.hidden) { var ta = rep.querySelector('textarea'); if (ta) ta.focus(); } } return; }
     if (act === 'reply-cancel') { var rp = item.querySelector('.ad-creply'); if (rp) rp.hidden = true; return; }
     if (act === 'reply-send') {
@@ -970,6 +1088,7 @@
       restoreDraft();
       updateStats();
       hidePreview();
+      ADMIN = savedAdmin();
       TOKEN = savedToken();
       LOGIN = TOKEN ? cachedLogin() : '';
       if (TOKEN && LOGIN) {
@@ -983,6 +1102,10 @@
       } else if (TOKEN) {
         gh('/user').then(function (u) { LOGIN = u && u.login || ''; if (u) rememberToken(TOKEN, u); setStatus(); }).catch(function () { TOKEN = ''; LOGIN = ''; forgetToken(); setStatus(); });
       } else setStatus();
+      /* 站长令牌（口令 / Telegram）后台静默校验，失效就清掉 */
+      if (ADMIN) {
+        admFetch('/whoami').then(function () { setStatus(); }).catch(function () { rememberAdmin(''); setStatus(); });
+      }
       /* 在主页/其它标签页登录或退出后，后台自动跟进，不需要手动刷新 */
       if (window.LZXOAuth && LZXOAuth.onChange) {
         LZXOAuth.onChange(function () {

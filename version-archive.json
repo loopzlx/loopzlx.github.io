@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "27w53b",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "三个工具页引用的共享样式脚本（主题皮肤 / 双语层）之前停在 26w53w，改版后浏览器一直吃旧缓存，现在纳入发版统一换串",
+      "noteEn": "The shared script behind the three Tools pages (theme skin + bilingual layer) was stuck at 26w53w, so browsers kept serving a stale cached copy; it is now versioned by the release itself."
+    },
+    {
       "version": "27w53a",
       "line": "8.2",
       "date": "2026-12-31",

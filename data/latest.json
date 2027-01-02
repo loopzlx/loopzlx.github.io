@@ -1,7 +1,14 @@
 {
-  "version": "28w01d",
+  "version": "28w01e",
   "line": "2.1",
   "items": [
+    {
+      "version": "28w01e",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "评论增强：匿名发言限时（60 秒一条、每天 20 条，服务端强制）；自定义头像（本机裁剪 96×96，随评论显示）；后台新增站长口令与 Telegram 验证码两种验证方式，可管理 D1 评论",
+      "noteEn": "Comment upgrades: anonymous posting limits (one per 60s, 20/day, enforced server-side); custom avatars (cropped locally to 96×96 and shown with comments); admin gate adds password and Telegram one-time-code verification for managing D1 comments"
+    },
     {
       "version": "28w01d",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-02",
       "note": "修复评论发了不显示：Service Worker 不再缓存 /api/ 接口并清理旧缓存，发评论后立即显示；保留 GitHub Issues 评论方案，可通过 blog/data/config.json 的 comments.provider 切换",
       "noteEn": "Fix comments not appearing after posting: the service worker no longer caches /api/ endpoints and purges stale entries; new comments show immediately. Keep the GitHub Issues comment backend selectable via comments.provider in blog/data/config.json"
-    },
-    {
-      "version": "28w01b",
-      "line": "2.1",
-      "date": "2027-01-02",
-      "note": "博客与留言板评论迁移到 Cloudflare D1 + Worker + TG bot 通知：免登录昵称留言、Markdown、表情回应、编辑与删除",
-      "noteEn": "Blog and guestbook comments moved to Cloudflare D1 + Worker + Telegram bot notifications: name-only posting, Markdown, reactions, edit and delete"
     }
   ]
 }
