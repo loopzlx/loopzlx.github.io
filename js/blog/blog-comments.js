@@ -66,6 +66,12 @@
         if (s < 86400 * 30) return t('time.d', { n: Math.floor(s / 86400) });
         return new Date(iso).toLocaleDateString(window.BlogI18n.lang === 'en' ? 'en-US' : 'zh-CN');
     }
+    /* 站点根相对路径：/blog/index.html → ../ ；/html/about/about.html → ../../ */
+    function siteRoot() {
+        var dir = location.pathname.replace(/[^/]*$/, '');
+        var n = dir.split('/').filter(Boolean).length;
+        return new Array(n + 1).join('../');
+    }
     function getMe() {
         try {
             var o = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
@@ -136,7 +142,7 @@
             a.innerHTML = avatarHtml(S.me.name, S.me.avatar) +
                 '<span>' + esc(t('c.as', { x: S.me.name })) + '</span>' +
                 '<button type="button" class="bl-link" id="bl-cm-name">' + esc(t('c.editname')) + '</button>' +
-                '<a class="bl-link" href="../load.html#console" title="' + esc(t('c.avatar.hint')) + '">' + esc(t('c.avatar')) + ' ↗</a>' +
+                '<a class="bl-link" href="' + esc(siteRoot()) + 'load.html#console" title="' + esc(t('c.avatar.hint')) + '">' + esc(t('c.avatar')) + ' ↗</a>' +
                 '<form id="bl-cm-namef" hidden><input id="bl-cm-namei" maxlength="40" value="' + esc(S.me.name) + '" aria-label="' + esc(t('c.editname')) + '"><button type="submit" class="bl-btn">' + esc(t('c.save')) + '</button></form>';
             $('bl-cm-name').onclick = function () { var f = $('bl-cm-namef'); f.hidden = !f.hidden; if (!f.hidden) $('bl-cm-namei').focus(); };
             $('bl-cm-namef').onsubmit = function (ev) { ev.preventDefault(); var v = $('bl-cm-namei').value.trim(); if (v) { S.me.name = v; setMe(S.me); renderAuth(); renderEditor(); } $('bl-cm-namef').hidden = true; };

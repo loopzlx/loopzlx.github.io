@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "8.3",
+      "line": "8.3",
+      "date": "2027-01-01",
+      "note": "把「发版这事本身」做可靠，然后把 27w53 这一串快照收成一个里程碑：①新增 npm run ship，把构建→关键CSS→升版本→发布包自检→推送固化成一条命令（顺序错会悄悄发坏包，之前 index.html 的 ?v=0.0.0 就是单跑 build-index 留下的）②构建体检新增缓存串断言：入口页与 madeline 地址的 ?v= 必须等于 version.json，且不许出现 0.0.0 ③新增 tests/38-boot-lock 回归：慢网下在加载动画上拖拽/滚轮必须一动不动、解锁后不留 fixed（这个 bug 当时 37 个用例全绿也没抓到）④GameHub 的 MADELINE 加了失败兜底：同源页先 HEAD 预检，边缘 5xx 不再是黑板，环停下给一句人话 + 重试，3 秒慢提示、页面自己 postMessage 报就绪/出错，地址也带版本串不再吃旧缓存；新增 tests/39-toy-fallback ⑤madeline 页自身：竖屏提示横屏、脚本异常上报宿主、6 秒没进世界就报警 ⑥本批 17 条快照并入版本归档，更新日志回到可读状态",
+      "noteEn": "Making the release process itself reliable, and folding the 27w53 snapshots into one milestone: (1) npm run ship now runs build → critical CSS → version bump → package self-check → push in one command, because a wrong order ships a broken build silently (the ?v=0.0.0 in index.html came from running build-index alone). (2) The build check now asserts every ?v= on the entry pages and on the madeline address equals version.json and is never 0.0.0. (3) New tests/38-boot-lock: under a slow network, dragging or wheeling on the landing animation must not move the page, and no fixed body may be left behind — the original bug shipped with all 37 tests green. (4) MADELINE inside GameHub gets a real failure path: same-origin HEAD probe, so an edge 5xx is no longer a black board; the ring stops, says what happened and offers RETRY, a 3s slow hint, the page posts ready/error to its host, and its address carries a version string. New tests/39-toy-fallback covers it. (5) The madeline page itself: a rotate-for-more-room hint in portrait, script errors reported to the host, and a 6s alarm if the world never starts. (6) The 17 snapshots from this batch move into the version archive so the changelog reads again."
+    },
+    {
       "version": "27w53c",
       "line": "8.2",
       "date": "2026-12-31",
