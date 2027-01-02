@@ -12,10 +12,10 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "27w53v",
+    "version": "27w53w",
     "line": "2.1",
     "date": "2027-01-02",
-    "note": "资源库 UI 重做成极简列表（1px 线 + 明度差、无渐变/无阴影/8px 圆角）；新版本刷新条改成导航下方居中的悬浮小条，不再把导航顶下去；全站删除所有渐变色（主样式、各模块样式、工具页与 JS 动态样式里的 gradient 全部换成纯色）",
-    "noteEn": "Resources UI rebuilt as a minimal list (1px lines + value steps, no gradients/shadows, 8px radius); the update notice is now a small floating pill centered below the nav instead of pushing the nav down; all gradients removed site-wide (main styles, module styles, tool pages and JS-injected styles now use solid colors)"
+    "note": "网盘页改用站点主题变量与本地字体，改成极简列表；文件按目录分组（可折叠，搜索时平铺），上传进度显示已传/总大小；新增离线提示卡（重试 + workers.dev 备用入口）与顶栏「已连接 · 退出」；资源库行加「需密码」标签",
+    "noteEn": "TG Drive page now uses site theme tokens and local fonts in a minimal list layout; files grouped by folder (collapsible, flat when searching), upload progress shows transferred/total size; added an offline card (retry + workers.dev fallback) and an 'Connected · sign out' header status; the resource row gets a password-required tag"
   }
 }

@@ -119,6 +119,7 @@
         select_a_resource: ['选择一项资源', 'SELECT A RESOURCE'],
         tg_drive: ['TG Drive 网盘', 'TG Drive'],
         tg_drive_desc: ['Telegram 频道存文件 · 密码登录 · 上传 / 下载 / 预览', 'Files in a Telegram channel · password login · upload / download / preview'],
+        tg_drive_tag: ['需密码', 'Password'],
         resources_log_note: ['1 个资源 · 个人自托管', '1 resource · self-hosted'],
         dev_notes: ['开发笔记', 'dev notes'],
         latest: ['最近', 'LATEST'],

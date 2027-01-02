@@ -66,6 +66,8 @@ body.resources-open #preloader { display: none !important; }
 .rs-row:hover { background: var(--glass-bg); }
 .rs-row-name { grid-area: name; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
 .rs-row-desc { grid-area: desc; font-size: 12px; line-height: 1.6; color: var(--text-muted); }
+.rs-row-tag { display: inline-block; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--glass-border); border-radius: 4px;
+  font: 700 10px/1.6 var(--mono, ui-monospace, monospace); letter-spacing: 0.08em; color: var(--text-muted); vertical-align: 1px; }
 .rs-row-arrow { grid-area: arrow; align-self: center; font-size: 12px; color: var(--primary); }
 .rs-note { width: min(880px, 100%); margin: 18px auto 0; font-size: 11px; color: var(--text-muted); }
 

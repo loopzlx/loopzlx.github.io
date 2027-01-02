@@ -1,5 +1,5 @@
 {
- "generated": "27w53v",
+ "generated": "27w53w",
  "modules": {
   "osu": {
    "files": [
@@ -54,7 +54,7 @@
     "css/resources.css",
     "html/resources/tg-drive.html"
    ],
-   "bytes": 26573
+   "bytes": 34931
   },
   "madeline": {
    "files": [
@@ -168,7 +168,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 456424
+   "bytes": 456423
   },
   "wiki": {
    "files": [
