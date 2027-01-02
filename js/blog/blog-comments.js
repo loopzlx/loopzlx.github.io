@@ -48,6 +48,8 @@
         var data;
         try { data = await res.json(); } catch (e) { throw ApiError('other', res.status); }
         if (!res.ok) {
+            /* 被限流时先用上次成功的缓存兜底（读缓存不占额度） */
+            if (res.status === 429 && key) { var fb = storedGet(key); if (fb) return fb; }
             var err = ApiError(res.status === 429 ? 'rate' : (res.status === 403 ? 'perm' : 'other'), res.status);
             err.code = data && data.error;
             var ra = res.headers.get('x-lzx-retry-after') || res.headers.get('retry-after');
@@ -56,7 +58,8 @@
             throw err;
         }
         if (key) { cache[key] = { t: Date.now(), v: data }; storedPut(key, data); }
-        else clearCache();
+        /* 只有评论本身的增删改才作废列表缓存；表情与举报不改列表，别把兜底缓存清掉 */
+        else if (method !== 'GET' && (path === '' || path.charAt(0) === '?')) clearCache();
         return data;
     }
     function errText(e) {
@@ -293,6 +296,8 @@
                     if (opts && opts.onCount) opts.onCount(S.count);
                     $('bl-cm-n').textContent = '· ' + t('c.count', { n: S.count });
                     say(t('c.deleted'), 'ok'); renderList();
+                    /* 静默重拉一次：把最新列表写回会话缓存，断网/限流时还能兜底 */
+                    loadPage(0).catch(function () {});
                 } catch (e) { say(errText(e), 'bad'); }
             } else if (a === 'report') {
                 var reason = prompt(t('c.report.ask'), t('c.report.reasons'));

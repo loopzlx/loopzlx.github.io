@@ -1,7 +1,14 @@
 {
-  "version": "28w01h",
+  "version": "28w01i",
   "line": "2.1",
   "items": [
+    {
+      "version": "28w01i",
+      "line": "2.1",
+      "date": "2027-01-02",
+      "note": "评论修复：删除后立即消失并静默同步缓存；被限流时用上次成功的缓存兜底；举报/表情不再清空列表缓存",
+      "noteEn": "Comment fixes: deleted comments disappear instantly and the cache syncs quietly; rate-limited reads fall back to the last successful cache; reports/reactions no longer wipe the list cache"
+    },
     {
       "version": "28w01h",
       "line": "2.1",
@@ -15,13 +22,6 @@
       "date": "2027-01-02",
       "note": "修正留言板/评论区头像入口的相对路径（about 页也能正确跳到控制台）",
       "noteEn": "Fix the avatar link path on the guestbook and comments so the About page also opens the console correctly"
-    },
-    {
-      "version": "28w01f",
-      "line": "2.1",
-      "date": "2027-01-02",
-      "note": "控制台新增评论头像设置（账号分区），评论区只保留头像显示与入口；后台界面简化美化（分段式验证、D1 评论搜索与头像）；Telegram 验证码 5 分钟后自动清理、用过即删",
-      "noteEn": "Comment avatar settings moved into the console Account tab (comment area keeps only the avatar display and a link); admin UI simplified and refreshed (segmented sign-in, D1 comment search and avatars); Telegram one-time codes auto-purge after 5 minutes and are deleted once used"
     }
   ]
 }

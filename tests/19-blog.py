@@ -148,6 +148,7 @@ async def main():
         ok(await pg.locator("#bl-cm-auth img.bl-av").count() == 1, "控制台设置的头像在评论区显示")
         # 发表 + 删除
         await pg.fill("#bl-cm-ta", "第一条评论 **bold**"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(800)
+        posted_id = state["comments"][-1]["id"]
         ok(any(c[0] == "POST" and "/api/comments" in c[1] for c in calls), "POST 评论发出")
         ok(await pg.locator(".bl-c").count() == 3, "发表后列表刷新为 3 条")
         # 回复关系 + 举报（先清掉本地冷却，测试里不等 60 秒）
@@ -160,18 +161,16 @@ async def main():
         pg.once("dialog", lambda d: asyncio.ensure_future(d.accept("spam link")))
         await pg.locator("#bl-c-11 [data-act=report]").click(); await pg.wait_for_timeout(500)
         ok("举报" in await pg.inner_text("#bl-cm-msg") or "Report" in await pg.inner_text("#bl-cm-msg"), "举报成功提示")
-        # 删除后立即从列表消失（不刷新也能看到）
-        n_before = await pg.locator(".bl-c").count()
-        pg.once("dialog", lambda d: asyncio.ensure_future(d.accept()))
-        await pg.locator(".bl-c [data-act=del]").first.click(); await pg.wait_for_timeout(400)
-        ok(await pg.locator(".bl-c").count() == n_before - 1, "删除后评论立即从列表消失")
         ok(await pg.locator(".bl-c img.bl-av").count() >= 1, "评论显示自定义头像")
         await pg.locator(".bl-cm").screenshot(path=os.path.join(os.environ.get("OUT_DIR", "/tmp"), "blog-comments.png"))
         await pg.fill("#bl-cm-ta", "太快了"); await pg.click("#bl-cm-send"); await pg.wait_for_timeout(300)
         ok("秒" in await pg.inner_text("#bl-cm-msg"), "冷却限制")
+        # 删除后立即从列表消失（不刷新也能看到）
+        n_before = await pg.locator(".bl-c").count()
         pg.once("dialog", lambda d: asyncio.ensure_future(d.accept()))
-        await pg.locator("#bl-c-99 [data-act=del]").click(); await pg.wait_for_timeout(800)
-        ok(await pg.locator(".bl-c").count() == 2, "删除自己的评论")
+        await pg.locator(f"#bl-c-{posted_id} [data-act=del]").click(); await pg.wait_for_timeout(500)
+        ok(await pg.locator(".bl-c").count() == n_before - 1, "删除后评论立即从列表消失")
+        ok(await pg.locator(f"#bl-c-{posted_id}").count() == 0, "被删的评论节点已移除")
         # —— 错误态：限流但有缓存
         state["mode"] = "rate"
         await pg.goto(BASE + "#/post/hello-loopzlx"); await pg.goto(BASE + "#/post/github-issues-comments")
