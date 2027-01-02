@@ -168,7 +168,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 456424
+   "bytes": 437717
   },
   "wiki": {
    "files": [
@@ -185,7 +185,7 @@
     "html/about/about.html",
     "js/about/about.js"
    ],
-   "bytes": 20665
+   "bytes": 20419
   }
  }
 }

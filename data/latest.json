@@ -6,6 +6,13 @@
       "version": "28w01a",
       "line": "2.1",
       "date": "2027-01-02",
+      "note": "博客与留言板评论从 GitHub Issues 迁移到 Cloudflare D1 + Worker + TG bot 通知：免登录昵称留言、Markdown、表情回应、编辑与删除",
+      "noteEn": "Migrate blog and guestbook comments from GitHub Issues to Cloudflare D1 + Worker + Telegram bot notifications: name-only posting, Markdown, reactions, edit and delete"
+    },
+    {
+      "version": "28w01a",
+      "line": "2.1",
+      "date": "2027-01-02",
       "note": "回滚照片墙自适应改动，恢复 27w53y 稳定布局（待重新设计）",
       "noteEn": "Revert photo wall adaptive experiment, restore the stable 27w53y layout for a redesign"
     },
@@ -15,13 +22,6 @@
       "date": "2027-01-02",
       "note": "照片墙按视口与图片比例自适应列数/列宽/间距，消除部分分辨率下重复补图和全宽巨图",
       "noteEn": "Photo wall now adapts columns, width and gaps to viewport and image ratios, removing duplicate fillers and oversized tiles"
-    },
-    {
-      "version": "27w53y",
-      "line": "2.1",
-      "date": "2027-01-02",
-      "note": "音乐与照片加一路 Cloudflare 源：站点 Worker 在 loopzlx.eu.cc 上提供 /music/ 与 /photos/ 反代（边缘缓存 + Range + CORS）；中国 IP 音乐优先走 Cloudflare 再 gh-proxy，非中国保持直连优先后补 Cloudflare；照片墙 Cloudflare 优先，其余镜像依次兜底",
-      "noteEn": "Add a Cloudflare source for music and photos: the site Worker on loopzlx.eu.cc now proxies /music/ and /photos/ (edge cache + Range + CORS); China IPs try Cloudflare first for audio (then gh-proxy), other regions keep direct-first and fall back to Cloudflare; the photo wall tries Cloudflare first with existing mirrors as fallbacks"
     }
   ]
 }

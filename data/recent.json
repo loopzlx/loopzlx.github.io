@@ -15,7 +15,7 @@
     "version": "28w01a",
     "line": "2.1",
     "date": "2027-01-02",
-    "note": "回滚照片墙自适应改动，恢复 27w53y 稳定布局（待重新设计）",
-    "noteEn": "Revert photo wall adaptive experiment, restore the stable 27w53y layout for a redesign"
+    "note": "博客与留言板评论从 GitHub Issues 迁移到 Cloudflare D1 + Worker + TG bot 通知：免登录昵称留言、Markdown、表情回应、编辑与删除",
+    "noteEn": "Migrate blog and guestbook comments from GitHub Issues to Cloudflare D1 + Worker + Telegram bot notifications: name-only posting, Markdown, reactions, edit and delete"
   }
 }

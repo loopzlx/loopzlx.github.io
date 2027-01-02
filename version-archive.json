@@ -1,6 +1,13 @@
 {
   "changelog": [
     {
+      "version": "26w53w",
+      "line": "8.2",
+      "date": "2026-12-31",
+      "note": "WASM 街机的左栏面板改成高度随内容：原来被拉满整列，下面拖着一大片空白，现在贴住自己的内容，右侧舞台独占整列高度",
+      "noteEn": "The WASM loader's left panel now hugs its content instead of stretching to the full column height, so the empty block under the notes is gone and the stage owns the full column"
+    },
+    {
       "version": "26w53v",
       "line": "8.2",
       "date": "2026-12-31",

@@ -6,6 +6,13 @@
       "version": "28w01a",
       "line": "2.1",
       "date": "2027-01-02",
+      "note": "博客与留言板评论从 GitHub Issues 迁移到 Cloudflare D1 + Worker + TG bot 通知：免登录昵称留言、Markdown、表情回应、编辑与删除",
+      "noteEn": "Migrate blog and guestbook comments from GitHub Issues to Cloudflare D1 + Worker + Telegram bot notifications: name-only posting, Markdown, reactions, edit and delete"
+    },
+    {
+      "version": "28w01a",
+      "line": "2.1",
+      "date": "2027-01-02",
       "note": "回滚照片墙自适应改动，恢复 27w53y 稳定布局（待重新设计）",
       "noteEn": "Revert photo wall adaptive experiment, restore the stable 27w53y layout for a redesign"
     },
@@ -169,13 +176,6 @@
       "date": "2026-12-31",
       "note": "projects 关闭键/新标签移到右上（手机收成图标）；数学工具、CA 证书、反编译工作台三页补齐中英双语，跟随站点语言与主题",
       "noteEn": "Projects close/new-tab moved to top right (icons on mobile); Math, CA and Decompiler tool pages now fully bilingual and follow site language and theme"
-    },
-    {
-      "version": "26w53w",
-      "line": "8.2",
-      "date": "2026-12-31",
-      "note": "WASM 街机的左栏面板改成高度随内容：原来被拉满整列，下面拖着一大片空白，现在贴住自己的内容，右侧舞台独占整列高度",
-      "noteEn": "The WASM loader's left panel now hugs its content instead of stretching to the full column height, so the empty block under the notes is gone and the stage owns the full column"
     }
   ],
   "date": "2027-01-01",

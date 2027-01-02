@@ -4,7 +4,7 @@
         zh: {
             'arch.title': '归档', 'arch.link': '归档 →', 'arch.tags': '标签', 'nav.posts': '文章', 'nav.friends': '友链', 'nav.rss': 'RSS', 'nav.home': '← 主页',
             'state.loading': '加载中…', 'state.empty': '还没有文章。', 'state.noresult': '没有找到相关文章。', 'state.error': '加载失败，请稍后刷新重试。', 'state.404': '文章不存在或已下线。',
-            'foot.note': '静态站 · 评论由 GitHub Issues 提供', 'foot.top': '回到顶部 ↑',
+            'foot.note': '静态站 · 评论由 Cloudflare D1 提供', 'foot.top': '回到顶部 ↑',
             'list.title': '文章', 'list.pinned': '置顶', 'list.draft': '草稿', 'list.search': '搜索标题、摘要、正文…', 'list.cats': '分类', 'list.tags': '标签', 'list.all': '全部',
             'list.filter.cat': '分类：{x}', 'list.filter.tag': '标签：{x}', 'list.filter.q': '搜索：{x}', 'list.clear': '清除筛选', 'list.count': '共 {n} 篇',
             'page.prev': '上一页', 'page.next': '下一页', 'page.of': '第 {p} / {n} 页',
@@ -26,7 +26,7 @@
         en: {
             'arch.title': 'Archive', 'arch.link': 'Archive →', 'arch.tags': 'Tags', 'nav.posts': 'Posts', 'nav.friends': 'Friends', 'nav.rss': 'RSS', 'nav.home': '← Home',
             'state.loading': 'Loading…', 'state.empty': 'No posts yet.', 'state.noresult': 'No matching posts.', 'state.error': 'Failed to load. Please refresh and try again.', 'state.404': 'Post not found or taken down.',
-            'foot.note': 'Static site · comments powered by GitHub Issues', 'foot.top': 'Back to top ↑',
+            'foot.note': 'Static site · comments powered by Cloudflare D1', 'foot.top': 'Back to top ↑',
             'list.title': 'Posts', 'list.pinned': 'Pinned', 'list.draft': 'Draft', 'list.search': 'Search titles, summaries, text…', 'list.cats': 'Categories', 'list.tags': 'Tags', 'list.all': 'All',
             'list.filter.cat': 'Category: {x}', 'list.filter.tag': 'Tag: {x}', 'list.filter.q': 'Search: {x}', 'list.clear': 'Clear filter', 'list.count': '{n} posts',
             'page.prev': 'Previous', 'page.next': 'Next', 'page.of': 'Page {p} / {n}',

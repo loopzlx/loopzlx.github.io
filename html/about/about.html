@@ -71,12 +71,12 @@
 
   <section id="guestbook" class="ab-sec" aria-labelledby="ab-h-guest">
     <div class="ab-head"><h2 id="ab-h-guest" data-i="guest.title">留言板</h2><span class="ab-total" id="ab-total"></span></div>
-    <p class="bl-muted" data-i="guest.desc">留言保存在 GitHub Issues，用 GitHub 账号登录后发布；可以点赞（表情）和回复。默认只显示最新 8 条，其余折叠。</p>
-    <p class="bl-muted ab-note" data-i="guest.note">访问提示：GitHub Pages 波动时可改用镜像 loopzlx.vercel.app；GitHub 登录不可用时，可在评论区改用个人 GitHub Token 兜底（只保存在本机浏览器）。</p>
+    <p class="bl-muted" data-i="guest.desc">留言保存在 Cloudflare D1，填个昵称就能发布；可以点赞（表情）和回复。默认只显示最新 8 条，其余折叠。</p>
+    <p class="bl-muted ab-note" data-i="guest.note">访问提示：GitHub Pages 波动时可改用镜像 loopzlx.vercel.app；新留言会同步通知管理员。</p>
     <div id="ab-guest"></div>
   </section>
 </main>
-<footer class="bl-foot"><span>© LOOPZLX</span><span data-i="foot.note">静态站 · 留言由 GitHub Issues 提供</span><a href="#top" data-i="foot.top">回到顶部 ↑</a></footer>
+<footer class="bl-foot"><span>© LOOPZLX</span><span data-i="foot.note">静态站 · 留言由 Cloudflare D1 提供</span><a href="#top" data-i="foot.top">回到顶部 ↑</a></footer>
 <div class="ab-box" id="ab-qr" hidden role="dialog" aria-modal="true" aria-label="QR"><div class="ab-box-in"><div id="ab-qr-svg"></div><p id="ab-qr-t"></p><button type="button" class="bl-btn" id="ab-qr-x" data-i="qr.close">关闭</button></div></div>
 <noscript><p class="bl-state">需要启用 JavaScript / JavaScript required.</p></noscript>
 <script src="../../js/vendor/marked.min.js"></script>
